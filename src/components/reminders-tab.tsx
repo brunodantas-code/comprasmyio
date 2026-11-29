@@ -207,15 +207,15 @@ export function RemindersTab() {
               {reminders.map((r) => (
                 <div
                   key={r.id}
-                  className="cde-td grid w-full grid-cols-2 items-center gap-2 border-b border-border/60 px-3 py-2 text-left last:border-0 sm:grid-cols-[2fr_2fr_1.5fr_1fr_auto] sm:text-center"
+                  className="cde-td grid w-full grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] items-end gap-2 border-b border-border/60 px-3 py-2 text-left last:border-0 sm:grid-cols-[2fr_2fr_1.5fr_1fr_auto] sm:items-center sm:text-center"
                 >
-                  <span className="font-medium sm:text-left">{userLabel(r.user_id)}</span>
-                  <span>{frequencyLabel(r)}</span>
-                  <span>{timeLabel(r)}</span>
-                  <span className={r.enabled ? "text-myio-green" : "text-muted-foreground"}>
+                  <span className="min-w-0 font-medium max-sm:col-start-1 max-sm:row-start-1 sm:text-left">{userLabel(r.user_id)}</span>
+                  <span className="min-w-0 max-sm:col-start-2 max-sm:row-start-1">{frequencyLabel(r)}</span>
+                  <span className="max-sm:col-start-1 max-sm:row-start-2">{timeLabel(r)}</span>
+                  <span className={`${r.enabled ? "text-myio-green" : "text-muted-foreground"} max-sm:col-start-2 max-sm:row-start-2`}>
                     {r.enabled ? "Ativo" : "Inativo"}
                   </span>
-                  <div className="col-span-2 flex w-20 items-center justify-end gap-1 justify-self-end sm:col-span-1">
+                  <div className="flex shrink-0 items-center justify-end gap-1 justify-self-end max-sm:col-start-3 max-sm:row-start-2">
                     <Button type="button" variant="ghost" size="compactIcon" title={`Editar lembrete de ${userLabel(r.user_id)}`} aria-label={`Editar lembrete de ${userLabel(r.user_id)}`} onClick={() => setEditing(r)}>
                       <Pencil className="h-3.5 w-3.5" />
                     </Button>

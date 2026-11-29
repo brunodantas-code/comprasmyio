@@ -128,7 +128,7 @@ export function JobTitlesTab({ userId }: { userId: string }) {
                   <TableRow key={t.id}>
                     <TableCell className="font-medium">{t.name}</TableCell>
                     <TableCell className="text-sm text-muted-foreground">{t.short_name || "—"}</TableCell>
-                    <TableCell className="max-w-[260px] whitespace-pre-wrap break-words text-sm text-muted-foreground">{t.description || "—"}</TableCell>
+                    <TableCell className="whitespace-normal break-words text-sm text-muted-foreground">{t.description || "—"}</TableCell>
                     <TableCell className="space-x-1 text-right">
                       <EditJobTitleDialog title={t} onSave={(v) => update.mutate({ id: t.id, ...v })} />
                       <DeleteJobTitleDialog name={t.name} onConfirm={() => remove.mutate(t.id)} />

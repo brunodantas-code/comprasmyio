@@ -1,4 +1,4 @@
-import { showsSupplyDeliveryFields } from '@/lib/supply-fulfillment';
+import { showsSupplyDeliveryFields, supplyDisplayQuantity } from '@/lib/supply-fulfillment';
 import { CdeButton, CdeDisclosureIcon } from "@/components/cde/cde-button";
 import { TableReportActions } from "@/components/table-report-actions";
 import { useTableFilters } from "@/components/use-table-filters";
@@ -156,7 +156,7 @@ function PendingApprovalDetails({ step, requestTypes }: { step: StepRow; request
   const allocation = order.allocation_type === "interna" ? "Interna" : order.for_stock ? "Estoque" : project?.name ?? client?.name ?? "—";
   const materialItems = [...(order.purchase_order_items ?? [])].sort((a, b) => a.position - b.position);
   const fields = [
-    ["Tipo", requestTypeLabel(order, requestTypes)], ["Itens", materialItems.length ? materialItems.map((item) => `${item.item_name} × ${item.quantity}`).join("\n") : order.item_name], ["Quantidade total", String(order.quantity ?? 1)],
+    ["Tipo", requestTypeLabel(order, requestTypes)], ["Itens", materialItems.length ? materialItems.map((item) => `${item.item_name} × ${item.quantity}`).join("\n") : order.item_name], ["Quantidade total", String(supplyDisplayQuantity(order))],
     ...(order.request_model === "dispositivos" ? [] : [["Valor", BRL(Number(order.estimated_value ?? 0))]]), ["Projeto ou Cliente", allocation], ...(showsSupplyDeliveryFields(order) ? [["Destinatário", order.recipient || "—"],
     [(order as { delivery_mode?: string }).delivery_mode === "retirada" ? "Endereço de retirada" : "Endereço de entrega", order.delivery_point || "—"], ["Prazo", order.deadline_date ? new Date(`${order.deadline_date}T00:00:00`).toLocaleDateString("pt-BR") : order.deadline_type],
     ["Previsão de entrega", order.delivery_forecast ? new Date(`${order.delivery_forecast}T00:00:00`).toLocaleDateString("pt-BR") : "—"]] : []),
@@ -405,7 +405,7 @@ export function PendingForMe({ renderEditAction }: { renderEditAction?: EditActi
     { key: "type", label: "Tipo", kind: "text", value: s => requestTypeLabel(s.purchase_orders, requestTypes) },
     { key: "requester", label: "Solicitante", kind: "text", value: s => profiles?.get(s.purchase_orders?.requester_id ?? "")?.full_name },
     { key: "unit", label: "Valor unitário", kind: "number", value: s => Number(s.purchase_orders?.estimated_value ?? 0) / Math.max(Number(s.purchase_orders?.quantity ?? 1), 1) },
-    { key: "quantity", label: "Quantidade", kind: "number", value: s => s.purchase_orders?.quantity },
+    { key: "quantity", label: "Quantidade", kind: "number", value: s => supplyDisplayQuantity(s.purchase_orders) },
     { key: "total", label: "Valor Total", kind: "number", value: s => s.purchase_orders?.estimated_value },
     { key: "allocation", label: "Projeto ou Cliente", kind: "text", value: s => s.purchase_orders?.allocation_type === "interna" ? "Interna" : s.purchase_orders?.for_stock ? "Estoque" : s.purchase_orders?.projects?.name ?? s.purchase_orders?.clients?.name },
   ];
@@ -485,7 +485,7 @@ export function PendingForMe({ renderEditAction }: { renderEditAction?: EditActi
                     <TableCell className="text-sm">
                       {o?.request_model === "dispositivos" ? "—" : BRL(Number(o?.estimated_value ?? 0) / Math.max(Number(o?.quantity ?? 1), 1))}
                     </TableCell>
-                    <TableCell className="text-sm">{o?.quantity ?? 1}</TableCell>
+                    <TableCell className="text-sm">{supplyDisplayQuantity(o)}</TableCell>
                     <TableCell className="text-sm">{o?.request_model === "dispositivos" ? "Por quantidade" : BRL(Number(o?.estimated_value ?? 0))}</TableCell>
                     <TableCell className="text-sm">
                       <div>{o?.allocation_type === "interna" ? "Interna" : o?.for_stock ? "Estoque" : o?.projects?.name ?? o?.clients?.name ?? "—"}</div>
@@ -686,7 +686,7 @@ export function MyApprovalFlows({ renderEditAction }: { renderEditAction?: EditA
     <Card>
       <CardHeader>
         <div>
-          <CardTitle className="flex flex-wrap items-center gap-2">Meus em aprovação<TableReportActions title="Meus em aprovação" report={{ columns: ["Approval", "Tipo", "Itens da Solicitação", "Quantidade", "Valor Total"], rows: flowFilters.filtered.map(([, list]) => { const o = list[0]?.purchase_orders; return [o?.approval_number ?? "—", requestTypeLabel(o, requestTypes), o?.purchase_order_items?.map(item => `${item.item_name} × ${item.quantity}`).join("; ") || o?.item_name || "—", o?.quantity ?? 0, o?.estimated_value ?? 0]; }) }} /></CardTitle>
+          <CardTitle className="flex flex-wrap items-center gap-2">Meus em aprovação<TableReportActions title="Meus em aprovação" report={{ columns: ["Approval", "Tipo", "Itens da Solicitação", "Quantidade", "Valor Total"], rows: flowFilters.filtered.map(([, list]) => { const o = list[0]?.purchase_orders; return [o?.approval_number ?? "—", requestTypeLabel(o, requestTypes), o?.purchase_order_items?.map(item => `${item.item_name} × ${item.quantity}`).join("; ") || o?.item_name || "—", supplyDisplayQuantity(o), o?.estimated_value ?? 0]; }) }} /></CardTitle>
           <CardDescription>Approvals criados por você que ainda aguardam a conclusão da aprovação.</CardDescription>
         </div>
       </CardHeader>
@@ -711,7 +711,7 @@ export function MyApprovalFlows({ renderEditAction }: { renderEditAction?: EditA
                     <div className="inline-flex flex-col items-start gap-1"><p className="font-mono text-xs text-muted-foreground">{o?.approval_number ?? "—"}</p>{o && renderEditAction?.(o)}</div>
                     <p className="font-medium">
                       {requestTypeLabel(o, requestTypes)}{" "}
-                      <span className="text-xs text-muted-foreground">x{o?.quantity ?? 1}</span>
+                      <span className="text-xs text-muted-foreground">x{supplyDisplayQuantity(o)}</span>
                       {o?.budget_exceeded && <Badge variant="destructive" className="ml-2 gap-1"><AlertTriangle className="h-3 w-3" />Orçamento excedido</Badge>}
                     </p>
                     {o?.budget_exceeded && (

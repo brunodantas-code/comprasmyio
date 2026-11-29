@@ -1,4 +1,4 @@
-import { CdeButton } from "@/components/cde/cde-button";
+import { CdeButton, CdeDisclosureIcon } from "@/components/cde/cde-button";
 import { useTableFilters } from "@/components/use-table-filters";
 import { Fragment, useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -287,14 +287,15 @@ export function ClientsTab({ userId }: { userId: string }) {
                   const hasUnits = (allClientUnits ?? []).some((unit) => unit.client_id === c.id);
                   return (
                   <Fragment key={c.id}>
-                    <TableRow key={c.id}>
-                      <TableCell className="font-medium">
-                        <div className="flex items-center gap-2">
+                    <TableRow key={c.id} className="supply-client-row" data-expanded={expanded}>
+                      <TableCell className="font-medium max-md:!block max-md:before:!hidden">
+                        <div className="flex min-w-0 items-center gap-2 text-left">
                           {hasUnits && (
                             <Button
                               type="button"
                               size="compactIcon"
                               variant="ghost"
+                              className="hidden md:inline-flex"
                               onClick={() => setExpandedClients((current) => {
                                 const next = new Set(current);
                                 if (next.has(c.id)) next.delete(c.id); else next.add(c.id);
@@ -306,7 +307,8 @@ export function ClientsTab({ userId }: { userId: string }) {
                               {expanded ? <ChevronUp className="h-3.5 w-3.5"  /> : <ChevronDown className="h-3.5 w-3.5"  />}
                             </Button>
                           )}
-                          <span>{c.name}</span>
+                          <span className="min-w-0 flex-1 break-words text-left">{c.name}</span>
+                          <Button type="button" variant="ghost" size="compactIcon" className="shrink-0 md:hidden" aria-expanded={expanded} title={`${expanded ? 'Recolher' : 'Exibir'} detalhes de ${c.name}`} aria-label={`${expanded ? 'Recolher' : 'Exibir'} detalhes de ${c.name}`} onClick={() => setExpandedClients(current => { const next = new Set(current); if (next.has(c.id)) next.delete(c.id); else next.add(c.id); return next; })}><CdeDisclosureIcon open={expanded} screen="components/clients-tab.tsx" /></Button>
                         </div>
                       </TableCell>
                       <TableCell className="text-sm text-muted-foreground">{c.legal_name || "—"}</TableCell>

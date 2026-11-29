@@ -5,3 +5,4 @@
 - App shortcuts resolve from matched path in the root head; shared symbol registry and per-app static manifests keep Home/CDE and phone icons consistent without service workers. Regenerate assets with scripts/generate-app-icons.tsx after symbol changes.
 - ERP icon choice uses admin-RLS cde_selected and a key-only public RPC; root loader applies the choice to static variant assets/manifests, all retaining the same install identity and start URL.
 - Official uploaded artwork stays in CDN pointers cataloged by brand-assets; phone derivatives crop transparent source margins and use opaque square backgrounds so the logo remains legible at shortcut sizes.
+- Supply reimbursement quantity is display-only attachment count shared by lists, filters and reports; retain stored quantity and financial totals for historical accounting.

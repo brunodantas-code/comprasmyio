@@ -1,17 +1,17 @@
 [
   {
     "file": "components/cde/cde-app-order.tsx",
-    "line": 33,
+    "line": 35,
     "group": "number_section"
   },
   {
     "file": "components/cde/cde-appearance-item.tsx",
-    "line": 50,
+    "line": 57,
     "group": "number_section"
   },
   {
     "file": "components/cde/cde-category-header.tsx",
-    "line": 17,
+    "line": 34,
     "group": "number_section"
   },
   {
@@ -21,37 +21,47 @@
   },
   {
     "file": "components/cde/cde-sortable-icons.tsx",
-    "line": 19,
+    "line": 22,
+    "group": "number_section"
+  },
+  {
+    "file": "components/client-categories-tab.tsx",
+    "line": 50,
+    "group": "number_section"
+  },
+  {
+    "file": "components/erp-manual-reader.tsx",
+    "line": 40,
     "group": "number_section"
   },
   {
     "file": "components/indicadores/dashboard.tsx",
-    "line": 192,
+    "line": 219,
     "group": "number_subsection"
   },
   {
     "file": "components/indicadores/dashboard.tsx",
-    "line": 254,
+    "line": 282,
     "group": "number_section"
   },
   {
     "file": "components/legal/legal-workspace.tsx",
-    "line": 150,
+    "line": 152,
     "group": "number_section"
   },
   {
     "file": "components/legal/legal-workspace.tsx",
-    "line": 159,
-    "group": "number_section"
-  },
-  {
-    "file": "components/legal/minutes-list.tsx",
-    "line": 102,
+    "line": 162,
     "group": "number_section"
   },
   {
     "file": "components/legal/minutes-list.tsx",
     "line": 110,
+    "group": "number_section"
+  },
+  {
+    "file": "components/legal/minutes-list.tsx",
+    "line": 118,
     "group": "number_section"
   },
   {
@@ -111,12 +121,12 @@
   },
   {
     "file": "components/projects/workspace.tsx",
-    "line": 109,
+    "line": 119,
     "group": "number_section"
   },
   {
     "file": "components/projects/workspace.tsx",
-    "line": 115,
+    "line": 125,
     "group": "number_section"
   },
   {
@@ -166,17 +176,17 @@
   },
   {
     "file": "routes/_authenticated/site-survey.tsx",
-    "line": 421,
+    "line": 428,
     "group": "number_section"
   },
   {
     "file": "routes/_authenticated/site-survey.tsx",
-    "line": 1680,
+    "line": 1687,
     "group": "number_subsection"
   },
   {
     "file": "routes/_authenticated/site-survey.tsx",
-    "line": 1941,
+    "line": 1949,
     "group": "number_subsection"
   }
 ]

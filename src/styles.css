@@ -550,6 +550,70 @@ input[data-custom-calendar="true"]::-webkit-calendar-picker-indicator {
 
 /* Tabelas empilhadas no celular: rótulo à esquerda, informação à direita */
 @media (max-width: 767px) {
+  .erp-supply-workspace div:has(> table[data-responsive="true"]) {
+    border: 0;
+    border-radius: 0;
+  }
+  .erp-supply-workspace .supply-client-row[data-expanded="false"] > td:not(:first-child) {
+    display: none;
+  }
+  .erp-supply-workspace table[data-responsive="true"] tr > td:last-child[data-label=""]:has(button) {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .erp-supply-workspace table[data-responsive="true"] tr > td:last-child[data-label=""]::before {
+    content: none;
+  }
+  .erp-supply-workspace table[data-responsive="true"] tr.supply-status-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: 0.5rem;
+    align-items: center;
+  }
+  .erp-supply-workspace .supply-status-row > td {
+    grid-column: 1 / -1;
+  }
+  .erp-supply-workspace .supply-status-row > td:first-child {
+    display: block;
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .erp-supply-workspace .supply-status-row > td:first-child::before {
+    content: none;
+  }
+  .erp-supply-workspace .supply-status-row > td:last-child {
+    grid-column: 2;
+    grid-row: 1;
+    border-top: 0;
+  }
+  .erp-supply-workspace table.supply-client-category-table tbody tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+  }
+  .erp-supply-workspace .supply-client-category-table td:first-child {
+    grid-column: 1 / -1;
+  }
+  .erp-supply-workspace .supply-client-category-table td:nth-child(2) {
+    grid-column: 1;
+    grid-row: 2;
+    align-items: center;
+  }
+  .erp-supply-workspace .supply-client-category-table td:last-child {
+    grid-column: 2;
+    grid-row: 2;
+  }
+  .supply-approval-editor,
+  .supply-approval-editor .grid {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+  .supply-approval-editor > *,
+  .supply-approval-editor .grid > * {
+    min-width: 0;
+    max-width: 100%;
+  }
   table[data-responsive="true"] {
     table-layout: auto !important;
     display: block;

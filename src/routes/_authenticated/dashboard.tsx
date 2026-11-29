@@ -10,7 +10,7 @@ import { SupplyDeadlineIndicators } from "@/components/supply-deadline-indicator
 import { useAppMenuLayout } from "@/components/cde/cde-menu-type";
 import { AppNavigation } from "@/components/ui/app-navigation";
 import { useMenuOrders, sortByMenuOrder } from "@/components/cde/menu-order";
-import { CdeButton } from "@/components/cde/cde-button";
+import { CdeButton, CdeDisclosureIcon } from "@/components/cde/cde-button";
 import { TableFilterMenu, TableFilterSummary } from "@/components/use-table-filters";
 import { TableReportActions, TableReportProvider, useRegisterTableReport } from "@/components/table-report-actions";
 import { ProjectTypeFields, useProjectTypes } from "@/components/project-type-fields";
@@ -62,7 +62,7 @@ import { SupplyTagsTab, useSupplyTags } from "@/components/supply-tags-tab";
 import { SupplyOrderStatusesTab, useOrderStatuses } from "@/components/supply-order-statuses-tab";
 import { SupplyTagCostReport, useTagCostReport } from "@/components/supply-tag-cost-report";
 import { resolveSupplyTag } from "@/lib/supply-tags";
-import { canConfirmPhysicalReceipt, fulfillmentFilterLabel, hasPhysicalDelivery, showsSupplyDeliveryFields } from "@/lib/supply-fulfillment";
+import { canConfirmPhysicalReceipt, fulfillmentFilterLabel, hasPhysicalDelivery, showsSupplyDeliveryFields, supplyDisplayQuantity } from "@/lib/supply-fulfillment";
 import { JobTitlesTab, useJobTitles } from "@/components/job-titles-tab";
 import { RemindersTab } from "@/components/reminders-tab";
 import { AdditionalStepTypesTab } from "@/components/additional-step-types-tab";
@@ -2910,7 +2910,7 @@ function AdminEditApprovalDialog({ order, items }: { order: Order; items: Approv
 
   return <Dialog open={open} onOpenChange={(next) => { setOpen(next); if (next) reset(); }}>
     <DialogTrigger asChild><Button type="button" variant="ghost" size="compactIcon" title="Editar Approval" aria-label={`Editar Approval ${order.approval_number ?? ""}`}><Pencil className="h-3.5 w-3.5" /></Button></DialogTrigger>
-    <DialogContent className="max-h-[92vh] max-w-3xl overflow-y-auto">
+    <DialogContent className="supply-approval-editor max-h-[92vh] max-w-3xl overflow-y-auto">
       <DialogHeader><DialogTitle>Editar Approval {order.approval_number}</DialogTitle><DialogDescription>As etapas e decisões de aprovação serão preservadas.</DialogDescription></DialogHeader>
       <div className="space-y-5">
         <div className="space-y-2"><Label>Tipo de Solicitação</Label><Select value={requestType} onValueChange={setRequestType}><SelectTrigger><SelectValue placeholder="Selecione o tipo" /></SelectTrigger><SelectContent>{(requestTypes ?? []).filter((type) => type.active || type.code === order.request_type).map((type) => <SelectItem key={type.code} value={type.code}>{type.name}</SelectItem>)}</SelectContent></Select></div>
@@ -2933,6 +2933,14 @@ function AdminEditApprovalDialog({ order, items }: { order: Order; items: Approv
   </Dialog>;
 }
 
+const SupplyOrderDetailRow = ({ label, children }: { label: string; children: React.ReactNode }) => (
+    <div className="grid grid-cols-[minmax(0,96px)_minmax(0,1fr)] gap-2 border-t border-border/60 py-1.5 first:border-t-0">
+      <div className="text-xs font-semibold text-muted-foreground">{label}</div>
+      <div className="min-w-0 text-xs break-words [&_*]:text-xs">{children}</div>
+    </div>
+  );
+
+
 function OrdersTable({
   orders, projectName, requesterName, showRequester, canEdit, canDelete, canEditRequester, stockParts, toolbarActions, consolidatedSort = false, reportCompact = true,
 }: {
@@ -2952,6 +2960,8 @@ function OrdersTable({
   const { data: requestTypes } = useRequestTypes();
   const { data: clients } = useClients();
   const { data: clientUnits } = useClientUnits();
+  const [expandedRequests, setExpandedRequests] = useState<Set<string>>(new Set());
+  const compactRequests = !showRequester;
   const orderIds = orders.map((order) => order.id);
   const { data: groupedOrderItems } = useQuery({
     queryKey: ["purchase-order-items", orderIds],
@@ -2994,7 +3004,7 @@ function OrdersTable({
     { key: "tipo", label: "Tipo", kind: "text", raw: (o) => requestTypeLabel(o, requestTypes), list: (o) => requestTypeLabel(o, requestTypes) },
     { key: "aloc", label: "Alocação", kind: "text", raw: allocationOf, list: allocationOf },
     ...(showRequester ? [{ key: "req", label: "Solicitante", kind: "text" as const, raw: (o: Order) => requesterName?.(o.requester_id) ?? "", list: (o: Order) => requesterName?.(o.requester_id) ?? "" }] : []),
-    { key: "qtd", label: "Qtd", kind: "number", raw: (o) => o.quantity, list: (o) => String(o.quantity ?? "") },
+    { key: "qtd", label: "Qtd", kind: "number", raw: supplyDisplayQuantity, list: (o) => String(supplyDisplayQuantity(o)) },
     { key: "valor", label: "Valor Total", kind: "number", raw: (o) => o.estimated_value ?? null, list: (o) => (o.estimated_value != null ? formatBRL(o.estimated_value) : "") },
     { key: "dest", label: "Destinatário", kind: "text", raw: (o) => o.recipient, list: (o) => o.recipient ?? "" },
     { key: "end", label: "Endereço", kind: "text", raw: (o) => o.delivery_point, list: (o) => o.delivery_point ?? "" },
@@ -3017,15 +3027,10 @@ function OrdersTable({
     ? [...filteredOrders].sort((a, b) => compareColumnValues(sortColumn.kind, sortColumn.raw(a), sortColumn.raw(b), columnSort.direction))
     : filteredOrders;
 
-  const reportColumns = colDefs.filter(c => !["notes", "end", "received"].includes(c.key));
+  const hasDeliveryColumns = visibleOrders.some(showsSupplyDeliveryFields);
+  const reportColumns = colDefs.filter(c => !["notes", "end", "received"].includes(c.key) && (hasDeliveryColumns || !["prazo", "prev"].includes(c.key)));
   useRegisterTableReport({ columns: reportColumns.map(c => c.label === "Itens" ? "Itens da Solicitação" : c.label), rows: visibleOrders.map(order => reportColumns.map(c => c.key === "status" ? statusLabelOf(order) : c.kind === "number" ? Number(c.raw(order) ?? 0) : c.list(order) || "—")) });
 
-  const Row = ({ label, children }: { label: string; children: React.ReactNode }) => (
-    <div className="grid grid-cols-[minmax(0,96px)_minmax(0,1fr)] gap-2 border-t border-border/60 py-1.5 first:border-t-0">
-      <div className="text-xs font-semibold text-muted-foreground">{label}</div>
-      <div className="min-w-0 text-sm break-words">{children}</div>
-    </div>
-  );
 
   return (
     <>
@@ -3038,39 +3043,42 @@ function OrdersTable({
       </div>
       <TableFilterSummary columns={colDefs.map(c => ({ key: c.key, label: c.label, kind: c.kind, value: c.raw as (o: typeof orders[number]) => string | number | null | undefined, display: c.list }))} filters={cf} onChange={(key, value) => setCf(prev => ({ ...prev, [key]: value }))} />
       {/* Mobile: cartões com rótulo à esquerda e informação à direita */}
-      <div className="space-y-3 lg:hidden">
+      <div className={compactRequests ? "divide-y divide-border" : "space-y-3 lg:hidden"}>
         {visibleOrders.map((o) => {
           const part = o.request_group_id ? stockParts?.get(o.request_group_id) : undefined;
+          const requestActions = (<div className="flex shrink-0 items-center gap-2">
+                      {me?.isAdmin ? <AdminEditApprovalDialog order={o} items={(groupedOrderItems?.get(o.id) ?? []) as ApprovalEditItem[]} /> : (me?.canEditSupplyPurchase && o.status !== "cancelado" && ["materiais", "servicos", "viagens"].includes(o.request_model ?? "") && true) ? <SupplyEditPurchase orderId={o.id} /> : canEditRequester && o.status === "pendente" ? <EditRequesterDialog order={o} /> : null}
+                      {canDelete && (me?.isAdmin || me?.id === o.requester_id) && <DeleteOrderDialog order={o} />}
+                   </div>);
           return (
-            <div key={o.id} className="rounded-lg border border-border bg-card p-3">
-               <Row label="Approval">
+            <div key={o.id} className={compactRequests ? "py-2" : "rounded-lg border border-border bg-card p-3"}>
+               {compactRequests && <div className="flex items-center justify-between gap-2"><Button cdeIgnore variant="ghost" className="!h-auto !w-auto !min-w-0 !justify-start !px-0 text-left text-sm font-normal" aria-label={`Exibir solicitação ${o.approval_number ?? ''}`} aria-expanded={expandedRequests.has(o.id)} onClick={()=>setExpandedRequests(prev=>{const next=new Set(prev);if(next.has(o.id))next.delete(o.id);else next.add(o.id);return next;})}>{o.approval_number ?? '—'}</Button><div className="flex shrink-0 items-center gap-2">{requestActions}<Button variant="ghost" size="compactIcon" title={expandedRequests.has(o.id)?'Recolher solicitação':'Exibir solicitação'} aria-label={`${expandedRequests.has(o.id)?'Recolher':'Exibir'} detalhes da solicitação ${o.approval_number ?? ''}`} aria-expanded={expandedRequests.has(o.id)} onClick={()=>setExpandedRequests(prev=>{const next=new Set(prev);if(next.has(o.id))next.delete(o.id);else next.add(o.id);return next;})}><CdeDisclosureIcon open={expandedRequests.has(o.id)} screen="routes/_authenticated/dashboard.tsx" /></Button></div></div>}
+               {(!compactRequests || expandedRequests.has(o.id)) && <div className={compactRequests ? "pt-3" : ""}>
+               <SupplyOrderDetailRow label="Approval">
                  <div className="inline-flex max-w-full flex-col items-start font-bold">
                     <div className="flex max-w-full items-center gap-1.5">
                       <OrderReportDialog order={o} projectName={projectName} requesterName={requesterName} items={groupedOrderItems?.get(o.id)} />
                    </div>
-                   <div className="mt-1 flex items-center gap-1">
-                      {me?.isAdmin ? <AdminEditApprovalDialog order={o} items={(groupedOrderItems?.get(o.id) ?? []) as ApprovalEditItem[]} /> : (me?.canEditSupplyPurchase && o.status !== "cancelado" && ["materiais", "servicos", "viagens"].includes(o.request_model ?? "") && true) ? <SupplyEditPurchase orderId={o.id} /> : canEditRequester && o.status === "pendente" ? <EditRequesterDialog order={o} /> : null}
-                      {canDelete && (me?.isAdmin || me?.id === o.requester_id) && <DeleteOrderDialog order={o} />}
-                   </div>
+                   {!compactRequests && requestActions}
                    {o.budget_exceeded && (
                      <Badge variant="destructive" className="mt-1.5 w-full justify-center whitespace-normal text-center font-sans text-[10px] leading-tight">
                        Orçamento excedido
                      </Badge>
                    )}
                  </div>
-              </Row>
-              <Row label="Itens da Solicitação"><SupplyItemsSummary items={(groupedOrderItems?.get(o.id) ?? []).length ? groupedOrderItems?.get(o.id) ?? [] : [{item_name:o.item_name || "—",quantity:o.quantity,item_link:o.item_link}]} /></Row>
-              <Row label="Tipo">
+              </SupplyOrderDetailRow>
+              <SupplyOrderDetailRow label="Itens da Solicitação"><SupplyItemsSummary items={(groupedOrderItems?.get(o.id) ?? []).length ? groupedOrderItems?.get(o.id) ?? [] : [{item_name:o.item_name || "—",quantity:o.quantity,item_link:o.item_link}]} /></SupplyOrderDetailRow>
+              <SupplyOrderDetailRow label="Tipo">
                 <div className="font-medium">{requestTypeLabel(o, requestTypes)}</div>
-              </Row>
-              <Row label="Alocação">
+              </SupplyOrderDetailRow>
+              <SupplyOrderDetailRow label="Alocação">
                 <div>{allocationOf(o)}</div>
                 {allocationCategoryOf(o) && <div className="text-xs text-muted-foreground">{allocationCategoryOf(o)}</div>}
-              </Row>
-              {showRequester && <Row label="Solicitante">{requesterName?.(o.requester_id)}</Row>}
-              <Row label="Qtd">
+              </SupplyOrderDetailRow>
+              {showRequester && <SupplyOrderDetailRow label="Solicitante">{requesterName?.(o.requester_id)}</SupplyOrderDetailRow>}
+              <SupplyOrderDetailRow label="Qtd">
                 {!part || part.qty <= 0 ? (
-                  o.quantity
+                  supplyDisplayQuantity(o)
                 ) : (
                   <div className="space-y-1">
                     <div className="font-medium">Total {o.quantity + part.qty}</div>
@@ -3080,16 +3088,17 @@ function OrdersTable({
                     </div>
                   </div>
                 )}
-              </Row>
-              <Row label="Valor Total">{formatBRL(o.estimated_value)}</Row>
-              <Row label="Destinatário">{o.recipient || "—"}</Row>
-              <Row label={o.delivery_mode === "retirada" ? "Endereço de Retirada" : "Endereço de Entrega"}>{o.delivery_point}</Row>
-              <Row label="Prazo de recebimento"><DeadlineForecast order={o} part="requested" /></Row>
-              <Row label="Previsão de entrega"><DeadlineForecast order={o} canEdit={canEdit} part="forecast" /></Row>
-              <Row label="Status"><div className="flex flex-col items-start gap-1"><StatusHistoryDialog order={o} canEdit={canEdit} />{canEditRequester && me?.id === o.requester_id && canConfirmPhysicalReceipt(o) && <ConfirmReceiptActions order={o} />}</div></Row>
-              <Row label="Código">
+              </SupplyOrderDetailRow>
+              <SupplyOrderDetailRow label="Valor Total">{formatBRL(o.estimated_value)}</SupplyOrderDetailRow>
+              <SupplyOrderDetailRow label="Destinatário">{o.recipient || "—"}</SupplyOrderDetailRow>
+              {showsSupplyDeliveryFields(o) && <><SupplyOrderDetailRow label={o.delivery_mode === "retirada" ? "Endereço de Retirada" : "Endereço de Entrega"}>{o.delivery_point}</SupplyOrderDetailRow>
+              <SupplyOrderDetailRow label="Prazo de recebimento"><DeadlineForecast order={o} part="requested" /></SupplyOrderDetailRow>
+              <SupplyOrderDetailRow label="Previsão de entrega"><DeadlineForecast order={o} canEdit={canEdit} part="forecast" /></SupplyOrderDetailRow></>}
+              <SupplyOrderDetailRow label="Status"><div className="flex flex-col items-start gap-1"><StatusHistoryDialog order={o} canEdit={canEdit} />{canEditRequester && me?.id === o.requester_id && canConfirmPhysicalReceipt(o) && <ConfirmReceiptActions order={o} />}</div></SupplyOrderDetailRow>
+              <SupplyOrderDetailRow label="Código">
                 <InlineField order={o} field="passphrase" type="text" canEdit={canEdit} display={o.passphrase || "—"} maxLength={PASSPHRASE_MAX} collapseSpaces />
-              </Row>
+              </SupplyOrderDetailRow>
+              </div>}
             </div>
           );
         })}
@@ -3098,7 +3107,7 @@ function OrdersTable({
         )}
       </div>
 
-      <div className="hidden lg:block">
+      <div className={compactRequests ? "hidden" : "hidden lg:block"}>
       <Table className="w-full table-fixed text-xs [&_th]:px-1 [&_td]:px-1 [&_td]:text-xs [&_td]:whitespace-normal [&_td]:break-words [&_td_*]:max-w-full [&_td_.text-sm]:text-xs">
         <TableHeader className="[&_tr]:border-b">
           <TableRow className="border-b">
@@ -3110,8 +3119,8 @@ function OrdersTable({
             <TableHead className="w-[6%] text-center"><span className="inline-flex max-w-full items-center gap-0.5"><span className="min-w-0 whitespace-nowrap">Qtd</span>{colFilter("qtd")}</span></TableHead>
             <TableHead className="w-[10%] text-center"><span className="inline-flex max-w-full items-center gap-0.5"><span className="min-w-0 whitespace-normal break-words">Valor Total</span>{colFilter("valor")}</span></TableHead>
             <TableHead className="w-[12%] text-center"><span className="inline-flex max-w-full items-center gap-0.5"><span className="min-w-0 whitespace-normal break-words">Destinatário</span>{colFilter("dest")}</span></TableHead>
-            <TableHead className="w-[9%] text-center"><span className="inline-flex max-w-full items-center gap-0.5"><span className="min-w-0 whitespace-normal break-words">Prazo de recebimento</span>{colFilter("prazo")}</span></TableHead>
-            <TableHead className="w-[9%] text-center"><span className="inline-flex max-w-full items-center gap-0.5"><span className="min-w-0 whitespace-normal break-words">Previsão de entrega</span>{colFilter("prev")}</span></TableHead>
+            {hasDeliveryColumns && <><TableHead className="w-[9%] text-center"><span className="inline-flex max-w-full items-center gap-0.5"><span className="min-w-0 whitespace-normal break-words">Prazo de recebimento</span>{colFilter("prazo")}</span></TableHead>
+            <TableHead className="w-[9%] text-center"><span className="inline-flex max-w-full items-center gap-0.5"><span className="min-w-0 whitespace-normal break-words">Previsão de entrega</span>{colFilter("prev")}</span></TableHead></>}
             <TableHead className="w-[10%] text-center"><span className="inline-flex max-w-full items-center gap-0.5"><span className="min-w-0 whitespace-normal break-words">Status</span>{colFilter("status")}</span></TableHead>
             <TableHead className="w-[10%] text-center"><span className="inline-flex max-w-full items-center gap-0.5"><span className="min-w-0 whitespace-normal">Código</span>{colFilter("passe")}</span></TableHead>
           </TableRow>
@@ -3147,7 +3156,7 @@ function OrdersTable({
               <TableCell className="text-center">
                 {(() => {
                   const part = o.request_group_id ? stockParts?.get(o.request_group_id) : undefined;
-                  if (!part || part.qty <= 0) return o.quantity;
+                  if (!part || part.qty <= 0) return supplyDisplayQuantity(o);
                   return (
                     <div className="space-y-1">
                       <div className="font-medium">Total {o.quantity + part.qty}</div>
@@ -3161,11 +3170,11 @@ function OrdersTable({
               </TableCell>
               <TableCell className="text-center text-sm tabular-nums">{formatBRL(o.estimated_value)}</TableCell>
               <TableCell className="text-sm break-words text-center">{o.recipient || "—"}</TableCell>
-              <TableCell className="text-sm break-words text-center">
-                <DeadlineForecast order={o} part="requested" align="center" />
+              {hasDeliveryColumns && <><TableCell className="text-sm break-words text-center">
+                {showsSupplyDeliveryFields(o) && <DeadlineForecast order={o} part="requested" align="center" />}
               </TableCell>
-              <TableCell className="text-center"><DeadlineForecast order={o} canEdit={canEdit} part="forecast" align="center" />
-              </TableCell>
+              <TableCell className="text-center">{showsSupplyDeliveryFields(o) && <DeadlineForecast order={o} canEdit={canEdit} part="forecast" align="center" />}
+              </TableCell></>}
               <TableCell className="text-center"><div className="flex flex-col items-center gap-1"><StatusHistoryDialog order={o} canEdit={canEdit} />{canEditRequester && me?.id === o.requester_id && canConfirmPhysicalReceipt(o) && <ConfirmReceiptActions order={o} />}</div></TableCell>
               <TableCell className="text-sm break-words text-center">
                 <InlineField order={o} field="passphrase" type="text" canEdit={canEdit} display={o.passphrase || "—"} align="center" maxLength={PASSPHRASE_MAX} collapseSpaces />
@@ -3340,7 +3349,7 @@ function OrderReportDialog({
           <section className="grid grid-cols-2 gap-4 md:grid-cols-3">
             <Row label="Item" value={order.item_name} />
             <Row label="Tipo(s)" value={(relatedOrders ?? [{ request_type: order.request_type, travel_type: order.travel_type }]).map((related) => requestTypeLabel(related, requestTypes)).filter((v, i, a) => a.indexOf(v) === i).join(" + ")} />
-            <Row label="Quantidade" value={order.quantity} />
+            <Row label="Quantidade" value={supplyDisplayQuantity(order)} />
             <Row label="Alocação" value={allocation} />
             <Row label="Solicitante" value={requesterName ? requesterName(order.requester_id) : nameFor(order.requester_id)} />
             {showsSupplyDeliveryFields(order) && <><Row label="Destinatário" value={order.recipient} />
@@ -4022,10 +4031,10 @@ function ProjectsAdmin({ userId }: { userId: string }) {
                    const percent = summary?.requestedPercent ?? 0;
                   return (
                   <TableRow key={p.id}>
-                      <TableCell data-label="Projeto" className="font-medium">
-                        <div className="space-y-2">
+                      <TableCell data-label="Projeto" className="min-w-0 font-medium whitespace-normal">
+                        <div className="min-w-0 space-y-2">
                           <Popover>
-                            <PopoverTrigger asChild><button type="button" className="text-left hover:text-primary hover:underline" title={p.description || "Sem descrição"}>{p.name}</button></PopoverTrigger>
+                            <PopoverTrigger asChild><Button cdeIgnore variant="ghost" className="!h-auto !w-auto !min-w-0 !max-w-full !justify-start !p-0 whitespace-normal break-words text-left font-normal hover:text-primary hover:underline" title={p.description || "Sem descrição"}>{p.name}</Button></PopoverTrigger>
                             <PopoverContent align="start" className="max-w-sm text-sm">{p.description || "Sem descrição cadastrada."}</PopoverContent>
                           </Popover>
                           {(clientOf(p)?.name || p.client_name) && (
@@ -4089,9 +4098,9 @@ function ProjectsAdmin({ userId }: { userId: string }) {
                      </TableCell>
                      <TableCell data-label="Status" className="text-center">
                       {st === "active" ? (
-                        <span className="inline-block rounded bg-green-100 px-2 py-0.5 text-xs font-medium text-green-800">Ativo</span>
+                        <span className="text-sm text-foreground">Ativo</span>
                       ) : st === "implantado" ? (
-                        <span className="inline-block rounded bg-blue-100 px-2 py-0.5 text-xs font-medium text-blue-800">Implantado</span>
+                        <span className="text-sm text-foreground">Implantado</span>
                       ) : (
                         <span className="inline-block rounded bg-red-100 px-2 py-0.5 text-xs font-medium text-red-800">Cancelado</span>
                       )}

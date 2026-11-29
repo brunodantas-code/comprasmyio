@@ -122,7 +122,7 @@ export function CostCentersTab({ userId }: { userId: string }) {
                   <TableRow key={c.id}>
                     <TableCell className="font-medium">{c.name}</TableCell>
                     <TableCell className="text-sm text-muted-foreground">{c.code || "—"}</TableCell>
-                    <TableCell className="max-w-[220px] whitespace-pre-wrap break-words text-sm text-muted-foreground">{c.description || "—"}</TableCell>
+                    <TableCell className="whitespace-normal break-words text-sm text-muted-foreground">{c.description || "—"}</TableCell>
                     <TableCell className="space-x-1 text-right">
                       <EditCostCenterDialog center={c} onSave={(v) => update.mutate({ id: c.id, ...v })} />
                        <LinkedRecordDeletionDialog

@@ -54,8 +54,8 @@
   {
     "id": "components/approval-workflow.tsx|2",
     "file": "components/approval-workflow.tsx",
-    "line": 1170,
-    "context": "Nova Etapa Adicional",
+    "line": 1173,
+    "context": "Etapas adicionais cadastradas",
     "headers": [
       "Ordem",
       "Etapa",
@@ -69,7 +69,7 @@
   {
     "id": "components/approval-workflow.tsx|3",
     "file": "components/approval-workflow.tsx",
-    "line": 1426,
+    "line": 1429,
     "context": "Alçadas de Dispositivos myio",
     "headers": [
       "Usuário",
@@ -81,8 +81,8 @@
   {
     "id": "components/approval-workflow.tsx|4",
     "file": "components/approval-workflow.tsx",
-    "line": 1447,
-    "context": "Alçadas de Dispositivos myio",
+    "line": 1453,
+    "context": "Alçadas por valor",
     "headers": [
       "Usuário",
       "Aprovado por (cargo)",
@@ -95,7 +95,7 @@
   {
     "id": "components/approval-workflow.tsx|5",
     "file": "components/approval-workflow.tsx",
-    "line": 1791,
+    "line": 1797,
     "context": "Organograma de Aprovação",
     "headers": [
       "Cargo",
@@ -177,11 +177,10 @@
   {
     "id": "components/client-categories-tab.tsx|0",
     "file": "components/client-categories-tab.tsx",
-    "line": 46,
+    "line": 47,
     "context": "Categorias de Clientes",
     "headers": [
       "Nome",
-      "Ordem",
       "Ativa",
       "(sem título)"
     ]
@@ -189,7 +188,7 @@
   {
     "id": "components/clients-tab.tsx|0",
     "file": "components/clients-tab.tsx",
-    "line": 276,
+    "line": 277,
     "context": "Clientes",
     "headers": [
       "Nome fantasia",
@@ -204,7 +203,7 @@
   {
     "id": "components/clients-tab.tsx|1",
     "file": "components/clients-tab.tsx",
-    "line": 411,
+    "line": 414,
     "context": "Clientes",
     "headers": [
       "Nome fantasia",
@@ -356,7 +355,7 @@
   {
     "id": "components/damage-reasons-tab.tsx|0",
     "file": "components/damage-reasons-tab.tsx",
-    "line": 46,
+    "line": 47,
     "context": "Motivos de Avaria",
     "headers": [
       "Nome",
@@ -384,7 +383,7 @@
   {
     "id": "components/delivery-points-tab.tsx|0",
     "file": "components/delivery-points-tab.tsx",
-    "line": 50,
+    "line": 51,
     "context": "Pontos de Entrega",
     "headers": [
       "Nome",
@@ -493,7 +492,7 @@
   {
     "id": "components/material-stock-types-tab.tsx|0",
     "file": "components/material-stock-types-tab.tsx",
-    "line": 76,
+    "line": 77,
     "context": "Categorias de Materiais",
     "headers": [
       "Nome",
@@ -713,6 +712,16 @@
     ]
   },
   {
+    "id": "components/reimbursement-accounts.tsx|0",
+    "file": "components/reimbursement-accounts.tsx",
+    "line": 65,
+    "context": "Dados bancários / PIX",
+    "headers": [
+      "Nome",
+      "Ações"
+    ]
+  },
+  {
     "id": "components/request-types-tab.tsx|0",
     "file": "components/request-types-tab.tsx",
     "line": 127,
@@ -748,22 +757,9 @@
     ]
   },
   {
-    "id": "components/spend/workspace.tsx|0",
-    "file": "components/spend/workspace.tsx",
-    "line": 297,
-    "context": "Lista de comprovantes",
-    "headers": [
-      "(sem título)",
-      "Data / Descrição",
-      "Valor",
-      "Situação",
-      "Ações"
-    ]
-  },
-  {
     "id": "components/stock-destinations-tab.tsx|0",
     "file": "components/stock-destinations-tab.tsx",
-    "line": 111,
+    "line": 112,
     "context": "Destinos de Estoque",
     "headers": [
       "Nome",
@@ -789,7 +785,7 @@
   {
     "id": "components/stock-inventory-dialog.tsx|1",
     "file": "components/stock-inventory-dialog.tsx",
-    "line": 176,
+    "line": 175,
     "context": "",
     "headers": [
       "Item",
@@ -967,7 +963,7 @@
   {
     "id": "components/tools-assets.tsx|0",
     "file": "components/tools-assets.tsx",
-    "line": 562,
+    "line": 561,
     "context": "Ferramentas / Ativos",
     "headers": [
       "Ferramenta / Ativo",
@@ -981,7 +977,7 @@
   {
     "id": "components/tools-assets.tsx|1",
     "file": "components/tools-assets.tsx",
-    "line": 658,
+    "line": 657,
     "context": "Movimentações recentes",
     "headers": [
       "Data",
@@ -1034,29 +1030,9 @@
     ]
   },
   {
-    "id": "routes/_authenticated/dashboard.tsx|0",
-    "file": "routes/_authenticated/dashboard.tsx",
-    "line": 3102,
-    "context": "Itens e valores",
-    "headers": [
-      "Approval",
-      "Itens da Solicitação",
-      "Tipo",
-      "Alocação",
-      "Solicitante (condicional)",
-      "Qtd",
-      "Valor Total",
-      "Destinatário",
-      "Prazo de recebimento",
-      "Previsão de entrega",
-      "Status",
-      "Código"
-    ]
-  },
-  {
     "id": "routes/_authenticated/dashboard.tsx|1",
     "file": "routes/_authenticated/dashboard.tsx",
-    "line": 3395,
+    "line": 3404,
     "context": "Aprovações",
     "headers": [
       "Etapa",
@@ -1069,7 +1045,7 @@
   {
     "id": "routes/_authenticated/dashboard.tsx|2",
     "file": "routes/_authenticated/dashboard.tsx",
-    "line": 4014,
+    "line": 4023,
     "context": "Projetos",
     "headers": [
       "Nome do projeto",
@@ -1083,7 +1059,7 @@
   {
     "id": "routes/_authenticated/dashboard.tsx|3",
     "file": "routes/_authenticated/dashboard.tsx",
-    "line": 4475,
+    "line": 4484,
     "context": "Logs de pedidos",
     "headers": [
       "Quando",

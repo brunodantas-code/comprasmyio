@@ -1,8 +1,17 @@
 type Request = { request_type?: string | null; request_model?: string | null; status?: string };
 const physicalModels = new Set(["materiais", "dispositivos", "importacao", "maquinas_equipamentos_e_eletrodometicos"]);
 
+/** Presentation only: reimbursement quantity counts attached receipts, never changes totals. */
+export function supplyDisplayQuantity(order: (Request & { quantity?: number | null; attachments?: unknown }) | null | undefined): number {
+  if (!order) return 0;
+  if (order.request_model === 'reembolso' || order.request_type === 'reembolso') {
+    return Array.isArray(order.attachments) ? order.attachments.length : 0;
+  }
+  return order.quantity ?? 1;
+}
+
 export function showsSupplyDeliveryFields(order: Request): boolean {
-  return order.request_model !== 'reembolso' && order.request_type !== 'reembolso';
+  return !['reembolso', 'pagamento'].includes(order.request_model ?? '') && !['reembolso', 'pagamento'].includes(order.request_type ?? '');
 }
 
 export function hasPhysicalDelivery(order: Request): boolean {

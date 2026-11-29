@@ -171,10 +171,10 @@ function SortableStatusRow({ row, index, canManage, onSave, onRemove }: { row: O
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: row.id, disabled: !canManage });
   const style = { transform: CSS.Transform.toString(transform), transition };
   return (
-    <TableRow ref={setNodeRef} style={style} className={isDragging ? "relative z-10 bg-muted" : undefined}>
+    <TableRow ref={setNodeRef} style={style} className={`supply-status-row ${isDragging ? "relative z-10 bg-muted" : ""}`}>
                   <TableCell className="whitespace-nowrap text-sm text-muted-foreground">
-                    <span className="inline-flex items-center gap-2">
-                      {canManage && <button type="button" {...attributes} {...listeners} className="cursor-grab touch-none text-muted-foreground active:cursor-grabbing" aria-label="Arrastar para reordenar"><GripVertical className="h-4 w-4" /></button>}
+                    <span className="inline-flex w-full items-center justify-between gap-2 md:w-auto md:justify-start">
+                      {canManage && <Button cdeIgnore variant="ghost" size="compactIcon" type="button" {...attributes} {...listeners} className="shrink-0 cursor-grab touch-none text-muted-foreground active:cursor-grabbing" aria-label="Arrastar para reordenar"><GripVertical className="h-4 w-4" /></Button>}
                       <CdeNumber screen="components/supply-order-statuses-tab.tsx">{index + 1}</CdeNumber>
                     </span>
                   </TableCell>
