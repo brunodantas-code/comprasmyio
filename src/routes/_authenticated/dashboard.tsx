@@ -450,8 +450,8 @@ function DeadlineForecast({ order: o, canEdit, align, part }: { order: Order; ca
   const late = signals.forecastLate;
   return (
     <div className="space-y-1">
-      {part !== "forecast" && <div className="grid grid-rows-[28px_20px] items-center"><div className="whitespace-nowrap">{requested}</div><div className="flex h-5 items-center justify-center gap-1">{signals.purchaseAlert && <SupplyDeadlineAlert warning={signals.purchaseAlert !== "critical"} message={signals.purchaseAlert === "critical" ? "Compra urgente: prazo de recebimento próximo ou vencido" : "Prazo de recebimento próximo; compra pendente"} />}{signals.overdue && <SupplyDeadlineAlert message="Atrasado: prazo de recebimento vencido" />}</div></div>}
-      {part !== "requested" && <div className="grid grid-rows-[28px_20px] items-center">
+      {part !== "forecast" && <div className="grid grid-cols-[max-content_max-content] items-center justify-start gap-1 lg:grid-cols-1 lg:grid-rows-[28px_20px] lg:justify-normal lg:gap-0"><div className="whitespace-nowrap">{requested}</div><div className="flex h-5 items-center justify-center gap-1">{signals.purchaseAlert && <SupplyDeadlineAlert warning={signals.purchaseAlert !== "critical"} message={signals.purchaseAlert === "critical" ? "Compra urgente: prazo de recebimento próximo ou vencido" : "Prazo de recebimento próximo; compra pendente"} />}{signals.overdue && <SupplyDeadlineAlert message="Atrasado: prazo de recebimento vencido" />}</div></div>}
+      {part !== "requested" && <div className="grid grid-cols-[max-content_max-content] items-center justify-start gap-1 lg:grid-cols-1 lg:grid-rows-[28px_20px] lg:justify-normal lg:gap-0">
         <div className={late ? "text-destructive" : undefined} title={late ? "Previsão depois do prazo solicitado" : undefined}>
           <InlineField order={o} field="delivery_forecast" type="date" canEdit={canEdit} display={o.delivery_forecast ? fmtDay(o.delivery_forecast) : "—"} align={align} />
         </div>
@@ -3028,6 +3028,7 @@ function OrdersTable({
     : filteredOrders;
 
   const hasDeliveryColumns = visibleOrders.some(showsSupplyDeliveryFields);
+  const allRequestsExpanded = visibleOrders.length > 0 && visibleOrders.every(order => expandedRequests.has(order.id));
   const reportColumns = colDefs.filter(c => !["notes", "end", "received"].includes(c.key) && (hasDeliveryColumns || !["prazo", "prev"].includes(c.key)));
   useRegisterTableReport({ columns: reportColumns.map(c => c.label === "Itens" ? "Itens da Solicitação" : c.label), rows: visibleOrders.map(order => reportColumns.map(c => c.key === "status" ? statusLabelOf(order) : c.kind === "number" ? Number(c.raw(order) ?? 0) : c.list(order) || "—")) });
 
@@ -3043,6 +3044,18 @@ function OrdersTable({
       </div>
       <TableFilterSummary columns={colDefs.map(c => ({ key: c.key, label: c.label, kind: c.kind, value: c.raw as (o: typeof orders[number]) => string | number | null | undefined, display: c.list }))} filters={cf} onChange={(key, value) => setCf(prev => ({ ...prev, [key]: value }))} />
       {/* Mobile: cartões com rótulo à esquerda e informação à direita */}
+      {compactRequests && visibleOrders.length > 0 && <div className="flex justify-end">
+        <Button variant="ghost" size="compactIcon" title={allRequestsExpanded ? "Recolher tudo" : "Exibir tudo"} aria-label={allRequestsExpanded ? "Recolher todas as solicitações" : "Exibir todas as solicitações"} aria-expanded={allRequestsExpanded} onClick={() => setExpandedRequests(prev => {
+          const next = new Set(prev);
+          for (const order of visibleOrders) {
+            if (allRequestsExpanded) next.delete(order.id);
+            else next.add(order.id);
+          }
+          return next;
+        })}>
+          <CdeDisclosureIcon open={allRequestsExpanded} screen="routes/_authenticated/dashboard.tsx" />
+        </Button>
+      </div>}
       <div className={compactRequests ? "divide-y divide-border" : "space-y-3 lg:hidden"}>
         {visibleOrders.map((o) => {
           const part = o.request_group_id ? stockParts?.get(o.request_group_id) : undefined;
@@ -3052,9 +3065,9 @@ function OrdersTable({
                    </div>);
           return (
             <div key={o.id} className={compactRequests ? "py-2" : "rounded-lg border border-border bg-card p-3"}>
-               {compactRequests && <div className="flex items-center justify-between gap-2"><Button cdeIgnore variant="ghost" className="!h-auto !w-auto !min-w-0 !justify-start !px-0 text-left text-sm font-normal" aria-label={`Exibir solicitação ${o.approval_number ?? ''}`} aria-expanded={expandedRequests.has(o.id)} onClick={()=>setExpandedRequests(prev=>{const next=new Set(prev);if(next.has(o.id))next.delete(o.id);else next.add(o.id);return next;})}>{o.approval_number ?? '—'}</Button><div className="flex shrink-0 items-center gap-2">{requestActions}<Button variant="ghost" size="compactIcon" title={expandedRequests.has(o.id)?'Recolher solicitação':'Exibir solicitação'} aria-label={`${expandedRequests.has(o.id)?'Recolher':'Exibir'} detalhes da solicitação ${o.approval_number ?? ''}`} aria-expanded={expandedRequests.has(o.id)} onClick={()=>setExpandedRequests(prev=>{const next=new Set(prev);if(next.has(o.id))next.delete(o.id);else next.add(o.id);return next;})}><CdeDisclosureIcon open={expandedRequests.has(o.id)} screen="routes/_authenticated/dashboard.tsx" /></Button></div></div>}
+               {compactRequests && <div className="flex items-center justify-between gap-2"><Button cdeIgnore variant="ghost" className="!h-auto !w-auto !min-w-0 !justify-start !px-0 text-left text-sm font-normal" aria-label={`Exibir solicitação ${o.approval_number ?? ''}`} aria-expanded={expandedRequests.has(o.id)} onClick={()=>setExpandedRequests(prev=>{const next=new Set(prev);if(next.has(o.id))next.delete(o.id);else next.add(o.id);return next;})}><span className="flex flex-col items-start gap-0.5"><span>{o.approval_number ?? '—'}</span><span className="text-xs font-normal tabular-nums">{formatBRL(o.estimated_value)}</span></span></Button><div className="flex shrink-0 items-center gap-2">{requestActions}<Button variant="ghost" size="compactIcon" title={expandedRequests.has(o.id)?'Recolher solicitação':'Exibir solicitação'} aria-label={`${expandedRequests.has(o.id)?'Recolher':'Exibir'} detalhes da solicitação ${o.approval_number ?? ''}`} aria-expanded={expandedRequests.has(o.id)} onClick={()=>setExpandedRequests(prev=>{const next=new Set(prev);if(next.has(o.id))next.delete(o.id);else next.add(o.id);return next;})}><CdeDisclosureIcon open={expandedRequests.has(o.id)} screen="routes/_authenticated/dashboard.tsx" /></Button></div></div>}
                {(!compactRequests || expandedRequests.has(o.id)) && <div className={compactRequests ? "pt-3" : ""}>
-               <SupplyOrderDetailRow label="Approval">
+               {!compactRequests && <SupplyOrderDetailRow label="Approval">
                  <div className="inline-flex max-w-full flex-col items-start font-bold">
                     <div className="flex max-w-full items-center gap-1.5">
                       <OrderReportDialog order={o} projectName={projectName} requesterName={requesterName} items={groupedOrderItems?.get(o.id)} />
@@ -3066,8 +3079,8 @@ function OrdersTable({
                      </Badge>
                    )}
                  </div>
-              </SupplyOrderDetailRow>
-              <SupplyOrderDetailRow label="Itens da Solicitação"><SupplyItemsSummary items={(groupedOrderItems?.get(o.id) ?? []).length ? groupedOrderItems?.get(o.id) ?? [] : [{item_name:o.item_name || "—",quantity:o.quantity,item_link:o.item_link}]} /></SupplyOrderDetailRow>
+              </SupplyOrderDetailRow>}
+              {o.request_model !== "reembolso" && o.request_type !== "reembolso" && <SupplyOrderDetailRow label="Itens da Solicitação"><div className="[&>div]:h-auto [&>div]:justify-start"><SupplyItemsSummary items={(groupedOrderItems?.get(o.id) ?? []).length ? groupedOrderItems?.get(o.id) ?? [] : [{item_name:o.item_name || "—",quantity:o.quantity,item_link:o.item_link}]} /></div></SupplyOrderDetailRow>}
               <SupplyOrderDetailRow label="Tipo">
                 <div className="font-medium">{requestTypeLabel(o, requestTypes)}</div>
               </SupplyOrderDetailRow>
@@ -3094,7 +3107,7 @@ function OrdersTable({
               {showsSupplyDeliveryFields(o) && <><SupplyOrderDetailRow label={o.delivery_mode === "retirada" ? "Endereço de Retirada" : "Endereço de Entrega"}>{o.delivery_point}</SupplyOrderDetailRow>
               <SupplyOrderDetailRow label="Prazo de recebimento"><DeadlineForecast order={o} part="requested" /></SupplyOrderDetailRow>
               <SupplyOrderDetailRow label="Previsão de entrega"><DeadlineForecast order={o} canEdit={canEdit} part="forecast" /></SupplyOrderDetailRow></>}
-              <SupplyOrderDetailRow label="Status"><div className="flex flex-col items-start gap-1"><StatusHistoryDialog order={o} canEdit={canEdit} />{canEditRequester && me?.id === o.requester_id && canConfirmPhysicalReceipt(o) && <ConfirmReceiptActions order={o} />}</div></SupplyOrderDetailRow>
+              <SupplyOrderDetailRow label="Status"><div className="flex flex-col items-start gap-1"><StatusHistoryDialog order={o} canEdit={canEdit} plainText={compactRequests} />{canEditRequester && me?.id === o.requester_id && canConfirmPhysicalReceipt(o) && <ConfirmReceiptActions order={o} />}</div></SupplyOrderDetailRow>
               <SupplyOrderDetailRow label="Código">
                 <InlineField order={o} field="passphrase" type="text" canEdit={canEdit} display={o.passphrase || "—"} maxLength={PASSPHRASE_MAX} collapseSpaces />
               </SupplyOrderDetailRow>
@@ -4275,7 +4288,7 @@ function EditProjectDialog({
 
 /* ---------- Logs ---------- */
 
-function StatusHistoryDialog({ order, canEdit }: { order: Order; canEdit?: boolean }) {
+function StatusHistoryDialog({ order, canEdit, plainText = false }: { order: Order; canEdit?: boolean; plainText?: boolean }) {
   const approvalStatus = (order as unknown as { approval_status?: string }).approval_status ?? "aprovado";
   const awaitingApproval = approvalStatus === "aguardando_aprovacao";
   const rejected = approvalStatus === "rejeitado";
@@ -4325,15 +4338,17 @@ function StatusHistoryDialog({ order, canEdit }: { order: Order; canEdit?: boole
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <button type="button" className="cursor-pointer">
-          {awaitingApproval ? (
+        <Button cdeIgnore variant="ghost" className="!h-auto !w-auto !min-w-0 !justify-start !p-0 text-left text-xs font-normal" aria-label={`Histórico de status ${order.approval_number ?? ""}`}>
+          {plainText ? (
+            <span>{awaitingApproval ? "Aguardando aprovação" : rejected ? "Rejeitado" : customLabel ?? orderStatusLabel(order)}</span>
+          ) : awaitingApproval ? (
             <Badge className={STATUS_BADGE_NEUTRAL}>Aguardando aprovação</Badge>
           ) : rejected ? (
             <Badge className={STATUS_BADGE_NEUTRAL}>Rejeitado</Badge>
           ) : (
             <Badge className={STATUS_BADGE_NEUTRAL}>{customLabel ?? orderStatusLabel(order)}</Badge>
           )}
-        </button>
+        </Button>
       </DialogTrigger>
       <DialogContent>
         <DialogHeader>

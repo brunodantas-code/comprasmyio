@@ -965,3 +965,13 @@
 - [x] Favoritos: lista permitida atualizada para Spend e Indicadores; erro reproduzido antes, salvamento e releitura pelo celular conferidos após; escolha e ordem originais restauradas, limite de quatro preservado.
 - [x] Legal Atas: seta de exibir/recolher nos cards Internas e Clientes; fechado esconde a lista e reabre preservando as atas (11 e 4 linhas). Conferido com sessão; falta publicar.
 - [x] Portal/Central: agrupamento de Minhas Pendências abaixo do título, à esquerda, no padrão dos To Dos; conferido com sessão em 1098 px; falta publicar.
+
+- [x] Supply Minhas Solicitações: remover Approval duplicado, ocultar Itens em Reembolso e mostrar status como texto; verificar com sessão no celular e computador. Conferido com sessão em 390/1098 px; falta publicar.
+
+- [x] Supply Minhas Solicitações: valor em R$ abaixo do número no cabeçalho, mantendo Valor Total nos detalhes. Conferido com sessão em 390/1098 px; falta publicar.
+
+- [x] Supply: alinhar nome do item ao topo do rótulo Itens da Solicitação. Conferido com sessão em 390/1098 px; falta publicar.
+
+- [x] Supply mobile: manter símbolo de alerta alinhado com a data. Conferido com sessão em 390/1098 px; falta publicar.
+
+- [x] Supply Minhas Solicitações: exibir/recolher tudo no alto à direita alinhado com as setas individuais. Conferido com sessão em 390/1098 px; falta publicar.
