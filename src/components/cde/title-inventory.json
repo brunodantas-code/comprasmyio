@@ -951,6 +951,13 @@
  },
  {
   "kind": "titulo",
+  "text": "Visitas e pontos",
+  "files": [
+   "routes/_authenticated/site-survey.tsx"
+  ]
+ },
+ {
+  "kind": "titulo",
   "text": "Visualização",
   "files": [
    "components/approval-workflow.tsx"

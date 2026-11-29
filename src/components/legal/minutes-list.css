@@ -1,0 +1,12 @@
+.legal-minute-row {
+  display: grid;
+  grid-template-columns: 6rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+}
+.legal-minute-actions { display: flex; align-items: center; justify-content: flex-end; gap: 8px; }
+@media (max-width: 639px) {
+  .legal-minute-row { grid-template-columns: 4.75rem minmax(0, 1fr); gap: 8px; }
+  .legal-minute-actions { grid-column: 1 / -1; }
+  .legal-minute-column-actions { display: none; }
+}

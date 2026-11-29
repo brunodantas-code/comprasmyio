@@ -1892,7 +1892,7 @@
   {
     "id": "components/cde/cde-app-shortcuts.tsx|b84f16f37c0f6021|0",
     "file": "components/cde/cde-app-shortcuts.tsx",
-    "line": 71,
+    "line": 72,
     "tag": "Button",
     "label": "Salvar ícones do ERP e dos apps",
     "dynamic": false,
@@ -1907,7 +1907,7 @@
   {
     "id": "components/cde/cde-app-shortcuts.tsx|f27909d180dd168a|0",
     "file": "components/cde/cde-app-shortcuts.tsx",
-    "line": 71,
+    "line": 72,
     "tag": "CdeButton",
     "label": "Sem nome fixo",
     "dynamic": false,
@@ -1922,7 +1922,7 @@
   {
     "id": "components/cde/cde-app-shortcuts.tsx|c05d88c7da57a1ce|0",
     "file": "components/cde/cde-app-shortcuts.tsx",
-    "line": 98,
+    "line": 99,
     "tag": "CdeButton",
     "label": "Sem nome fixo",
     "dynamic": false,
@@ -2087,7 +2087,7 @@
   {
     "id": "components/cde/cde-code-apps.tsx|30d76f1050139d26|0",
     "file": "components/cde/cde-code-apps.tsx",
-    "line": 38,
+    "line": 45,
     "tag": "Button",
     "label": "Salvar apps do Code",
     "dynamic": false,
@@ -2102,7 +2102,7 @@
   {
     "id": "components/cde/cde-code-apps.tsx|e4b2da29c729debd|0",
     "file": "components/cde/cde-code-apps.tsx",
-    "line": 38,
+    "line": 45,
     "tag": "CdeButton",
     "label": "Sem nome fixo",
     "dynamic": false,
@@ -6212,7 +6212,7 @@
   {
     "id": "components/legal/legal-workspace.tsx|e9409bb0328153cb|0",
     "file": "components/legal/legal-workspace.tsx",
-    "line": 145,
+    "line": 147,
     "tag": "CdeButton",
     "label": "Sem nome fixo",
     "dynamic": false,
@@ -6227,7 +6227,7 @@
   {
     "id": "components/legal/legal-workspace.tsx|90fac154b2bb8e9e|0",
     "file": "components/legal/legal-workspace.tsx",
-    "line": 146,
+    "line": 148,
     "tag": "Button",
     "label": "Ordenar por data",
     "dynamic": false,
@@ -6242,7 +6242,7 @@
   {
     "id": "components/legal/legal-workspace.tsx|5f6eef8266d4f2b7|0",
     "file": "components/legal/legal-workspace.tsx",
-    "line": 146,
+    "line": 148,
     "tag": "Button",
     "label": "Recolher tudo",
     "dynamic": false,
@@ -6257,7 +6257,7 @@
   {
     "id": "components/legal/legal-workspace.tsx|71f6f99be377962c|0",
     "file": "components/legal/legal-workspace.tsx",
-    "line": 146,
+    "line": 148,
     "tag": "Button",
     "label": "Sem nome fixo",
     "dynamic": true,
@@ -6272,7 +6272,7 @@
   {
     "id": "components/legal/legal-workspace.tsx|cdcd182e484b0d2e|0",
     "file": "components/legal/legal-workspace.tsx",
-    "line": 150,
+    "line": 152,
     "tag": "Button",
     "label": "Sem nome fixo",
     "dynamic": true,
@@ -6287,7 +6287,7 @@
   {
     "id": "components/legal/legal-workspace.tsx|f2fb8220f55dd7e3|0",
     "file": "components/legal/legal-workspace.tsx",
-    "line": 150,
+    "line": 152,
     "tag": "Button",
     "label": "Assinar documento",
     "dynamic": false,
@@ -6302,7 +6302,7 @@
   {
     "id": "components/legal/legal-workspace.tsx|8682f9590657fa1d|0",
     "file": "components/legal/legal-workspace.tsx",
-    "line": 150,
+    "line": 152,
     "tag": "Button",
     "label": "Editar",
     "dynamic": false,
@@ -6317,7 +6317,7 @@
   {
     "id": "components/legal/legal-workspace.tsx|fe9be11cedd4296f|0",
     "file": "components/legal/legal-workspace.tsx",
-    "line": 150,
+    "line": 152,
     "tag": "Button",
     "label": "Excluir",
     "dynamic": false,
@@ -6332,7 +6332,7 @@
   {
     "id": "components/legal/legal-workspace.tsx|1a57952ce8ad3624|0",
     "file": "components/legal/legal-workspace.tsx",
-    "line": 150,
+    "line": 152,
     "tag": "Button",
     "label": "PDF",
     "dynamic": false,
@@ -6347,7 +6347,7 @@
   {
     "id": "components/legal/legal-workspace.tsx|a5ca5d2413c9e304|0",
     "file": "components/legal/legal-workspace.tsx",
-    "line": 150,
+    "line": 152,
     "tag": "Button",
     "label": "Files",
     "dynamic": false,
@@ -6362,7 +6362,7 @@
   {
     "id": "components/legal/legal-workspace.tsx|dea6ba774e8c8e1a|0",
     "file": "components/legal/legal-workspace.tsx",
-    "line": 154,
+    "line": 156,
     "tag": "Button",
     "label": "Icon",
     "dynamic": true,
@@ -6377,7 +6377,7 @@
   {
     "id": "components/legal/legal-workspace.tsx|666e85d4a67205e4|0",
     "file": "components/legal/legal-workspace.tsx",
-    "line": 157,
+    "line": 160,
     "tag": "CdeButton",
     "label": "Adicionar participante",
     "dynamic": false,
@@ -6392,7 +6392,7 @@
   {
     "id": "components/legal/legal-workspace.tsx|f27ef6b808a82fdb|0",
     "file": "components/legal/legal-workspace.tsx",
-    "line": 157,
+    "line": 160,
     "tag": "Button",
     "label": "Trash2",
     "dynamic": false,
@@ -6407,7 +6407,7 @@
   {
     "id": "components/legal/legal-workspace.tsx|59a467fb0f5eb249|0",
     "file": "components/legal/legal-workspace.tsx",
-    "line": 159,
+    "line": 162,
     "tag": "CdeButton",
     "label": "Sem nome fixo",
     "dynamic": false,
@@ -6422,7 +6422,7 @@
   {
     "id": "components/legal/legal-workspace.tsx|683cf1f2d52727ac|0",
     "file": "components/legal/legal-workspace.tsx",
-    "line": 159,
+    "line": 162,
     "tag": "Button",
     "label": "Sem nome fixo",
     "dynamic": true,
@@ -6437,7 +6437,7 @@
   {
     "id": "components/legal/legal-workspace.tsx|ced14f81bf90a577|0",
     "file": "components/legal/legal-workspace.tsx",
-    "line": 159,
+    "line": 162,
     "tag": "button",
     "label": "Sem nome fixo",
     "dynamic": true,
@@ -6452,7 +6452,7 @@
   {
     "id": "components/legal/legal-workspace.tsx|355abed709d32cf3|0",
     "file": "components/legal/legal-workspace.tsx",
-    "line": 159,
+    "line": 162,
     "tag": "Button",
     "label": "Trash2",
     "dynamic": false,
@@ -6467,7 +6467,7 @@
   {
     "id": "components/legal/legal-workspace.tsx|86bafa826f74c4c7|0",
     "file": "components/legal/legal-workspace.tsx",
-    "line": 160,
+    "line": 163,
     "tag": "Button",
     "label": "Assinar ata",
     "dynamic": false,
@@ -6482,7 +6482,7 @@
   {
     "id": "components/legal/legal-workspace.tsx|c369924558850e42|0",
     "file": "components/legal/legal-workspace.tsx",
-    "line": 162,
+    "line": 165,
     "tag": "Button",
     "label": "Cancelar",
     "dynamic": false,
@@ -6497,7 +6497,7 @@
   {
     "id": "components/legal/legal-workspace.tsx|6481e88a22b8235a|0",
     "file": "components/legal/legal-workspace.tsx",
-    "line": 162,
+    "line": 165,
     "tag": "Button",
     "label": "Salvar",
     "dynamic": false,
@@ -6512,7 +6512,7 @@
   {
     "id": "components/legal/legal-workspace.tsx|0ae7a4f2e9881471|0",
     "file": "components/legal/legal-workspace.tsx",
-    "line": 162,
+    "line": 165,
     "tag": "Button",
     "label": "Salvar PDF",
     "dynamic": false,
@@ -6527,7 +6527,7 @@
   {
     "id": "components/legal/legal-workspace.tsx|14c2d77e29a0a079|0",
     "file": "components/legal/legal-workspace.tsx",
-    "line": 165,
+    "line": 168,
     "tag": "Button",
     "label": "Voltar à ata",
     "dynamic": false,
@@ -6542,7 +6542,7 @@
   {
     "id": "components/legal/legal-workspace.tsx|ed2e1d9449665b35|0",
     "file": "components/legal/legal-workspace.tsx",
-    "line": 166,
+    "line": 169,
     "tag": "Button",
     "label": "Cancelar",
     "dynamic": false,
@@ -6557,7 +6557,7 @@
   {
     "id": "components/legal/legal-workspace.tsx|e971bfe8a0a15a79|0",
     "file": "components/legal/legal-workspace.tsx",
-    "line": 166,
+    "line": 169,
     "tag": "Button",
     "label": "Excluir",
     "dynamic": false,
@@ -6632,7 +6632,7 @@
   {
     "id": "components/legal/minutes-list.tsx|9fb97df7e3956985|0",
     "file": "components/legal/minutes-list.tsx",
-    "line": 73,
+    "line": 76,
     "tag": "Button",
     "label": "Limpar busca",
     "dynamic": false,
@@ -6645,24 +6645,24 @@
     "group": ""
   },
   {
-    "id": "components/legal/minutes-list.tsx|ce56a83ecadff66c|0",
+    "id": "components/legal/minutes-list.tsx|60736e4387aa46a2|0",
     "file": "components/legal/minutes-list.tsx",
-    "line": 86,
-    "tag": "button",
-    "label": "· Você participou",
+    "line": 94,
+    "tag": "Button",
+    "label": "Abrir ata",
     "dynamic": true,
     "visualCustom": false,
     "autoCdeSafe": true,
     "icon": "",
-    "variant": "",
+    "variant": "ghost",
     "size": "",
-    "className": "flex h-auto !min-w-0 !w-auto !flex-1 !whitespace-normal items-center justify-start gap-3 rounded-md bg-transparent p-0 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+    "className": "h-auto !min-w-0 !w-full !whitespace-normal !justify-start !px-0 !py-0 text-left",
     "group": ""
   },
   {
     "id": "components/legal/minutes-list.tsx|9a024d832949f3cf|0",
     "file": "components/legal/minutes-list.tsx",
-    "line": 91,
+    "line": 99,
     "tag": "Button",
     "label": "Editar ata",
     "dynamic": false,
@@ -6677,7 +6677,7 @@
   {
     "id": "components/legal/minutes-list.tsx|f1a634cba46da7a5|0",
     "file": "components/legal/minutes-list.tsx",
-    "line": 92,
+    "line": 100,
     "tag": "Button",
     "label": "Excluir ata",
     "dynamic": false,
@@ -6692,7 +6692,7 @@
   {
     "id": "components/legal/minutes-list.tsx|ce31d1ae98fe042c|0",
     "file": "components/legal/minutes-list.tsx",
-    "line": 93,
+    "line": 101,
     "tag": "Button",
     "label": "FileText",
     "dynamic": false,
@@ -6707,7 +6707,7 @@
   {
     "id": "components/legal/minutes-list.tsx|e1cba51ddca66c51|0",
     "file": "components/legal/minutes-list.tsx",
-    "line": 94,
+    "line": 102,
     "tag": "Button",
     "label": "CdeDisclosureIcon",
     "dynamic": false,
@@ -6722,7 +6722,7 @@
   {
     "id": "components/legal/minutes-list.tsx|7414b0a66918850f|0",
     "file": "components/legal/minutes-list.tsx",
-    "line": 105,
+    "line": 113,
     "tag": "Button",
     "label": "Sem nome fixo",
     "dynamic": true,
@@ -6737,7 +6737,7 @@
   {
     "id": "components/legal/minutes-list.tsx|f47464f1a046e17c|0",
     "file": "components/legal/minutes-list.tsx",
-    "line": 120,
+    "line": 128,
     "tag": "Button",
     "label": "FileSignature",
     "dynamic": false,
@@ -13307,7 +13307,7 @@
   {
     "id": "components/spend/workspace.tsx|afa6df4980acf876|0",
     "file": "components/spend/workspace.tsx",
-    "line": 85,
+    "line": 86,
     "tag": "Button",
     "label": "Paperclip",
     "dynamic": false,
@@ -13322,7 +13322,7 @@
   {
     "id": "components/spend/workspace.tsx|0a3e249cdd07c5ce|0",
     "file": "components/spend/workspace.tsx",
-    "line": 115,
+    "line": 116,
     "tag": "Button",
     "label": "Anexar comprovante",
     "dynamic": false,
@@ -13337,7 +13337,7 @@
   {
     "id": "components/spend/workspace.tsx|ed7e53460e658bc9|0",
     "file": "components/spend/workspace.tsx",
-    "line": 116,
+    "line": 117,
     "tag": "Button",
     "label": "notify",
     "dynamic": true,
@@ -13352,7 +13352,7 @@
   {
     "id": "components/spend/workspace.tsx|f5c6ec5b8a74912f|0",
     "file": "components/spend/workspace.tsx",
-    "line": 117,
+    "line": 118,
     "tag": "Button",
     "label": "adjustment",
     "dynamic": true,
@@ -13367,7 +13367,7 @@
   {
     "id": "components/spend/workspace.tsx|c4619abc7ff99e7c|0",
     "file": "components/spend/workspace.tsx",
-    "line": 118,
+    "line": 119,
     "tag": "Button",
     "label": "Salvar classificação",
     "dynamic": false,
@@ -13382,7 +13382,7 @@
   {
     "id": "components/spend/workspace.tsx|355c8d74fb30a564|0",
     "file": "components/spend/workspace.tsx",
-    "line": 120,
+    "line": 121,
     "tag": "Button",
     "label": "Enviado ao Finance / Aprovar",
     "dynamic": true,
@@ -13397,7 +13397,7 @@
   {
     "id": "components/spend/workspace.tsx|db8d993d2e5eec29|0",
     "file": "components/spend/workspace.tsx",
-    "line": 132,
+    "line": 133,
     "tag": "Button",
     "label": "Sem nome fixo",
     "dynamic": true,
@@ -13412,7 +13412,7 @@
   {
     "id": "components/spend/workspace.tsx|aa6a36d41c90375c|0",
     "file": "components/spend/workspace.tsx",
-    "line": 328,
+    "line": 329,
     "tag": "Button",
     "label": "Pencil",
     "dynamic": false,
@@ -13427,7 +13427,7 @@
   {
     "id": "components/spend/workspace.tsx|fd49c1da5c5be286|0",
     "file": "components/spend/workspace.tsx",
-    "line": 328,
+    "line": 329,
     "tag": "Button",
     "label": "Pencil",
     "dynamic": false,
@@ -13442,7 +13442,7 @@
   {
     "id": "components/spend/workspace.tsx|046e6ab36998eb37|0",
     "file": "components/spend/workspace.tsx",
-    "line": 335,
+    "line": 336,
     "tag": "Button",
     "label": "Anexar Comprovante Fiscal",
     "dynamic": false,
@@ -13457,7 +13457,7 @@
   {
     "id": "components/spend/workspace.tsx|046e6ab36998eb37|1",
     "file": "components/spend/workspace.tsx",
-    "line": 335,
+    "line": 336,
     "tag": "Button",
     "label": "Anexar Comprovante Fiscal",
     "dynamic": false,
@@ -13472,7 +13472,7 @@
   {
     "id": "components/spend/workspace.tsx|64eedf451c92cff3|0",
     "file": "components/spend/workspace.tsx",
-    "line": 335,
+    "line": 336,
     "tag": "Button",
     "label": "Sem comprovante",
     "dynamic": false,
@@ -13487,7 +13487,7 @@
   {
     "id": "components/spend/workspace.tsx|fe0fa09cc9ed0643|0",
     "file": "components/spend/workspace.tsx",
-    "line": 335,
+    "line": 336,
     "tag": "Button",
     "label": "Salvar Comprovante Fiscal",
     "dynamic": false,
@@ -13502,7 +13502,7 @@
   {
     "id": "components/spend/workspace.tsx|046e6ab36998eb37|2",
     "file": "components/spend/workspace.tsx",
-    "line": 335,
+    "line": 336,
     "tag": "Button",
     "label": "Anexar Comprovante Fiscal",
     "dynamic": false,
@@ -13517,7 +13517,7 @@
   {
     "id": "components/spend/workspace.tsx|64eedf451c92cff3|1",
     "file": "components/spend/workspace.tsx",
-    "line": 335,
+    "line": 336,
     "tag": "Button",
     "label": "Sem comprovante",
     "dynamic": false,
@@ -13532,7 +13532,7 @@
   {
     "id": "components/spend/workspace.tsx|84108eaf3b9bc766|0",
     "file": "components/spend/workspace.tsx",
-    "line": 343,
+    "line": 344,
     "tag": "Button",
     "label": "Cadastrar cartão",
     "dynamic": false,
@@ -13547,7 +13547,7 @@
   {
     "id": "components/spend/workspace.tsx|c08c09db55ece5b8|0",
     "file": "components/spend/workspace.tsx",
-    "line": 345,
+    "line": 346,
     "tag": "Button",
     "label": "Responder sobre comprovante ausente",
     "dynamic": false,
@@ -13562,7 +13562,7 @@
   {
     "id": "components/spend/workspace.tsx|d9c1ed8a3a7121ff|0",
     "file": "components/spend/workspace.tsx",
-    "line": 356,
+    "line": 357,
     "tag": "Button",
     "label": "Pencil",
     "dynamic": false,
@@ -13577,7 +13577,7 @@
   {
     "id": "components/spend/workspace.tsx|fd49c1da5c5be286|1",
     "file": "components/spend/workspace.tsx",
-    "line": 356,
+    "line": 357,
     "tag": "Button",
     "label": "Pencil",
     "dynamic": false,
@@ -13592,7 +13592,7 @@
   {
     "id": "components/spend/workspace.tsx|6628a60588ad9663|0",
     "file": "components/spend/workspace.tsx",
-    "line": 360,
+    "line": 361,
     "tag": "Button",
     "label": "Editar vencimento da fatura",
     "dynamic": false,
@@ -13607,7 +13607,7 @@
   {
     "id": "components/spend/workspace.tsx|9024b2542930bc63|0",
     "file": "components/spend/workspace.tsx",
-    "line": 366,
+    "line": 367,
     "tag": "Button",
     "label": "Enviar PDF da fatura",
     "dynamic": false,
@@ -13622,7 +13622,7 @@
   {
     "id": "components/spend/workspace.tsx|1286d0a529993e2d|0",
     "file": "components/spend/workspace.tsx",
-    "line": 367,
+    "line": 368,
     "tag": "Button",
     "label": "Exportar ZIP",
     "dynamic": false,
@@ -13637,7 +13637,7 @@
   {
     "id": "components/spend/workspace.tsx|49704063d1da9c09|0",
     "file": "components/spend/workspace.tsx",
-    "line": 368,
+    "line": 369,
     "tag": "Button",
     "label": "Conciliar automaticamente",
     "dynamic": false,
@@ -13652,7 +13652,7 @@
   {
     "id": "components/spend/workspace.tsx|c8e35104de8fda84|0",
     "file": "components/spend/workspace.tsx",
-    "line": 369,
+    "line": 370,
     "tag": "Button",
     "label": "Sem nome fixo",
     "dynamic": true,
@@ -13667,7 +13667,7 @@
   {
     "id": "components/spend/workspace.tsx|71a7608c2bbe7e4d|0",
     "file": "components/spend/workspace.tsx",
-    "line": 375,
+    "line": 376,
     "tag": "Button",
     "label": "Aprovar lote ( / )",
     "dynamic": true,
@@ -13682,7 +13682,7 @@
   {
     "id": "components/spend/workspace.tsx|d0425bb7cc25c69a|0",
     "file": "components/spend/workspace.tsx",
-    "line": 388,
+    "line": 389,
     "tag": "Button",
     "label": "Icon",
     "dynamic": true,
@@ -13697,7 +13697,7 @@
   {
     "id": "components/spend/workspace.tsx|e6d2e970560e7cb8|0",
     "file": "components/spend/workspace.tsx",
-    "line": 391,
+    "line": 392,
     "tag": "Button",
     "label": "Salvar vencimento",
     "dynamic": false,
@@ -13712,7 +13712,7 @@
   {
     "id": "components/spend/workspace.tsx|ad5881bcd5f598cb|0",
     "file": "components/spend/workspace.tsx",
-    "line": 393,
+    "line": 394,
     "tag": "Button",
     "label": "Enviar aviso no app",
     "dynamic": false,

@@ -1,6 +1,7 @@
 - Legal uses loader-backed query data and app-scoped RLS for collaborative records. Storage paths are uploader/record/file and reads use expiring signed URLs.
 - Minutes require every participant's drawn signature before generating a signed PDF; changes invalidate signatures and stale PDFs so revised content is signed again.
 - Minutes toolbar action labels exclude record titles; aria-describedby supplies context so title words cannot select unrelated CDE action models or shift icons.
+- Minutes lists group by explicit legal_records.meeting_type outside signed content with legacy rows provisionally internal, preserving signed records on read; shared CDE headings and a responsive date/subject/actions grid keep disclosure controls rightmost.
 - Minutes attachments are persisted in signed content by scope; their separate private bucket only serves references visible through record/confidential-subject RLS, keeping confidential files out of shared access.
 - Reusable owner-only signatures require access-password verification for every signing operation; a service-only atomic RPC binds the signer and timestamp, rejects stale content and records append-only events. Direct signature writes are blocked by the record guard.
 - Action tracking uses record/subject-keyed tables outside signed meeting content; database guards bind authors, assignees and completion dates, and append-only subject logs audit action and observation changes without invalidating meeting signatures.

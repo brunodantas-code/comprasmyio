@@ -5663,6 +5663,7 @@ export type Database = {
           file_path: string | null
           id: string
           meeting_date: string | null
+          meeting_type: string | null
           pdf_path: string | null
           title: string
           updated_at: string
@@ -5676,6 +5677,7 @@ export type Database = {
           file_path?: string | null
           id?: string
           meeting_date?: string | null
+          meeting_type?: string | null
           pdf_path?: string | null
           title: string
           updated_at?: string
@@ -5689,6 +5691,7 @@ export type Database = {
           file_path?: string | null
           id?: string
           meeting_date?: string | null
+          meeting_type?: string | null
           pdf_path?: string | null
           title?: string
           updated_at?: string

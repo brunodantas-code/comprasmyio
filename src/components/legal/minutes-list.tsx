@@ -24,6 +24,9 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { supabase } from '@/integrations/supabase/client';
 import { useQueryClient } from '@tanstack/react-query';
 import type { LegalContent } from '@/lib/legal';
+import { groupLegalMinutes } from '@/lib/legal';
+import { CardTitle } from '@/components/ui/card';
+import './minutes-list.css';
 
 async function exportMinutesPdf(title: string, date: string | null, content: LegalContent) {
   try {
@@ -73,8 +76,12 @@ export function MinutesList({ rows, expanded, toggle, edit, remove, openPdf, use
     <div className="flex flex-wrap items-center justify-end gap-2 text-[length:var(--filter-fs)] erp-list-toolbar">{hasConfidential ? <label title="Somente assuntos de acesso restrito" className="mr-4 flex cursor-pointer items-center gap-2"><Checkbox aria-label="Somente assuntos de acesso restrito" checked={onlyConfidential} onCheckedChange={v=>setOnlyConfidential(Boolean(v))} /><CdeLockIcon screen="components/legal/minutes-list.tsx" /></label> : null}<div className="mr-4 flex items-center gap-2"><Select value={searchOp} onValueChange={v => setSearchOp(v as FilterOp)}><SelectTrigger aria-label="Condição da busca" className="h-8 w-36 text-[length:var(--filter-fs)]"><SelectValue /></SelectTrigger><SelectContent>{OP_LABELS.text.map(o => <SelectItem key={o.op} value={o.op}>{o.label}</SelectItem>)}</SelectContent></Select>{searchOp !== 'empty' && searchOp !== 'not_empty' ? <div className="relative w-56"><Input aria-label="Buscar ações e assuntos, inclusive concluídos" placeholder="Buscar ação ou assunto" value={searchText} onChange={e => setSearchText(e.target.value)} className="h-8 pr-8 text-[length:var(--filter-fs)] md:text-[length:var(--filter-fs)]" />{searchText ? <Button type="button" variant="ghost" size="compactIcon" className="absolute right-0 top-1/2 -translate-y-1/2" aria-label="Limpar busca" title="Limpar busca" onClick={() => setSearchText('')}><X /></Button> : null}</div> : null}</div><Label htmlFor="legal-pending-user" className="text-[length:var(--filter-fs)] text-muted-foreground">Pendências de</Label><Select value={pendingUserId} onValueChange={setPendingUserId}><SelectTrigger id="legal-pending-user" className="h-8 w-56 text-[length:var(--filter-fs)]"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="all">Todos os usuários</SelectItem>{tracking.users.map(u => <SelectItem key={u.id} value={u.id}>{u.full_name}</SelectItem>)}</SelectContent></Select></div>
     {searchActive && shownRows.length === 0 ? <p className="text-sm text-muted-foreground">Nenhuma ata encontrada para a busca.</p> : null}
     {pendingUser && shownRows.length === 0 ? <p className="text-sm text-muted-foreground">Nenhuma pendência de {pendingUser.full_name}.</p> : null}
-    <div className="divide-y divide-border overflow-hidden rounded-md border border-border bg-card">
-    {shownRows.map(row => {
+    {groupLegalMinutes(shownRows).map(group => <section key={group.type} aria-label={`Atas ${group.title}`} className="overflow-hidden rounded-md border border-border bg-card">
+    <header className="border-b border-border bg-muted/50 px-4 py-3"><CardTitle role="heading" aria-level={2}>{group.title}</CardTitle></header>
+    <div role="row" className="legal-minute-row cde-th border-b border-border px-2 py-2 text-xs sm:px-4"><span role="columnheader">Data</span><span role="columnheader">Assunto</span><span role="columnheader" className="legal-minute-column-actions text-right">Ações</span></div>
+    {group.rows.length === 0 ? <p className="px-4 py-6 text-sm text-muted-foreground">{group.type === 'internal' ? 'Nenhuma ata interna nesta seleção.' : 'Nenhuma ata de cliente nesta seleção.'}</p> : null}
+    <div className="divide-y divide-border">
+    {group.rows.map(row => {
       const content = parseLegalContent(row.content);
       const pending = legalPendingCount(content);
       pending.actions += pendingLegalActions(tracking.actions.filter(a=>a.record_id===row.id && content.subjects.some(s=>s.id===a.subject_id)));
@@ -82,12 +89,13 @@ export function MinutesList({ rows, expanded, toggle, edit, remove, openPdf, use
       const mine = badgeUser ? legalSignaturePendingItems([row], badgeUser, tracking.actions, tracking.completions)[0] : undefined;
       const open = expanded.has(row.id);
       return <article key={row.id}>
-        <div className="flex items-center gap-1 px-2 py-3 sm:gap-2 sm:px-4">
-          <button type="button" className="flex h-auto !min-w-0 !w-auto !flex-1 !whitespace-normal items-center justify-start gap-3 rounded-md bg-transparent p-0 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" aria-label={`Abrir ${row.title}`} onClick={() => toggle(row.id)}>
-            <span className="min-w-0 flex-1"><span id={`minute-title-${row.id}`} className="block break-words text-sm font-semibold text-foreground">{row.title}{(content.attachments?.length || content.subjects.some(subject=>subject.attachments?.length) || row.file_path) ? <Paperclip className="ml-2 inline-block size-4" aria-label="Ata com anexos" /> : null}</span><span className="block text-xs font-normal text-muted-foreground">{legalDate(row.meeting_date)}{legalUserParticipated(content, user) ? ' · Você participou' : ''}</span></span>
-          </button>
+        <div role="row" className="legal-minute-row cde-td px-2 py-3 sm:px-4">
+          <time role="cell" dateTime={row.meeting_date ?? undefined} className="whitespace-nowrap text-sm">{legalDate(row.meeting_date)}</time>
+          <div role="cell" className="min-w-0"><Button cdeIgnore variant="ghost" className="h-auto !min-w-0 !w-full !whitespace-normal !justify-start !px-0 !py-0 text-left" aria-label="Abrir ata" aria-describedby={`minute-title-${row.id}`} aria-expanded={open} onClick={() => toggle(row.id)}>
+            <span className="min-w-0"><span id={`minute-title-${row.id}`} className="block break-words text-sm font-normal">{row.title}{(content.attachments?.length || content.subjects.some(subject=>subject.attachments?.length) || row.file_path) ? <Paperclip className="ml-2 inline-block size-4" aria-label="Ata com anexos" /> : null}</span>{legalUserParticipated(content, user) ? <span className="block text-xs font-normal text-muted-foreground">Você participou</span> : null}</span>
+          </Button></div>
+          <div role="cell" className="legal-minute-actions">
           {mine ? <AlertMarker role="status" title={`${mine.signature ? (mine.revision ? 'Nova assinatura pendente (edição da ata anterior)' : 'Assinatura pendente') : ''}${mine.signature && mine.actions ? ' e ' : ''}${mine.actions ? `${mine.actions} ação(ões) pendente(s)` : ''}${mine.missingDeadlines ? ` · Informar data de conclusão em ${mine.missingDeadlines} ação(ões)` : ''}`} aria-label={`${mine.count} pendência(s) nesta ata${pendingUser ? ` de ${pendingUser.full_name}` : ''}`}  count={mine.count} scale={0.72} /> : null}
-          <div className="ml-auto flex shrink-0 items-center justify-end gap-1 sm:gap-2">
           <Button variant="outline" size="compactIcon" title="Editar" aria-label="Editar ata" aria-describedby={`minute-title-${row.id}`} onClick={() => edit(row)}><Pencil /></Button>
           <Button variant="outline" size="compactIcon" title="Excluir" aria-label="Excluir ata" aria-describedby={`minute-title-${row.id}`} onClick={() => remove(row)}><Trash2 /></Button>
           <Button variant="outline" size="compactIcon" title={row.pdf_path ? 'PDF assinado' : 'Exportar PDF'} aria-label={row.pdf_path ? 'Abrir PDF assinado' : 'Exportar PDF'} aria-describedby={`minute-title-${row.id}`} onClick={() => { if (row.pdf_path) openPdf(row.pdf_path); else void exportMinutesPdf(row.title, row.meeting_date, content); }}><FileText /></Button>
@@ -122,5 +130,6 @@ export function MinutesList({ rows, expanded, toggle, edit, remove, openPdf, use
       </article>;
     })}
     </div>
+    </section>)}
   </div>;
 }
