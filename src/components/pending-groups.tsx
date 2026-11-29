@@ -41,15 +41,17 @@ export function PendingGroups({ items, leading }: { items: PendingGroupItem[]; l
   const toggle = (k: string) => setOpen((s) => { const n = new Set(s); if (n.has(k)) n.delete(k); else n.add(k); return n; });
   const changeGroup = (value: GroupBy) => { setGroupBy(value); setOpen(new Set()); };
   return <div className="overflow-hidden rounded-md border border-border bg-card">
-    <header className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 border-b border-border p-4 sm:flex sm:justify-between">
+    <header className="flex flex-wrap items-center gap-2 border-b border-border p-4 erp-list-tools-header">
       <h2 id="pending-title" className="flex min-w-0 items-center gap-2 text-xl font-bold"><Bell className="h-5 w-5 shrink-0" /><span className="min-w-0 break-words">Minhas pendências</span></h2>
+      <div className="flex shrink-0 items-center gap-2 erp-list-toolbar" aria-label="Agrupar pendências">
       <div className="sm:hidden"><DropdownMenu><DropdownMenuTrigger asChild><Button type="button" variant="ghost" size="compactIcon" aria-label="Agrupar pendências" title="Agrupar por"><ListFilter /></Button></DropdownMenuTrigger><DropdownMenuContent align="end"><DropdownMenuRadioGroup value={groupBy} onValueChange={value => { if (value === "app" || value === "requester") changeGroup(value); }}><DropdownMenuRadioItem value="app">App</DropdownMenuRadioItem><DropdownMenuRadioItem value="requester">Solicitante</DropdownMenuRadioItem></DropdownMenuRadioGroup></DropdownMenuContent></DropdownMenu></div>
-    <div className="hidden shrink-0 items-center justify-end gap-2 text-xs text-muted-foreground sm:flex">
+    <div className="hidden shrink-0 items-center gap-2 text-xs text-muted-foreground sm:flex">
       <span>Agrupar por</span>
       {([["app", "App"], ["requester", "Solicitante"]] as const).map(([value, label]) => (
         <Button key={value} type="button" variant="ghost" size="sm" aria-pressed={groupBy === value} onClick={() => changeGroup(value)} className={cn("h-8 w-28 border-0 px-2 text-center shadow-none", groupBy === value ? "font-semibold underline underline-offset-4" : "font-normal")}>{label}</Button>
       ))}
     </div>
+      </div>
     </header>
     <div className="divide-y divide-border">
       {leading}

@@ -49,6 +49,8 @@ export function MinutesList({ rows, expanded, toggle, edit, remove, openPdf, use
   user: { id: string; full_name: string } | null | undefined; sign: (row: RecordRow, participantId: string, name: string) => void;
 }) {
   const [openedSubjects,setOpenedSubjects]=useState<Set<string>>(new Set());
+  const [closedGroups,setClosedGroups]=useState<Set<string>>(new Set());
+  const toggleGroup=(key:string)=>setClosedGroups(prev=>{const n=new Set(prev);if(n.has(key))n.delete(key);else n.add(key);return n;});
   const { data: tracking } = useSuspenseQuery(legalTrackingOptions);
   const queryClient = useQueryClient();
   const minutesAlerts = useMinutesAlerts();
@@ -77,7 +79,8 @@ export function MinutesList({ rows, expanded, toggle, edit, remove, openPdf, use
     {searchActive && shownRows.length === 0 ? <p className="text-sm text-muted-foreground">Nenhuma ata encontrada para a busca.</p> : null}
     {pendingUser && shownRows.length === 0 ? <p className="text-sm text-muted-foreground">Nenhuma pendência de {pendingUser.full_name}.</p> : null}
     {groupLegalMinutes(shownRows).map(group => <section key={group.type} aria-label={`Atas ${group.title}`} className="overflow-hidden rounded-md border border-border bg-card">
-    <header className="border-b border-border bg-muted/50 px-4 py-3"><CardTitle role="heading" aria-level={2}>{group.title}</CardTitle></header>
+    <header className="flex items-center gap-3 border-b border-border bg-muted/50 px-4 py-3"><CardTitle role="heading" aria-level={2} className="min-w-0 flex-1">{group.title}</CardTitle><Button variant="ghost" size="compactIcon" className="!w-6 !min-w-0 !px-0 shrink-0" aria-expanded={!closedGroups.has(group.type)} aria-label={`${closedGroups.has(group.type) ? 'Exibir' : 'Recolher'} atas ${group.title}`} title={`${closedGroups.has(group.type) ? 'Exibir' : 'Recolher'} atas ${group.title}`} onClick={() => toggleGroup(group.type)}><CdeDisclosureIcon open={!closedGroups.has(group.type)} screen="components/legal/minutes-list.tsx" /></Button></header>
+    {!closedGroups.has(group.type) ? <>
     <div role="row" className="legal-minute-row cde-th border-b border-border px-2 py-2 text-xs sm:px-4"><span role="columnheader">Data</span><span role="columnheader">Assunto</span><span role="columnheader" className="legal-minute-column-actions text-right">Ações</span></div>
     {group.rows.length === 0 ? <p className="px-4 py-6 text-sm text-muted-foreground">{group.type === 'internal' ? 'Nenhuma ata interna nesta seleção.' : 'Nenhuma ata de cliente nesta seleção.'}</p> : null}
     <div className="divide-y divide-border">
@@ -130,6 +133,7 @@ export function MinutesList({ rows, expanded, toggle, edit, remove, openPdf, use
       </article>;
     })}
     </div>
+    </> : null}
     </section>)}
   </div>;
 }

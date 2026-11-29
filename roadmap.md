@@ -963,3 +963,5 @@
 - [x] CDE Apps atendidos pelo Code: símbolos pretos conferidos na seção Home Page, logotipo oficial do ERP preservado. Falta publicar.
 
 - [x] Favoritos: lista permitida atualizada para Spend e Indicadores; erro reproduzido antes, salvamento e releitura pelo celular conferidos após; escolha e ordem originais restauradas, limite de quatro preservado.
+- [x] Legal Atas: seta de exibir/recolher nos cards Internas e Clientes; fechado esconde a lista e reabre preservando as atas (11 e 4 linhas). Conferido com sessão; falta publicar.
+- [x] Portal/Central: agrupamento de Minhas Pendências abaixo do título, à esquerda, no padrão dos To Dos; conferido com sessão em 1098 px; falta publicar.
