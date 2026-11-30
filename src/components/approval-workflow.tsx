@@ -228,7 +228,7 @@ function ApprovalCards({ rows, expanded, setExpanded, profiles, requestTypes, re
     const items = order.purchase_order_items?.length ? order.purchase_order_items : [{ item_name: order.item_name ?? "—", quantity: order.quantity, item_link: order.item_link }];
     const day = (value: string | null) => value ? new Date(`${value}T00:00:00`).toLocaleDateString("pt-BR") : "—";
     return <div key={step.order_id} className="py-2">
-      <div className="flex items-center justify-between gap-2">
+      <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 bg-muted/50 px-2 py-2 sm:flex sm:justify-between">
         <Button cdeIgnore variant="ghost" className="!h-auto !w-auto !min-w-0 !justify-start !px-0 text-left text-sm font-normal" aria-label={`Exibir approval ${order.approval_number ?? ""}`} aria-expanded={open} onClick={toggle}><span className="flex flex-col items-start gap-0.5"><span>{order.approval_number ?? "—"}</span><span className="text-xs font-normal tabular-nums">{order.request_model === "dispositivos" ? "Por quantidade" : BRL(Number(order.estimated_value ?? 0))}</span></span></Button>
         <div className="flex shrink-0 items-center gap-2"><PendingApprovalDetails step={step} requestTypes={requestTypes} iconOnly />{renderEditAction?.(order)}<Button variant="ghost" size="compactIcon" title={open ? "Recolher approval" : "Exibir approval"} aria-label={`${open ? "Recolher" : "Exibir"} detalhes do approval ${order.approval_number ?? ""}`} aria-expanded={open} onClick={toggle}><CdeDisclosureIcon open={open} screen="components/approval-workflow.tsx" /></Button></div>
       </div>
