@@ -15,6 +15,9 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { RegistrationCard } from "@/components/registration-card";
 import { Account, BRL, accountLabel } from "./shared";
 import type { ClassificationRule } from "./classification-rules";
+import { useTextCaseChoice } from "@/hooks/use-text-case-choice";
+import { SpendTextCaseToggle } from "@/components/spend/text-case-toggle";
+import { spendDescription } from "@/components/spend/text-case";
 
 export function useClassificationRules() {
   return useQuery({ queryKey: ["cash-flow-rules"], queryFn: async () => { const { data, error } = await supabase.from("cash_flow_classification_rules").select("id,match_text,account_id,amount_min,amount_max,note,active").order("match_text"); if (error) throw error; return (data ?? []) as ClassificationRule[]; } });
@@ -27,13 +30,15 @@ export function ClassificationRulesCard({ accounts, userId }: { accounts: Accoun
   const qc = useQueryClient();
   const { data: rules = [] } = useClassificationRules();
   const [editing, setEditing] = useState<ClassificationRule | "new" | null>(null);
+  const [sentenceCase, setSentenceCase] = useTextCaseChoice(`finance-rules:${userId}`);
   const refresh = () => { qc.invalidateQueries({ queryKey: ["cash-flow-rules"] }); };
   const apply = useMutation({ mutationFn: async () => { const { data, error } = await supabase.rpc("cash_flow_apply_rules"); if (error) throw error; return data as number; }, onSuccess: (n) => { toast.success(`${n} lançamento(s) classificados pelo De-Para`); qc.invalidateQueries({ queryKey: ["cash-flow-transactions"] }); }, onError: (e: Error) => toast.error(e.message) });
   const toggle = useMutation({ mutationFn: async (r: ClassificationRule) => { const { error } = await supabase.from("cash_flow_classification_rules").update({ active: !r.active }).eq("id", r.id); if (error) throw error; }, onSuccess: refresh, onError: (e: Error) => toast.error(e.message) });
   const remove = useMutation({ mutationFn: async (id: string) => { const { error } = await supabase.from("cash_flow_classification_rules").delete().eq("id", id); if (error) throw error; }, onSuccess: () => { toast.success("Regra excluída"); refresh(); }, onError: (e: Error) => toast.error(e.message) });
   const name = (id: string) => { const a = accounts.find((x) => x.id === id); return a ? accountLabel(a) : "—"; };
 
-  return <RegistrationCard title="Alocação De-Para · Fornecedores → Plano de Contas" actions={() => <>
+  return <RegistrationCard title="Fornecedores → Plano de Contas" actions={() => <>
+    <SpendTextCaseToggle active={sentenceCase} onChange={setSentenceCase} />
     <Button size="compactIcon" variant="ghost" title="Aplicar regras aos lançamentos sem conta" aria-label="Aplicar regras aos lançamentos sem conta" disabled={apply.isPending || !rules.length} onClick={() => apply.mutate()}><Wand2 className="h-4 w-4" /></Button>
     <Button size="compactIcon" variant="ghost" title="Nova regra" aria-label="Nova regra" onClick={() => setEditing("new")}><Plus className="h-4 w-4" /></Button>
   </>}>
@@ -41,7 +46,7 @@ export function ClassificationRulesCard({ accounts, userId }: { accounts: Accoun
     {!rules.length ? <p className="text-sm text-muted-foreground">Nenhuma regra cadastrada.</p> :
     <Table><TableHeader><TableRow><TableHead>Fornecedor / texto do extrato</TableHead><TableHead>Valor</TableHead><TableHead>Plano de Contas</TableHead><TableHead>Observação</TableHead><TableHead aria-label="Ações" /></TableRow></TableHeader>
       <TableBody>{rules.map((r) => <TableRow key={r.id} className={r.active ? "" : "opacity-60"}>
-        <TableCell className="font-medium">{r.match_text}</TableCell><TableCell>{range(r)}</TableCell><TableCell>{name(r.account_id)}</TableCell><TableCell className="max-w-56 whitespace-normal text-sm text-muted-foreground">{r.note ?? "—"}</TableCell>
+        <TableCell className="font-medium">{spendDescription(r.match_text, sentenceCase)}</TableCell><TableCell>{range(r)}</TableCell><TableCell>{name(r.account_id)}</TableCell><TableCell className="max-w-56 whitespace-normal text-sm text-muted-foreground">{r.note ?? "—"}</TableCell>
         <TableCell><div className="flex items-center justify-end gap-1"><Switch checked={r.active} onCheckedChange={() => toggle.mutate(r)} aria-label={r.active ? "Ativa" : "Inativa"} /><Button size="compactIcon" variant="ghost" aria-label="Editar" title="Editar" onClick={() => setEditing(r)}><Pencil className="h-3.5 w-3.5" /></Button><Button size="compactIcon" variant="ghost" aria-label="Excluir" title="Excluir" onClick={() => { if (confirm(`Excluir a regra "${r.match_text}"?`)) remove.mutate(r.id); }}><Trash2 className="h-3.5 w-3.5" /></Button></div></TableCell>
       </TableRow>)}</TableBody></Table>}
     {editing ? <RuleDialog rule={editing === "new" ? null : editing} accounts={accounts} userId={userId} onClose={() => setEditing(null)} onDone={() => { setEditing(null); refresh(); }} /> : null}

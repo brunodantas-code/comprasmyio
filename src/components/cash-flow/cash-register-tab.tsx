@@ -16,6 +16,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { MoneyInput } from "@/components/ui/money-input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { SearchableSelect } from "@/components/ui/searchable-select";
+import { filterCodeUsers as filterAccountOptions } from "@/lib/code-user-search";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Account, BankAccount, BRL, accountLabel, formatDate, formatPeriod, isPostingAccount, monthValue, periodDate } from "./shared";
 import { useCashFlowAccounts } from "./chart-of-accounts-tab";
@@ -163,5 +165,26 @@ export function BatchClassify({ ids, accounts, onDone }: { ids: string[]; accoun
     if (!accountId) throw new Error("Selecione a conta do Plano de Contas.");
     for (let i = 0; i < ids.length; i += 300) { const { error } = await supabase.from("cash_flow_transactions").update({ account_id: accountId }).in("id", ids.slice(i, i + 300)); if (error) throw error; }
   }, onSuccess: () => { toast.success(`${ids.length} lançamento(s) classificados`); setOpen(false); setAccountId(""); onDone(); }, onError: (error: Error) => toast.error(error.message) });
-  return <Dialog open={open} onOpenChange={setOpen}><DialogTrigger asChild><Button size="sm" variant="outline" disabled={!ids.length} title="Classificar os lançamentos selecionados"><Tags className="h-4 w-4" />Classificar em lote</Button></DialogTrigger><DialogContent><DialogHeader><DialogTitle>Classificar em lote</DialogTitle><DialogDescription>{ids.length} lançamento(s) receberão a mesma conta. Emissão e Competência de cada um são mantidas.</DialogDescription></DialogHeader><div className="space-y-2"><Label>Plano de Contas</Label><Select value={accountId} onValueChange={setAccountId}><SelectTrigger aria-label="Plano de Contas"><SelectValue placeholder="Selecionar conta" /></SelectTrigger><SelectContent>{accounts.map((account) => <SelectItem key={account.id} value={account.id}>{accountLabel(account)}</SelectItem>)}</SelectContent></Select></div><DialogFooter><Button onClick={() => save.mutate()} disabled={!accountId || save.isPending}>Confirmar</Button></DialogFooter></DialogContent></Dialog>;
+  return <Dialog open={open} onOpenChange={setOpen}>
+    <DialogTrigger asChild><Button size="sm" variant="outline" disabled={!ids.length} title="Classificar os lançamentos selecionados"><Tags className="h-4 w-4" />Classificar em lote</Button></DialogTrigger>
+    <DialogContent className="max-w-4xl grid-cols-[minmax(0,1fr)]">
+      <DialogHeader className="min-w-0"><DialogTitle>Classificar em lote</DialogTitle><DialogDescription>{ids.length} lançamento(s) receberão a mesma conta. Emissão e Competência de cada um são mantidas.</DialogDescription></DialogHeader>
+      <div className="min-w-0 space-y-2">
+        <Label>Plano de Contas</Label>
+        <SearchableSelect
+          aria-label="Plano de Contas"
+          value={accountId}
+          onChange={setAccountId}
+          options={accounts.map((account) => ({ value: account.id, label: accountLabel(account) }))}
+          optionFilter={filterAccountOptions}
+          placeholder="Selecionar conta"
+          emptyText="Nenhuma conta encontrada"
+          clearable={false}
+          className="min-w-0 max-w-full"
+          renderOption={(option) => <div className="whitespace-normal break-words">{option.label}</div>}
+        />
+      </div>
+      <DialogFooter className="min-w-0"><Button onClick={() => save.mutate()} disabled={!accountId || save.isPending}>Confirmar</Button></DialogFooter>
+    </DialogContent>
+  </Dialog>;
 }

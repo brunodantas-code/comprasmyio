@@ -5,6 +5,7 @@ import { toast } from 'sonner';
 import { supabase } from '@/integrations/supabase/client';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { SearchableSelect } from '@/components/ui/searchable-select';
 import { Label } from '@/components/ui/label';
 import { PasswordInput } from '@/components/ui/password-input';
 import { SignaturePad } from '@/components/legal/signature-pad';
@@ -77,8 +78,8 @@ export function PersonalSignature({ userId, initiallyOpen = false }: { userId: s
     {mode === 'font' ? <div className="space-y-3">
       <div className="grid gap-3 sm:grid-cols-[1fr_auto_auto]">
         <div><Label htmlFor="sig-text">Nome</Label><Input id="sig-text" maxLength={80} value={text} onChange={e => setText(e.target.value)} /></div>
-        <div><Label htmlFor="sig-font">Fonte</Label><select id="sig-font" className="block h-9 w-full border-b border-primary bg-transparent text-sm" value={font} onChange={e => setFont(e.target.value)}>{SIGNATURE_FONTS.map(f => <option key={f} value={f}>{f}</option>)}</select></div>
-        <div><Label htmlFor="sig-size">Tamanho</Label><select id="sig-size" className="block h-9 w-full border-b border-primary bg-transparent text-sm" value={size} onChange={e => setSize(Number(e.target.value))}>{SIGNATURE_SIZES.map(s => <option key={s} value={s}>{s}</option>)}</select></div>
+        <div><Label htmlFor="sig-font">Fonte</Label><SearchableSelect id="sig-font" aria-label="Fonte" value={font} onChange={setFont} clearable={false} options={SIGNATURE_FONTS.map(f => ({ value: f, label: f }))} /></div>
+        <div><Label htmlFor="sig-size">Tamanho</Label><SearchableSelect id="sig-size" aria-label="Tamanho" value={String(size)} onChange={value => setSize(Number(value))} clearable={false} options={SIGNATURE_SIZES.map(s => ({ value: String(s), label: String(s) }))} /></div>
       </div>
       {text.trim() && <p aria-label="Prévia da assinatura" style={{ fontFamily: `"${font}"`, fontSize: `${size}pt` }} className="text-foreground">{text}</p>}
       <div className="max-w-xs"><Label htmlFor="sig-password">Senha de confirmação</Label><PasswordInput id="sig-password" autoComplete="current-password" maxLength={256} value={password} onChange={e => setPassword(e.target.value)} /></div>

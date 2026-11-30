@@ -1,9 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
-import { SearchableSelect } from "@/components/ui/searchable-select";
+import { SearchableSelect, filterOptions } from "@/components/ui/searchable-select";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 const UFS = ["AC","AL","AM","AP","BA","CE","DF","ES","GO","MA","MG","MS","MT","PA","PB","PE","PI","PR","RJ","RN","RO","RR","RS","SC","SE","SP","TO"];
-const normalize = (text: string) => text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
 let cache: string[] | null = null;
 
 /** Value format: "Cidade - UF" (official IBGE list). Legacy free-text values are shown until replaced. */
@@ -31,8 +30,7 @@ export function BrCityPicker({ id, value, onChange }: { id?: string; value: stri
       </Select>
       <div className="min-w-0 flex-1" id={id}>
         <SearchableSelect aria-label="Cidade" value={value} onChange={(city) => { onChange(city); setUf(city.slice(-2)); }} options={options} placeholder="Digite a cidade" clearable={false} emptyText={cities.length ? "Nenhuma cidade encontrada." : "Carregando cidades..."} optionFilter={(items, query) => {
-          const q = normalize(query);
-          return items.filter((item) => normalize(item.label).includes(q)).sort((a, b) => Number(!normalize(a.label).startsWith(q)) - Number(!normalize(b.label).startsWith(q))).slice(0, 60);
+          return filterOptions(items, query).slice(0, 60);
         }} />
       </div>
     </div>

@@ -7,6 +7,12 @@ import { Search } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
+import { dropdownSearchScore } from "@/lib/dropdown-search";
+
+const dropdownCommandFilter = (value: string, search: string, keywords?: string[]) => {
+  const score = dropdownSearchScore(value, search, keywords?.join(" ") ?? "");
+  return score < 0 ? 0 : 1 / (score + 1);
+};
 
 const Command = React.forwardRef<
   React.ElementRef<typeof CommandPrimitive>,
@@ -14,6 +20,7 @@ const Command = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <CommandPrimitive
     ref={ref}
+    filter={dropdownCommandFilter}
     className={cn(
       "flex h-full w-full flex-col overflow-hidden rounded-md bg-popover text-popover-foreground",
       className,

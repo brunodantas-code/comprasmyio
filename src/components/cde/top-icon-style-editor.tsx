@@ -5,6 +5,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
+import { SearchableSelect } from "@/components/ui/searchable-select";
 import { useCdeSwatchStyle } from "./cde-button";
 import { CdeButton } from "./cde-button";
 import { cn } from "@/lib/utils";
@@ -70,9 +71,9 @@ export function TopIconStyleEditor({ items }: { items: Item[] }) {
     </div>
     <div className="flex flex-wrap items-center gap-4 text-xs">
       <label className="flex items-center gap-2">Espessura da borda
-        <select className="h-7 rounded border border-border bg-background px-1" value={s.borderWidth} onChange={(e) => set({ borderWidth: Number(e.target.value) })}>{[0, 1, 2, 3].map((n) => <option key={n} value={n}>{n === 0 ? "Sem borda" : `${n} px`}</option>)}</select></label>
+        <SearchableSelect aria-label="Espessura da borda" className="h-7" value={String(s.borderWidth)} onChange={(value) => set({ borderWidth: Number(value) })} clearable={false} options={[0, 1, 2, 3].map((n) => ({ value: String(n), label: n === 0 ? "Sem borda" : `${n} px` }))} /></label>
       <label className="flex items-center gap-2">Arredondamento
-        <select className="h-7 rounded border border-border bg-background px-1" value={s.radius} onChange={(e) => set({ radius: Number(e.target.value) })}>{[0, 4, 6, 8, 12, 999].map((n) => <option key={n} value={n}>{n === 999 ? "Redondo" : `${n} px`}</option>)}</select></label>
+        <SearchableSelect aria-label="Arredondamento" className="h-7" value={String(s.radius)} onChange={(value) => set({ radius: Number(value) })} clearable={false} options={[0, 4, 6, 8, 12, 999].map((n) => ({ value: String(n), label: n === 999 ? "Redondo" : `${n} px` }))} /></label>
       {draft ? <></> : null}
     </div>
   </CdeSection>;

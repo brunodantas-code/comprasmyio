@@ -175,7 +175,7 @@ export function KpisTab({ data, canEdit }: { data: MytosisData; canEdit: boolean
           <div className="grid grid-cols-3 gap-2">
             <div className="grid gap-1.5"><Label>Meta</Label><Input inputMode="decimal" value={draft.target} onChange={(e) => setDraft({ ...draft, target: e.target.value })} /></div>
             <div className="grid gap-1.5"><Label>Unidade</Label><Input placeholder="%, R$, dias" value={draft.unit} onChange={(e) => setDraft({ ...draft, unit: e.target.value })} maxLength={12} /></div>
-            <div className="grid gap-1.5"><Label>Periodicidade</Label><select className="h-9 rounded-md border border-input bg-background px-2 text-sm" value={draft.frequency} onChange={(e) => setDraft({ ...draft, frequency: e.target.value as KpiFrequency })}>{KPI_FREQUENCIES.map((f) => <option key={f.value} value={f.value}>{f.label}</option>)}</select></div>
+            <div className="grid gap-1.5"><Label>Periodicidade</Label><SearchableSelect aria-label="Periodicidade" value={draft.frequency} clearable={false} options={KPI_FREQUENCIES.map(f => ({ value: f.value, label: f.label }))} onChange={value => { const frequency = KPI_FREQUENCIES.find(f => f.value === value)?.value; if (frequency) setDraft({ ...draft, frequency }); }} /></div>
           </div>
           <div className="grid gap-1.5"><Label>Fórmula / descrição</Label><Textarea rows={3} value={draft.description} onChange={(e) => setDraft({ ...draft, description: e.target.value })} maxLength={1000} /></div>
         </div> : null}

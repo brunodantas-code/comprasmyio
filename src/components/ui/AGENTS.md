@@ -32,3 +32,5 @@
 - DisclosureGroup propagates page-level expansion to section and table arrows; nested general toggles are suppressed while individual controls and drafts remain independent.
 - Responsive Table wrappers keep their outline desktop-only; mobile rows own each card's single border and internal dividers, avoiding doubled contours across consumers.
 - Icon-only display-type toggles mark the selected one with the shared `erp-view-selected` utility (a 2px line under the icon), since text-decoration cannot draw under SVG; text toggles keep `underline underline-offset-4` from the Acessos pattern.
+- Select, SearchableSelect and Command share dropdown-search for tolerant matching; search never changes selected values, disabled options, callbacks or CDE appearance. Select filters keep items mounted for Radix selected-text continuity and reset only the query on close.
+- Input with a datalist uses InputSuggestions to filter the existing authorized suggestions while keeping free-text entry and original change handlers; native select sites use the shared searchable field instead.

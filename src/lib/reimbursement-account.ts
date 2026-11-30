@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import type { SearchableOption } from '@/components/ui/searchable-select';
+import { dropdownSearchScore } from './dropdown-search';
 export const reimbursementAccountSchema = z.object({
   name: z.string().trim().min(2).max(100), holder: z.string().trim().min(2),
   person_type: z.enum(['PF', 'PJ']), method: z.enum(['pix', 'bank']),
@@ -36,6 +37,6 @@ export function filterReimbursementAccounts(options: SearchableOption[], query: 
   const words = normalizePaymentSearch(query).split(/\s+/).map(compactPaymentSearch).filter(Boolean);
   return options.filter(option => {
     const haystack = compactPaymentSearch(`${option.label} ${option.hint ?? ''} ${option.keywords ?? ''}`);
-    return haystack.includes(needle) || words.every(word => haystack.includes(word));
+    return haystack.includes(needle) || words.every(word => haystack.includes(word)) || dropdownSearchScore(option.label, query, `${option.hint ?? ''} ${option.keywords ?? ''}`) >= 0;
   });
 }

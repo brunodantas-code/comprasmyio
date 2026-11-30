@@ -4,9 +4,10 @@ import { cn } from "@/lib/utils";
 import { useCdeLook } from "@/components/cde/cde-look";
 import { finishNumberInputDraft, numberInputDraftValue } from "./number-input-draft";
 import { useFieldContentWidth } from './field-content-width';
+import { InputSuggestions } from './input-suggestions';
 
 const Input = React.forwardRef<HTMLInputElement, React.ComponentProps<"input"> & { bufferedNumber?: boolean }>(
-  ({ className, type, style, bufferedNumber = false, ...props }, ref) => {
+  ({ className, type, style, list, bufferedNumber = false, ...props }, ref) => {
     const [numberDraft, setNumberDraft] = React.useState<string | null>(null);
     const fieldRef = React.useRef<HTMLInputElement>(null);
     useFieldContentWidth(fieldRef);
@@ -15,7 +16,7 @@ const Input = React.forwardRef<HTMLInputElement, React.ComponentProps<"input"> &
     const max = props.max === undefined ? undefined : Number(props.max);
     const look = useCdeLook(type === "password" ? "fields_password" : type === "checkbox" || type === "radio" || type === "file" || type === "hidden" ? undefined : "fields_input", true);
     const isSearch = type === "search" || /^(buscar|pesquisar|filtrar|search)\b/i.test(props.placeholder ?? "") || /^(buscar|pesquisar)\b/i.test(props["aria-label"] ?? "");
-    return (
+    const field = (
       <input
         type={type}
         data-search-field={isSearch ? "true" : undefined}
@@ -44,6 +45,7 @@ const Input = React.forwardRef<HTMLInputElement, React.ComponentProps<"input"> &
         } : {})}
       />
     );
+    return list ? <InputSuggestions listId={list} inputRef={fieldRef}>{field}</InputSuggestions> : field;
   },
 );
 Input.displayName = "Input";

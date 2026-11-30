@@ -1,3 +1,5 @@
+import { dropdownSearchScore } from './dropdown-search';
+
 export type SurveyAnswerType = "radio" | "multiselect" | "textarea" | "number";
 
 export function matchesSurveyPointSearch(point: { label: string; completionStatus: string }, query: string): boolean {
@@ -14,7 +16,7 @@ export function matchesSurveyPointSearch(point: { label: string; completionStatu
   text = text.replace(new RegExp(`\\bnao\\s+${statusWord}\\b|\\b${statusWord}\\b`, "g"), "").trim();
   const tag = point.completionStatus === "concluida" ? "concluida" : point.completionStatus === "cancelada" ? "cancelada" : "nao concluida";
   const label = normalize(`${point.label} ${tag}`);
-  return text.split(/\s+/).filter(Boolean).every((word) => label.includes(word));
+  return dropdownSearchScore(label, text) >= 0;
 }
 
 /** The team selector persists in its own table, not in ordinary answer controls. */

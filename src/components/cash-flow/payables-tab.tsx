@@ -15,6 +15,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Account, BRL, accountLabel, formatDate, formatPeriod, isPostingAccount, monthValue, periodDate } from "./shared";
 import { useCashFlowAccounts } from "./chart-of-accounts-tab";
+import { dropdownSearchScore } from "@/lib/dropdown-search";
 
 type Payable = { id: string; source_order_id: string; approval_number: string | null; request_type: string; item_name: string; amount: number; due_date: string | null; status: string; account_id: string | null; fiscal_period: string; competence_period: string; cash_period: string; projects: { name: string } | null; clients: { name: string } | null; cost_centers: { name: string } | null; profiles: { full_name: string } | null };
 const statusLabel: Record<string, string> = { a_classificar: "Classificar", a_pagar: "A pagar", pago: "Pago", parcialmente_conciliado: "Parcialmente conciliado", conciliado: "Conciliado", cancelado: "Cancelado" };
@@ -76,7 +77,7 @@ function AccountPicker({ accounts, value, onValueChange }: { accounts: Account[]
   const [showAll, setShowAll] = useState(false);
   const normalized = query.trim().toLocaleLowerCase("pt-BR");
   const visible = showAll || normalized
-    ? accounts.filter((account) => showAll || account.code.toLocaleLowerCase("pt-BR").includes(normalized) || account.name.toLocaleLowerCase("pt-BR").includes(normalized))
+    ? accounts.filter((account) => showAll || dropdownSearchScore(accountLabel(account), query) >= 0)
     : [];
 
   function updateQuery(next: string) {

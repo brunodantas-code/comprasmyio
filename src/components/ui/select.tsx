@@ -8,6 +8,11 @@ import { cn } from "@/lib/utils";
 import { resolveCdeModel, useCdeStandards } from "@/components/cde/cde-button";
 import { styleOf } from "@/components/cde/cde-render";
 import { useFieldContentWidth } from './field-content-width';
+import { Input } from './input';
+import { dropdownSearchScore } from '@/lib/dropdown-search';
+
+const SelectSearchContext = React.createContext("");
+const SelectOpenContext = React.createContext(false);
 
 const SelectWidthContext = React.createContext<string[]>([]);
 function selectOptionTexts(node: React.ReactNode): string[] {
@@ -25,7 +30,9 @@ const SelectFontContext = React.createContext<{ format: React.CSSProperties; set
 function Select(props: React.ComponentProps<typeof SelectPrimitive.Root>) {
   const [format, setFormat] = React.useState<React.CSSProperties>({});
   const [fontSize, setFontSize] = React.useState("14px");
-  return <SelectWidthContext.Provider value={selectOptionTexts(props.children)}><SelectFontContext.Provider value={{ fontSize, setFontSize, format, setFormat }}><SelectPrimitive.Root {...props} /></SelectFontContext.Provider></SelectWidthContext.Provider>;
+  const [internalOpen, setInternalOpen] = React.useState(props.defaultOpen ?? false);
+  const open = props.open ?? internalOpen;
+  return <SelectWidthContext.Provider value={selectOptionTexts(props.children)}><SelectFontContext.Provider value={{ fontSize, setFontSize, format, setFormat }}><SelectOpenContext.Provider value={open}><SelectPrimitive.Root {...props} open={open} onOpenChange={(value) => { setInternalOpen(value); props.onOpenChange?.(value); }} /></SelectOpenContext.Provider></SelectFontContext.Provider></SelectWidthContext.Provider>;
 }
 
 const SelectGroup = SelectPrimitive.Group;
@@ -113,10 +120,24 @@ const SelectContent = React.forwardRef<
   React.ComponentPropsWithoutRef<typeof SelectPrimitive.Content>
 >(({ className, children, position = "popper", style, ...props }, ref) => {
   const { fontSize, format } = React.useContext(SelectFontContext);
+  const [query, setQuery] = React.useState("");
+  const searchRef = React.useRef<HTMLInputElement>(null);
+  const contentRef = React.useRef<HTMLDivElement>(null);
+  const [hasResults, setHasResults] = React.useState(true);
+  const open = React.useContext(SelectOpenContext);
+  React.useEffect(() => {
+    if (!open) { setQuery(""); return; }
+    const frame = requestAnimationFrame(() => searchRef.current?.focus());
+    return () => cancelAnimationFrame(frame);
+  }, [open]);
+  React.useLayoutEffect(() => {
+    setHasResults(!!contentRef.current?.querySelector('[role="option"]:not([hidden])'));
+  }, [query, children, open]);
   return (
   <SelectPrimitive.Portal>
+    <SelectSearchContext.Provider value={query}>
     <SelectPrimitive.Content
-      ref={ref}
+      ref={(node) => { contentRef.current = node; if (typeof ref === "function") ref(node); else if (ref) ref.current = node; }}
       className={cn(
         "relative z-50 max-h-(--radix-select-content-available-height) min-w-[8rem] overflow-y-auto overflow-x-hidden rounded-md border bg-popover text-popover-foreground shadow-md data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 origin-(--radix-select-content-transform-origin)",
         position === "popper" &&
@@ -127,6 +148,29 @@ const SelectContent = React.forwardRef<
       position={position}
       {...props}
     >
+      <div className="sticky top-0 z-10 bg-popover p-1">
+        <Input
+          ref={searchRef}
+          type="search"
+          aria-label="Buscar opções"
+          placeholder="Digite para buscar..."
+          value={query}
+          onChange={(event) => setQuery(event.target.value)}
+          className="max-w-full"
+          style={{ ...format, fontSize }}
+          onKeyDown={(event) => {
+            if (event.key === "Escape" && !query) return;
+            event.stopPropagation();
+            if (event.key === "Escape") { event.preventDefault(); setQuery(""); }
+            if (event.key === "ArrowDown" || event.key === "Enter") {
+              event.preventDefault();
+              const option = contentRef.current?.querySelector<HTMLElement>('[role="option"]:not([hidden]):not([data-disabled])');
+              option?.focus();
+              if (event.key === "Enter") option?.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
+            }
+          }}
+        />
+      </div>
       <SelectScrollUpButton />
       <SelectPrimitive.Viewport
         className={cn(
@@ -136,9 +180,11 @@ const SelectContent = React.forwardRef<
         )}
       >
         {children}
+        {!hasResults && <p role="status" className="px-2 py-4 text-center text-muted-foreground">Nenhuma opção encontrada</p>}
       </SelectPrimitive.Viewport>
       <SelectScrollDownButton />
     </SelectPrimitive.Content>
+    </SelectSearchContext.Provider>
   </SelectPrimitive.Portal>
 );
 });
@@ -159,15 +205,21 @@ SelectLabel.displayName = SelectPrimitive.Label.displayName;
 const SelectItem = React.forwardRef<
   React.ElementRef<typeof SelectPrimitive.Item>,
   React.ComponentPropsWithoutRef<typeof SelectPrimitive.Item>
->(({ className, children, ...props }, ref) => (
+>(({ className, children, disabled, ...props }, ref) => {
+  const query = React.useContext(SelectSearchContext);
+  const matches = dropdownSearchScore(props.textValue ?? textOf(children), query) >= 0;
+  return (
   <SelectPrimitive.Item
     ref={ref}
     className={cn(
       "relative flex w-full cursor-default select-none items-center rounded-sm py-1.5 pl-2 pr-8 outline-none focus:bg-dropdown-highlight focus:text-dropdown-highlight-foreground data-[state=checked]:bg-dropdown-highlight data-[state=checked]:text-dropdown-highlight-foreground data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
       className,
       "!text-[length:inherit]",
+      !matches && "!hidden",
     )}
     {...props}
+    hidden={!matches}
+    disabled={disabled || !matches}
   >
     <span className="absolute right-2 flex h-3.5 w-3.5 items-center justify-center">
       <SelectPrimitive.ItemIndicator>
@@ -176,7 +228,8 @@ const SelectItem = React.forwardRef<
     </span>
     <SelectPrimitive.ItemText>{children}</SelectPrimitive.ItemText>
   </SelectPrimitive.Item>
-));
+  );
+});
 SelectItem.displayName = SelectPrimitive.Item.displayName;
 
 const SelectSeparator = React.forwardRef<

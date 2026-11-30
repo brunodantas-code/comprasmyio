@@ -7,6 +7,7 @@ import { styleOf } from "@/components/cde/cde-render";
 import { fieldClassWithoutHeight } from "@/components/ui/select";
 import { fontFormatCss } from "@/components/cde/font-format";
 import { useFieldContentWidth } from './field-content-width';
+import { dropdownSearchScore, normalizeDropdownSearch } from '@/lib/dropdown-search';
 
 export type SearchableOption = {
   value: string;
@@ -18,22 +19,11 @@ export type SearchableOption = {
   group?: string;
 };
 
-export const normalizeSearch = (value: string) =>
-  value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+export const normalizeSearch = normalizeDropdownSearch;
 
 /** 0 = starts with, 1 = a word starts with, 2 = contains, -1 = no match. */
 export function scoreOption(option: SearchableOption, query: string): number {
-  const q = normalizeSearch(query);
-  if (!q) return 0;
-  const label = normalizeSearch(option.label);
-  const extra = normalizeSearch(`${option.hint ?? ""} ${option.keywords ?? ""}`);
-  if (label.startsWith(q)) return 0;
-  if (label.split(/[\s\-—·/(),.]+/).some((w) => w.startsWith(q))) return 1;
-  if (label.includes(q)) return 2;
-  if (extra.includes(q)) return 3;
-  const words = q.split(/\s+/).filter(Boolean);
-  if (words.length > 1 && words.every((w) => `${label} ${extra}`.includes(w))) return 4;
-  return -1;
+  return dropdownSearchScore(option.label, query, `${option.hint ?? ""} ${option.keywords ?? ""}`);
 }
 
 export function filterOptions(options: SearchableOption[], query: string) {
@@ -54,6 +44,7 @@ type Props = {
   clearable?: boolean;
   className?: string;
   "aria-label"?: string;
+  id?: string;
   renderSelected?: (option: SearchableOption) => React.ReactNode;
   renderOption?: (option: SearchableOption) => React.ReactNode;
   optionClassName?: string;
@@ -109,6 +100,7 @@ export function SearchableSelect({ value, onChange, options, placeholder = "Digi
         <div ref={fieldRef} style={hasStandard ? appearance.css : undefined} className={cn("relative flex h-9 w-full items-center rounded-md border border-input bg-transparent text-sm shadow-sm ring-offset-background focus-within:border-primary focus-within:ring-1 focus-within:ring-primary", disabled && "cursor-not-allowed opacity-50", className, hasStandard && fieldClassWithoutHeight(model.className), hasStandard && appearance.cls, hasStandard && /(?:^|\s)focus:ring-0(?:\s|$)/.test(model.className) && "focus-within:ring-0")}>
           <input
             ref={inputRef}
+            id={rest.id}
             type="text"
             role="combobox"
             aria-expanded={open}

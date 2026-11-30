@@ -4,6 +4,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { SearchableSelect } from "@/components/ui/searchable-select";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -177,18 +178,13 @@ function ReportIssueDialog({
         <div className="space-y-4">
           <div className="space-y-2">
             <Label>Dispositivo (opcional)</Label>
-            <select
-              className="h-9 w-full rounded-md border bg-background px-2 text-sm"
+            <SearchableSelect
+              aria-label="Dispositivo (opcional)"
               value={itemId}
-              onChange={(e) => setItemId(e.target.value)}
-            >
-              <option value="">Toda a liberação</option>
-              {items.map((i) => (
-                <option key={i.id} value={i.id}>
-                  {materialNames[i.material_id] ?? "Dispositivo"} — liberado {i.quantity}
-                </option>
-              ))}
-            </select>
+              onChange={setItemId}
+              placeholder="Toda a liberação"
+              options={[{ value: "", label: "Toda a liberação" }, ...items.map((i) => ({ value: i.id, label: `${materialNames[i.material_id] ?? "Dispositivo"} — liberado ${i.quantity}` }))]}
+            />
           </div>
           <div className="space-y-2">
             <Label htmlFor="issue-qty">Quantidade correta (opcional)</Label>
