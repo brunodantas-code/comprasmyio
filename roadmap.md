@@ -1,3 +1,4 @@
+- [x] Code: card recolhido do ticket mostra solicitante, símbolo e nome do app; aberto oculta o resumo (linhas próprias já exibem) e desktop mantém só o número. Símbolo no padrão CDE (preto, ERP com arte oficial). Conferido em 393/1440 px, build OK.
 - [x] CDE: títulos Salvar, Editar, Excluir e Exportar Relatórios (PDF/Excel) mantidos como textos; normalização de nomes legados só na exibição; prévias e ações reais preservadas; quatro títulos conferidos.
 - [x] CDE: disquete e seta juntos à direita quando só há essas duas ações; espaço reservado vem antes dos dois; centros alinhados e captura conferida.
 - [x] CDE: Roxo/Verde/P&B alinhados à esquerda com seletores no mesmo x=33px no celular; desktop conferido; seleção Verde preservada; 29 testes passaram.

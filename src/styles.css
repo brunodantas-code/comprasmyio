@@ -604,9 +604,12 @@ table[data-record-disclosure="true"] tr[data-record-row="true"] > td.record-acti
     background-color: color-mix(in oklab, var(--muted) 50%, transparent);
     border-radius: 0.375rem;
   }
+  /* No card aberto as linhas Solicitante e Aplicativo já mostram esses dados. */
+  table[data-responsive="true"] tr[data-code-open="true"] .code-ticket-summary { display: none; }
 }
 @media (min-width: 768px) {
   .code-ticket-toggle { display: none; }
+  .code-ticket-summary { display: none; }
 }
 
 @media (max-width: 767px) {
