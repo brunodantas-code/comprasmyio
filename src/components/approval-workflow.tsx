@@ -233,6 +233,8 @@ function ApprovalCards({ rows, expanded, setExpanded, profiles, requestTypes, re
         <ApprovalDetailRow label="Solicitante">{requester?.full_name || requester?.email || "—"}</ApprovalDetailRow>
         <ApprovalDetailRow label="Qtd">{supplyDisplayQuantity(order)}</ApprovalDetailRow>
         <ApprovalDetailRow label="Valor Total">{order.request_model === "dispositivos" ? "Por quantidade" : BRL(Number(order.estimated_value ?? 0))}</ApprovalDetailRow>
+        <ApprovalDetailRow label="Observações"><span className="whitespace-pre-line">{order.requester_notes || "—"}</span></ApprovalDetailRow>
+        {order.buyer_notes && <ApprovalDetailRow label="Observações de Supply"><span className="whitespace-pre-line">{order.buyer_notes}</span></ApprovalDetailRow>}
         {order.request_model !== "reembolso" && order.request_type !== "reembolso" && <ApprovalDetailRow label="Destinatário">{order.recipient || "—"}</ApprovalDetailRow>}
         {showsSupplyDeliveryFields(order) && <><ApprovalDetailRow label={order.delivery_mode === "retirada" ? "Endereço de Retirada" : "Endereço de Entrega"}>{order.delivery_point || "—"}</ApprovalDetailRow>
           <ApprovalDetailRow label="Prazo de recebimento"><div className="flex items-center gap-1"><span className="whitespace-nowrap">{day(signals.deadline)}</span>{signals.purchaseAlert && <SupplyDeadlineAlert warning={signals.purchaseAlert !== "critical"} message={signals.purchaseAlert === "critical" ? "Compra urgente: prazo de recebimento próximo ou vencido" : "Prazo de recebimento próximo; compra pendente"} />}{signals.overdue && <SupplyDeadlineAlert message="Atrasado: prazo de recebimento vencido" />}</div></ApprovalDetailRow>

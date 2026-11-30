@@ -3108,6 +3108,8 @@ function OrdersTable({
                 )}
               </SupplyOrderDetailRow>
               <SupplyOrderDetailRow label="Valor Total">{formatBRL(o.estimated_value)}</SupplyOrderDetailRow>
+              <SupplyOrderDetailRow label="Observações"><span className="whitespace-pre-line">{o.requester_notes || "—"}</span></SupplyOrderDetailRow>
+              {o.buyer_notes && <SupplyOrderDetailRow label="Observações de Supply"><span className="whitespace-pre-line">{o.buyer_notes}</span></SupplyOrderDetailRow>}
               {o.request_model !== "reembolso" && o.request_type !== "reembolso" && <SupplyOrderDetailRow label="Destinatário">{o.recipient || "—"}</SupplyOrderDetailRow>}
               {showsSupplyDeliveryFields(o) && <><SupplyOrderDetailRow label={o.delivery_mode === "retirada" ? "Endereço de Retirada" : "Endereço de Entrega"}>{o.delivery_point}</SupplyOrderDetailRow>
               <SupplyOrderDetailRow label="Prazo de recebimento"><DeadlineForecast order={o} part="requested" /></SupplyOrderDetailRow>
