@@ -16,3 +16,5 @@
 
 - Supply approval screens share mounted collapsible presentation rows; decisions keep their existing guarded actions and classification/filter sources.
 - Registration tables opt into collapsibleRecords; retain mounted cells and dialog identity for drafts/exports, leaving unrelated tables unchanged.
+- RegistrationCard keeps form/list children mounted while hiding content, with header actions targeting the existing form IDs; disclosure never resets drafts or changes submission permissions.
+- BuyerQueue groups records inside one OrdersTable so filters, sorting, exports and expansion share all visible orders without repeated group toolbars.

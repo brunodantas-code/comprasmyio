@@ -5,12 +5,13 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from "@/components/ui/dialog";
 import { toast } from "sonner";
 import { Pencil } from "lucide-react";
 import { LinkedRecordDeletionDialog } from "@/components/linked-record-deletion-dialog";
+import { RegistrationCard } from "@/components/registration-card";
+import { Save } from "lucide-react";
 
 export type CostCenter = {
   id: string;
@@ -98,21 +99,15 @@ export function CostCentersTab({ userId }: { userId: string }) {
 
   return (
     <div className="space-y-6">
-      <Card>
-        <CardHeader><CardTitle>Novo centro de custo</CardTitle></CardHeader>
-        <CardContent>
-          <form onSubmit={onCreate} className="grid items-end gap-4 md:grid-cols-2 xl:grid-cols-[minmax(0,1fr)_12rem_minmax(0,1.5fr)_auto]">
+      <RegistrationCard title="Novo centro de custo" actions={(open) => <Button type="submit" form="new-cost-center-form" variant="ghost" size="compactIcon" aria-label="Salvar centro de custo" title="Salvar centro de custo" disabled={!open || create.isPending}><Save className="h-4 w-4" /></Button>}>
+          <form id="new-cost-center-form" onSubmit={onCreate} className="grid items-end gap-4 md:grid-cols-2 xl:grid-cols-[minmax(0,1fr)_12rem_minmax(0,1.5fr)]">
             <div className="min-w-0 space-y-2"><Label htmlFor="cc-name">Nome</Label><Input id="cc-name" name="name" required /></div>
             <div className="min-w-0 space-y-2"><Label htmlFor="cc-code">Código</Label><Input id="cc-code" name="code" placeholder="Ex.: CC-100" /></div>
             <div className="min-w-0 space-y-2"><Label htmlFor="cc-desc">Descrição</Label><Textarea id="cc-desc" name="description" rows={1} className="min-h-9 resize-none" /></div>
-            <Button type="submit" variant="action" disabled={create.isPending} className="shrink-0">Salvar</Button>
           </form>
-        </CardContent>
-      </Card>
+      </RegistrationCard>
 
-      <Card>
-        <CardHeader><CardTitle>Centros de custo</CardTitle></CardHeader>
-        <CardContent>
+      <RegistrationCard title="Centros de custo">
           {isLoading ? <p className="text-sm text-muted-foreground">Carregando...</p> :
             !centers?.length ? <p className="text-sm text-muted-foreground">Sem centros de custo.</p> :
             <Table collapsibleRecords>
@@ -140,8 +135,7 @@ export function CostCentersTab({ userId }: { userId: string }) {
               </TableBody>
             </Table>
           }
-        </CardContent>
-      </Card>
+      </RegistrationCard>
     </div>
   );
 }

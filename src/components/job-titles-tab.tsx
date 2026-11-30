@@ -5,7 +5,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { RegistrationCard } from "@/components/registration-card";
+import { Save } from "lucide-react";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter, DialogDescription } from "@/components/ui/dialog";
 import { toast } from "sonner";
@@ -104,21 +105,15 @@ export function JobTitlesTab({ userId }: { userId: string }) {
 
   return (
     <div className="space-y-6">
-      <Card>
-        <CardHeader><CardTitle>Novo cargo</CardTitle></CardHeader>
-        <CardContent>
-          <form onSubmit={onCreate} className="grid items-end gap-4 md:grid-cols-2 xl:grid-cols-[minmax(0,1fr)_14rem_minmax(0,1.5fr)_auto]">
+      <RegistrationCard title="Novo cargo" actions={(open) => <Button type="submit" form="new-job-title-form" variant="ghost" size="compactIcon" aria-label="Salvar cargo" title="Salvar cargo" disabled={!open || create.isPending}><Save className="h-4 w-4" /></Button>}>
+          <form id="new-job-title-form" onSubmit={onCreate} className="grid items-end gap-4 md:grid-cols-2 xl:grid-cols-[minmax(0,1fr)_14rem_minmax(0,1.5fr)]">
             <div className="min-w-0 space-y-2"><Label htmlFor="jt-name">Nome</Label><Input id="jt-name" name="name" required /></div>
             <div className="min-w-0 space-y-2"><Label htmlFor="jt-short-name">Nome abreviado</Label><Input id="jt-short-name" name="short_name" maxLength={30} placeholder="Usado no organograma" /></div>
             <div className="min-w-0 space-y-2"><Label htmlFor="jt-desc">Descrição</Label><Textarea id="jt-desc" name="description" rows={1} className="min-h-9 resize-none" /></div>
-            <Button type="submit" variant="action" disabled={create.isPending} className="shrink-0">Salvar</Button>
           </form>
-        </CardContent>
-      </Card>
+      </RegistrationCard>
 
-      <Card>
-        <CardHeader><CardTitle>Cargos</CardTitle></CardHeader>
-        <CardContent>
+      <RegistrationCard title="Cargos">
           {isLoading ? <p className="text-sm text-muted-foreground">Carregando...</p> :
             !titles?.length ? <p className="text-sm text-muted-foreground">Sem cargos cadastrados.</p> :
             <Table collapsibleRecords>
@@ -138,8 +133,7 @@ export function JobTitlesTab({ userId }: { userId: string }) {
               </TableBody>
             </Table>
           }
-        </CardContent>
-      </Card>
+      </RegistrationCard>
     </div>
   );
 }

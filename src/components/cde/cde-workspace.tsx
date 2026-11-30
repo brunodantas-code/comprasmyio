@@ -74,9 +74,9 @@ const GROUPS: { key: GroupKey; title: string; hint: string; multi?: boolean }[] 
   { key: "cancel", title: "4.4 Cancelar", hint: "Padrão único" },
   { key: "confirm", title: "4.5 Confirmar / Concluir", hint: "Padrão único" },
   { key: "close", title: "4.6 Fechar", hint: "X do canto das janelas e painéis · padrão único, aplicado ao vivo" },
-  { key: "pencil", title: "4.7 Lápis (editar)", hint: "Padrão único" },
-  { key: "trash", title: "4.8 Lixeira (excluir)", hint: "Padrão único" },
-  { key: "export", title: "4.9 Exportar relatórios (PDF/Excel)", hint: "Botões PDF e Excel · padrão único, aplicado ao vivo" },
+  { key: "pencil", title: "4.7 Editar", hint: "Padrão único" },
+  { key: "trash", title: "4.8 Excluir", hint: "Padrão único" },
+  { key: "export", title: "4.9 Exportar Relatórios (PDF/Excel)", hint: "Botões PDF e Excel · padrão único, aplicado ao vivo" },
   { key: "send", title: "4.10 Enviar (respostas e perguntas)", hint: "Padrão único, aplicado ao vivo" },
   { key: "attach", title: "4.11 Anexar (imagens e arquivos)", hint: "Padrão único, aplicado ao vivo" },
   { key: "clear", title: "4.12 Limpar", hint: "Limpar campos e filtros · padrão único, aplicado ao vivo" },
@@ -344,7 +344,9 @@ export function CdeWorkspace() {
   });
 
   const renderGroup = (g0: (typeof GROUPS)[number], num: string, parent: string | null, handle: React.ReactNode, asSection = false) => {
-        const g = { ...g0, title: `${num} ${cdeOrder.titles?.[g0.key] ?? baseTitle(g0.title)}` };
+        const configuredTitle = cdeOrder.titles?.[g0.key] ?? baseTitle(g0.title);
+        const legacyTitles: Record<string, string> = { "Lápis (editar)": "Editar", "Lixeira (excluir)": "Excluir", "Exportar relatórios (PDF/Excel)": "Exportar Relatórios (PDF/Excel)" };
+        const g = { ...g0, title: `${num} ${legacyTitles[configuredTitle] ?? configuredTitle}` };
                   const list = groupModels(g.key);
         const standards = standardsOf(g.key);
         const primaries = primariesOf(g.key);
@@ -358,7 +360,7 @@ export function CdeWorkspace() {
               <div className="min-w-0"><h3 className="cde-section-title flex min-w-0 items-center gap-3"><span className="min-w-0 break-words">{g.title.split(" ").slice(1).join(" ")}</span></h3><p className="cde-sub-hint mt-1">{list.length} modelos · {g.hint}</p></div>
               <div className="cde-header-actions"><CdeButton group="plus" screen="components/cde/cde-workspace.tsx" title="Criar modelo" aria-label={`Criar modelo em ${g.title}`} onClick={() => { setDraft({ ...emptyDraft, tag: FIELD_TAGS[g.key]?.[0] ?? (NUMBER_MODELS[g.key] ? "span" : (g.key === "box" || g.key === "confirm_dialog") ? "div" : "Button"), label: NUMBER_MODELS[g.key] ? "1" : "" }); setCreating(g.key); }} /><CdeButton group="toggle" screen="components/cde/cde-workspace.tsx" title={`${isOpen ? "Recolher" : "Exibir"} ${g.title}`} aria-label={`${isOpen ? "Recolher" : "Exibir"} ${g.title}`} aria-expanded={isOpen} onClick={() => setOpen((s) => { const n = new Set(s); if (n.has(g.key)) n.delete(g.key); else n.add(g.key); return n; })} /></div>
             </header> : <div className="cde-sub-band flex items-center gap-3 px-5 py-2">{handle}
-              <Button cdeNative actionKind="specific" variant="ghost" type="button" aria-expanded={isOpen} onClick={() => setOpen((s) => { const n = new Set(s); if (n.has(g.key)) n.delete(g.key); else n.add(g.key); return n; })} className="!flex !h-auto !min-w-0 flex-1 items-center !justify-start gap-4 !bg-transparent !p-0 text-left whitespace-normal">
+              <Button cdeIgnore variant="ghost" type="button" aria-expanded={isOpen} onClick={() => setOpen((s) => { const n = new Set(s); if (n.has(g.key)) n.delete(g.key); else n.add(g.key); return n; })} className="!flex !h-auto !min-w-0 flex-1 items-center !justify-start gap-4 !bg-transparent !p-0 text-left whitespace-normal">
                 <span className="min-w-0 flex-1">
                   <span className="cde-section-title block font-normal">{g.title.split(" ").slice(1).join(" ")}</span>
                   <span className="cde-sub-hint mt-0.5 block">{list.length} modelos · {g.hint}</span>

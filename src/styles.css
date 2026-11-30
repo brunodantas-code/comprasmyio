@@ -940,6 +940,11 @@ table[data-record-disclosure="true"] tr[data-record-row="true"] > td.record-acti
   color: var(--home-header-text, var(--accent-foreground));
 }
 .home-page-header .text-muted-foreground { color: var(--home-header-muted, var(--muted-foreground)); }
+.home-page-header [data-apps-home],
+.home-page-header [data-apps-home]:hover,
+.home-page-header [data-apps-home]:focus {
+  background: transparent !important;
+}
 .home-page-header .top-icon { color: var(--home-header-text, var(--ti-fg, var(--foreground))) !important; }
 @media (min-width: 640px) {
   .home-page-header { background: var(--home-header-bg, var(--card)); color: var(--home-header-text, var(--foreground)); }
@@ -970,6 +975,18 @@ table[data-record-disclosure="true"] tr[data-record-row="true"] > td.record-acti
 [role="menuitem"] { color: var(--li-text, inherit); }
 [role="menuitem"] svg { color: var(--li-fg, currentColor); }
 [role="menuitem"]:focus, [role="menuitem"][data-highlighted], [role="menuitem"][data-preview-hl] { background: var(--li-hl, var(--color-dropdown-highlight, var(--accent))) !important; }
+
+/* The same neutral surface as Supply request/approval summary headers. */
+.erp-disclosure-card-scope {
+  --disclosure-header-background: color-mix(in oklab, var(--muted) 50%, transparent);
+}
+.erp-disclosure-card-scope [data-card-header]:has(button[aria-expanded][aria-label^="Exibir"], button[aria-expanded][aria-label^="Expandir"], button[aria-expanded][aria-label^="Recolher"]),
+.erp-disclosure-card-scope .diversos-list > section > :first-child,
+.erp-disclosure-card-scope table[data-record-disclosure="true"] [data-record-row] > .record-summary-cell {
+  background-color: var(--disclosure-header-background);
+  border-start-start-radius: inherit;
+  border-start-end-radius: inherit;
+}
 
 /* Diversos shares the compact disclosure rows used by access management. */
 @layer base {
@@ -1129,6 +1146,7 @@ table[data-record-disclosure="true"] tr[data-record-row="true"] > td.record-acti
 .cde-header-actions > * { grid-row: 1; grid-column: 2; }
 .cde-header-actions > :has(svg.lucide-save) { grid-column: 1; }
 .cde-header-actions > [aria-expanded] { grid-column: 3; }
+.cde-header-actions:not(:has(> :nth-child(3))) > :has(svg.lucide-save) { grid-column: 2; }
 .cde-section-content { padding: 24px 16px; }
 .cde-category-sections > .cde-cat-band + .cde-section {
   border-top: 0;

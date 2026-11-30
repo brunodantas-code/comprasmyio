@@ -32,7 +32,7 @@ export function useCanManageProjectTypes() {
   });
 }
 
-export function ProjectTypeFields({ idPrefix, projectType, shortName, onTypeChange, onNameChange, inlineLayout = false, headerActions }: {
+export function ProjectTypeFields({ idPrefix, projectType, shortName, onTypeChange, onNameChange, inlineLayout = false, headerActions, hideTypeAction = false, addingType, onAddingTypeChange }: {
   idPrefix: string;
   projectType: string;
   shortName: string;
@@ -40,11 +40,16 @@ export function ProjectTypeFields({ idPrefix, projectType, shortName, onTypeChan
   onNameChange: (value: string) => void;
   inlineLayout?: boolean;
   headerActions?: ReactNode;
+  hideTypeAction?: boolean;
+  addingType?: boolean;
+  onAddingTypeChange?: (value: boolean) => void;
 }) {
   const qc = useQueryClient();
   const { data: types } = useProjectTypes();
   const { data: canManage } = useCanManageProjectTypes();
-  const [adding, setAdding] = useState(false);
+  const [localAdding, setLocalAdding] = useState(false);
+  const adding = addingType ?? localAdding;
+  const setAdding = (value: boolean) => { setLocalAdding(value); onAddingTypeChange?.(value); };
   const [newType, setNewType] = useState("");
   const active = (types ?? []).filter((type) => type.active || type.name === projectType);
 
@@ -72,8 +77,8 @@ export function ProjectTypeFields({ idPrefix, projectType, shortName, onTypeChan
       <div className="flex min-w-0 flex-col gap-2">
         <div className="flex items-center justify-between gap-2">
           <Label>Tipo de projeto</Label>
-          <div className="flex shrink-0 items-center gap-2">{canManage && (
-            <CdeButton group="plus" screen="components/project-type-fields.tsx" type="button" title="Novo tipo de projeto" aria-label="Novo tipo de projeto" onClick={() => setAdding((value) => !value)}></CdeButton>
+          <div className="flex shrink-0 items-center gap-2">{canManage && !hideTypeAction && (
+            <CdeButton group="plus" screen="components/project-type-fields.tsx" type="button" title="Novo tipo de projeto" aria-label="Novo tipo de projeto" onClick={() => setAdding(!adding)}></CdeButton>
           )}{headerActions}</div>
         </div>
         {adding ? (

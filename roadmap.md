@@ -1,3 +1,10 @@
+- [x] CDE: títulos Salvar, Editar, Excluir e Exportar Relatórios (PDF/Excel) mantidos como textos; normalização de nomes legados só na exibição; prévias e ações reais preservadas; quatro títulos conferidos.
+- [x] CDE: disquete e seta juntos à direita quando só há essas duas ações; espaço reservado vem antes dos dois; centros alinhados e captura conferida.
+- [x] CDE: Roxo/Verde/P&B alinhados à esquerda com seletores no mesmo x=33px no celular; desktop conferido; seleção Verde preservada; 29 testes passaram.
+- [x] Todos os apps: botão compartilhado sem fundo branco em repouso/hover/foco, preservando navegação; transparência conferida em mobile/desktop.
+- [x] Supply agrupado: uma barra de filtro/ordenação/PDF/Excel, prazo e expansão para todos os grupos; 10 grupos/49 pedidos com um controle geral, filtro reduziu para um pedido e PDF relido contém somente o approval filtrado.
+- [x] Supply Cadastro/Armazém: cabeçalhos expansíveis e resumos de registros com fundo neutro cinza-claro, padrão Solicitações/Approvals; tabelas comuns preservadas. Conferido em Projetos, Diversos e Estoque de Componentes, mobile/desktop; build OK.
+- [x] Cadastros Supply: +/disquete no topo direito e seta individual em criação/listagem de Projetos, Clientes, Centros de custo e Cargos, inicialmente recolhidos. Campos preservados ao recolher; + mantém cadastro de tipo de projeto/filial; ações e listas conferidas com acesso real, oito testes passaram, sem erros na tela.
 - [x] Destinos de Estoque: compartilhado omite setas quando só há nome/Ativo/ações; zero setas vazias conferidas também em Tipos de Etapa Adicional e Categorias de Clientes.
 - [x] Diversos: setas sem conteúdo removidas também de Tipos de Etapa Adicional pelo compartilhado; ações preservadas.
 - [x] Tipos de Solicitação: seta somente com subcategorias cadastradas; listas vazias usam + para cadastro, sem painel vazio. + Opção explicado como subcategoria, não produto.

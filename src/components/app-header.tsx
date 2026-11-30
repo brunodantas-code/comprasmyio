@@ -63,7 +63,7 @@ export function AppHeader({ logo, children, supplyManual = false, manualApp, men
         <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3 sm:items-center">
           <Link to="/portal" className="flex min-w-0 items-center" title="Voltar aos aplicativos">{logo}</Link>
           <div className="flex shrink-0 items-center gap-1 sm:hidden">
-            <Button asChild variant="ghost" size="icon" className="top-icon shrink-0 !bg-transparent !text-foreground shadow-none hover:!bg-muted hover:!text-foreground" title="Início" aria-label="Voltar aos aplicativos">
+            <Button asChild cdeIgnore data-apps-home variant="ghost" size="icon" className="top-icon shrink-0 !bg-transparent !text-foreground shadow-none hover:!bg-transparent hover:!text-foreground" title="Início" aria-label="Voltar aos aplicativos">
               <Link to="/portal"><LayoutGrid className="h-4 w-4" /></Link>
             </Button>
             <HeaderMenu supplyManual={supplyManual} {...extra} userName={userName} onSignOut={signOut} onChangePassword={() => setPasswordOpen(true)} buttonClass={iconButton} />
@@ -71,7 +71,7 @@ export function AppHeader({ logo, children, supplyManual = false, manualApp, men
         </div>
         <div className="mt-5 flex min-w-0 items-center justify-between gap-3 sm:mt-0 sm:justify-end">
           <UserNameBlock userName={userName} />
-          <Button asChild variant="ghost" size="icon" className="top-icon hidden shrink-0 !bg-transparent !text-foreground shadow-none hover:!bg-transparent hover:!text-foreground sm:inline-flex" title="Início" aria-label="Voltar aos aplicativos">
+          <Button asChild cdeIgnore data-apps-home variant="ghost" size="icon" className="top-icon hidden shrink-0 !bg-transparent !text-foreground shadow-none hover:!bg-transparent hover:!text-foreground sm:inline-flex" title="Início" aria-label="Voltar aos aplicativos">
             <Link to="/portal"><LayoutGrid className="h-4 w-4" /></Link>
           </Button>
           {children}

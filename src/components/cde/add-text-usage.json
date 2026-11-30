@@ -16,11 +16,6 @@
  },
  {
   "file": "components/clients-tab.tsx",
-  "line": 213,
-  "label": "Filial"
- },
- {
-  "file": "components/clients-tab.tsx",
   "line": 406,
   "label": "Adicionar unidade"
  },

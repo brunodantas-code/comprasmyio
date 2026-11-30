@@ -25,7 +25,7 @@
   {
     "id": "components/approval-workflow.tsx|0",
     "file": "components/approval-workflow.tsx",
-    "line": 349,
+    "line": 406,
     "context": "Histórico de auditoria",
     "headers": [
       "Data/Hora",
@@ -38,26 +38,9 @@
   {
     "id": "components/approval-workflow.tsx|1",
     "file": "components/approval-workflow.tsx",
-    "line": 456,
-    "context": "Histórico de auditoria",
-    "headers": [
-      "Approval",
-      "Tipo",
-      "Solicitante",
-      "Valor unitário",
-      "Quantidade",
-      "Valor Total",
-      "Projeto ou Cliente",
-      "(sem título)"
-    ]
-  },
-  {
-    "id": "components/approval-workflow.tsx|2",
-    "file": "components/approval-workflow.tsx",
-    "line": 1173,
+    "line": 1107,
     "context": "Etapas adicionais cadastradas",
     "headers": [
-      "Ordem",
       "Etapa",
       "Tipo",
       "Tipos de Solicitação",
@@ -67,21 +50,22 @@
     ]
   },
   {
-    "id": "components/approval-workflow.tsx|3",
+    "id": "components/approval-workflow.tsx|2",
     "file": "components/approval-workflow.tsx",
-    "line": 1429,
+    "line": 1309,
     "context": "Alçadas de Dispositivos myio",
     "headers": [
       "Usuário",
       "Automática até",
       "Faixa 2 até",
-      "Faixa 3 até"
+      "Faixa 3 até",
+      "(sem título)"
     ]
   },
   {
-    "id": "components/approval-workflow.tsx|4",
+    "id": "components/approval-workflow.tsx|3",
     "file": "components/approval-workflow.tsx",
-    "line": 1453,
+    "line": 1334,
     "context": "Alçadas por valor",
     "headers": [
       "Usuário",
@@ -89,13 +73,14 @@
       "Automática até",
       "Faixa 2 até",
       "Faixa 3 até",
-      "Sequência atual"
+      "Sequência atual",
+      "(sem título)"
     ]
   },
   {
-    "id": "components/approval-workflow.tsx|5",
+    "id": "components/approval-workflow.tsx|4",
     "file": "components/approval-workflow.tsx",
-    "line": 1797,
+    "line": 1679,
     "context": "Organograma de Aprovação",
     "headers": [
       "Cargo",
@@ -177,19 +162,18 @@
   {
     "id": "components/client-categories-tab.tsx|0",
     "file": "components/client-categories-tab.tsx",
-    "line": 47,
+    "line": 54,
     "context": "Categorias de Clientes",
     "headers": [
       "Nome",
-      "Ativa",
       "(sem título)"
     ]
   },
   {
     "id": "components/clients-tab.tsx|0",
     "file": "components/clients-tab.tsx",
-    "line": 277,
-    "context": "Clientes",
+    "line": 270,
+    "context": "",
     "headers": [
       "Nome fantasia",
       "Razão social",
@@ -203,8 +187,8 @@
   {
     "id": "components/clients-tab.tsx|1",
     "file": "components/clients-tab.tsx",
-    "line": 414,
-    "context": "Clientes",
+    "line": 390,
+    "context": "",
     "headers": [
       "Nome fantasia",
       "Categoria",
@@ -218,8 +202,8 @@
   {
     "id": "components/cost-centers-tab.tsx|0",
     "file": "components/cost-centers-tab.tsx",
-    "line": 118,
-    "context": "Centros de custo",
+    "line": 113,
+    "context": "",
     "headers": [
       "Nome",
       "Código",
@@ -359,7 +343,6 @@
     "context": "Motivos de Avaria",
     "headers": [
       "Nome",
-      "Ordem",
       "Ativo",
       "(sem título)"
     ]
@@ -388,7 +371,6 @@
     "headers": [
       "Nome",
       "Endereço",
-      "Ordem",
       "Padrão",
       "Ativo",
       "(sem título)"
@@ -480,8 +462,8 @@
   {
     "id": "components/job-titles-tab.tsx|0",
     "file": "components/job-titles-tab.tsx",
-    "line": 124,
-    "context": "Cargos",
+    "line": 119,
+    "context": "",
     "headers": [
       "Nome",
       "Nome abreviado",
@@ -496,7 +478,6 @@
     "context": "Categorias de Materiais",
     "headers": [
       "Nome",
-      "Ordem",
       "Ativo",
       "(sem título)"
     ]
@@ -712,24 +693,15 @@
     ]
   },
   {
-    "id": "components/reimbursement-accounts.tsx|0",
-    "file": "components/reimbursement-accounts.tsx",
-    "line": 65,
-    "context": "Dados bancários / PIX",
+    "id": "components/reminders-tab.tsx|0",
+    "file": "components/reminders-tab.tsx",
+    "line": 200,
+    "context": "Lembretes de approvals pendentes",
     "headers": [
-      "Nome",
-      "Ações"
-    ]
-  },
-  {
-    "id": "components/request-types-tab.tsx|0",
-    "file": "components/request-types-tab.tsx",
-    "line": 127,
-    "context": "Tipos de Solicitação",
-    "headers": [
-      "Nome",
-      "Modelo",
-      "Ativo",
+      "Usuário",
+      "Frequência",
+      "Horário",
+      "Status",
       "(sem título)"
     ]
   },
@@ -763,7 +735,6 @@
     "context": "Destinos de Estoque",
     "headers": [
       "Nome",
-      "Ordem",
       "Ativo",
       "(sem título)"
     ]
@@ -1032,7 +1003,7 @@
   {
     "id": "routes/_authenticated/dashboard.tsx|1",
     "file": "routes/_authenticated/dashboard.tsx",
-    "line": 3404,
+    "line": 3482,
     "context": "Aprovações",
     "headers": [
       "Etapa",
@@ -1045,21 +1016,22 @@
   {
     "id": "routes/_authenticated/dashboard.tsx|2",
     "file": "routes/_authenticated/dashboard.tsx",
-    "line": 4023,
-    "context": "Projetos",
+    "line": 4098,
+    "context": "Editar solicitação",
     "headers": [
       "Nome do projeto",
       "Orçamento",
       "Solicitado",
       "% do orçamento",
       "Status",
-      "Data"
+      "Data",
+      "(sem título)"
     ]
   },
   {
     "id": "routes/_authenticated/dashboard.tsx|3",
     "file": "routes/_authenticated/dashboard.tsx",
-    "line": 4484,
+    "line": 4561,
     "context": "Logs de pedidos",
     "headers": [
       "Quando",

@@ -15,13 +15,14 @@ import { ListExpandAllToggle } from "@/components/ui/list-expand-all";
 import { DisclosureGroup } from "@/components/ui/disclosure-group";
 import { TableFilterMenu, TableFilterSummary } from "@/components/use-table-filters";
 import { TableReportActions, TableReportProvider, useRegisterTableReport } from "@/components/table-report-actions";
-import { ProjectTypeFields, useProjectTypes } from "@/components/project-type-fields";
+import { ProjectTypeFields, useProjectTypes, useCanManageProjectTypes } from "@/components/project-type-fields";
+import { RegistrationCard } from "@/components/registration-card";
 import { composeProjectName, splitProjectName } from "@/lib/project-naming";
 import { useTableFilters } from "@/components/use-table-filters";
 import { BrCityPicker } from "@/components/br-city-picker";
 import { createFileRoute, Link, redirect } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { useState, useRef, useEffect, useMemo } from "react";
+import { Fragment, useState, useRef, useEffect, useMemo } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { MyioLogo } from "@/components/myio-logo";
 import { supabase } from "@/integrations/supabase/client";
@@ -734,7 +735,7 @@ function Dashboard() {
             </TabsContent>
           )}
           {canSeeStock && (
-            <TabsContent value="stock">
+            <TabsContent value="stock" className="erp-disclosure-card-scope">
               <StockTab
                 userId={me.id}
                 canDelete={isAdmin}
@@ -747,7 +748,7 @@ function Dashboard() {
             </TabsContent>
           )}
           {canSeeRegistration && (
-            <TabsContent value="projects">
+            <TabsContent value="projects" className="erp-disclosure-card-scope">
               <Tabs value={activeRegistrationSection} onValueChange={setRegistrationSection}>
                 {me.canAccess("cadastro_projetos") && <TabsContent value="projetos"><ProjectsAdmin userId={me.id} /></TabsContent>}
                 {me.canAccess("cadastro_clientes") && <TabsContent value="clientes"><ClientsTab userId={me.id} /></TabsContent>}
@@ -2790,31 +2791,7 @@ function BuyerQueue({ mode = "all" }: { mode?: ApprovalListMode }) {
   const requesterName = (id: string) => profiles?.get(id)?.full_name || profiles?.get(id)?.email || "—";
 
 
-  const renderOrders = (list: Order[]) => {
-    if (groupByProject) {
-      const groupKey = (o: Order) => (o.allocation_type === "interna" ? "__interna" : o.for_stock ? "__estoque" : (o.project_id ?? "__sem_projeto"));
-      const groupLabel = (key: string) => (key === "__interna" ? "Interna" : key === "__estoque" ? "Estoque" : key === "__sem_projeto" ? "—" : projectName(key));
-      const grouped = Array.from(
-        list.reduce((map, o) => {
-          const key = groupKey(o);
-          const arr = map.get(key) ?? [];
-          arr.push(o);
-          map.set(key, arr);
-          return map;
-        }, new Map<string, Order[]>()).entries()
-      ).sort((a, b) => groupLabel(a[0]).localeCompare(groupLabel(b[0])));
-      return grouped.map(([pid, plist]) => (
-        <div key={pid} className="space-y-2">
-          <div className="flex items-center justify-between border-b pb-1">
-            <h4 className="text-sm font-semibold">{groupLabel(pid)}</h4>
-            <span className="text-xs text-muted-foreground">{plist.length} pedido(s)</span>
-          </div>
-          <OrdersTable orders={plist} projectName={projectName} requesterName={requesterName} showRequester canEdit={canManageOperationalStatus} canDelete consolidatedSort={mode === "supply"} reportCompact={mode !== "supply"} />
-        </div>
-      ));
-    }
-    return <OrdersTable orders={list} projectName={projectName} requesterName={requesterName} showRequester canEdit={canManageOperationalStatus} canDelete toolbarActions={organizeActions} consolidatedSort={mode === "supply"} reportCompact={mode !== "supply"} />;
-  };
+  const renderOrders = (list: Order[]) => <OrdersTable orders={list} projectName={projectName} requesterName={requesterName} showRequester canEdit={canManageOperationalStatus} canDelete toolbarActions={organizeActions} groupByProject={groupByProject} consolidatedSort={mode === "supply"} reportCompact={mode !== "supply"} />;
 
   const organizeActions = <>
     <div className="flex max-w-full basis-full flex-wrap items-center gap-1 !order-2 max-lg:[&>button]:!px-1 lg:basis-auto lg:gap-2">
@@ -2847,7 +2824,7 @@ function BuyerQueue({ mode = "all" }: { mode?: ApprovalListMode }) {
           <p className="text-sm text-muted-foreground">Nada por aqui.</p>
         ) : (
           <div className="space-y-2">
-            {(groupByProject || showTagCosts) && <div className="flex flex-wrap items-center gap-2">{organizeActions}</div>}
+            {showTagCosts && <div className="flex flex-wrap items-center gap-2">{organizeActions}</div>}
             {showTagCosts ? <SupplyTagCostReport /> : renderOrders(filtered)}
           </div>
         )}
@@ -3014,7 +2991,7 @@ const SupplyOrderDetailRow = ({ label, children }: { label: string; children: Re
 
 
 function OrdersTable({
-  orders, projectName, requesterName, showRequester, canEdit, canDelete, canEditRequester, stockParts, toolbarActions, consolidatedSort = false, reportCompact = true,
+  orders, projectName, requesterName, showRequester, canEdit, canDelete, canEditRequester, stockParts, toolbarActions, consolidatedSort = false, reportCompact = true, groupByProject = false,
 }: {
   orders: Order[];
   projectName: (id: string) => string;
@@ -3027,6 +3004,7 @@ function OrdersTable({
   toolbarActions?: React.ReactNode;
   consolidatedSort?: boolean;
   reportCompact?: boolean;
+  groupByProject?: boolean;
 }) {
   const { data: me } = useCurrentUser();
   const { data: requestTypes } = useRequestTypes();
@@ -3095,9 +3073,21 @@ function OrdersTable({
   const filteredOrders = columnFiltered;
 
   const sortColumn = columnSort ? colByKey[columnSort.key] : undefined;
-  const visibleOrders = sortColumn && columnSort
+  const sortedOrders = sortColumn && columnSort
     ? [...filteredOrders].sort((a, b) => compareColumnValues(sortColumn.kind, sortColumn.raw(a), sortColumn.raw(b), columnSort.direction))
     : filteredOrders;
+  const groupKey = (o: Order) => o.allocation_type === "interna" ? "__interna" : o.for_stock ? "__estoque" : o.project_id ?? "__sem_projeto";
+  const groupLabel = (key: string) => key === "__interna" ? "Interna" : key === "__estoque" ? "Estoque" : key === "__sem_projeto" ? "—" : projectName(key);
+  const orderGroups = new Map<string, Order[]>();
+  if (groupByProject) for (const order of sortedOrders) {
+    const key = groupKey(order);
+    const records = orderGroups.get(key) ?? [];
+    records.push(order);
+    orderGroups.set(key, records);
+  }
+  const visibleOrders = groupByProject
+    ? [...orderGroups.entries()].sort(([left], [right]) => groupLabel(left).localeCompare(groupLabel(right))).flatMap(([, records]) => records)
+    : sortedOrders;
 
   const hasDeliveryColumns = visibleOrders.some(showsSupplyDeliveryFields);
 
@@ -3122,7 +3112,7 @@ function OrdersTable({
       <TableFilterSummary columns={colDefs.map(c => ({ key: c.key, label: c.label, kind: c.kind, value: c.raw as (o: typeof orders[number]) => string | number | null | undefined, display: c.list }))} filters={cf} onChange={(key, value) => setCf(prev => ({ ...prev, [key]: value }))} />
       {/* Mobile: cartões com rótulo à esquerda e informação à direita */}
       <div className={compactRequests ? "space-y-3" : "space-y-3 lg:hidden"}>
-        {visibleOrders.map((o) => {
+        {visibleOrders.map((o, index) => {
           const part = o.request_group_id ? stockParts?.get(o.request_group_id) : undefined;
           const requestActions = (<div className="flex shrink-0 items-center gap-2">
                       {showRequester && <OrderReportDialog order={o} projectName={projectName} requesterName={requesterName} items={groupedOrderItems?.get(o.id)} iconOnly />}
@@ -3130,7 +3120,12 @@ function OrdersTable({
                       {canDelete && (me?.isAdmin || me?.id === o.requester_id) && <DeleteOrderDialog order={o} />}
                    </div>);
           return (
-            <div key={o.id} className={compactRequests ? "rounded-md border border-border" : "rounded-lg border border-border bg-card p-3"}>
+            <Fragment key={o.id}>
+              {groupByProject && (index === 0 || groupKey(o) !== groupKey(visibleOrders[index - 1] ?? o)) && <div className="flex items-center justify-between gap-2 border-b pb-1 pt-2">
+                <h4 className="min-w-0 break-words text-sm font-semibold">{groupLabel(groupKey(o))}</h4>
+                <span className="shrink-0 text-xs text-muted-foreground">{orderGroups.get(groupKey(o))?.length ?? 0} pedido(s)</span>
+              </div>}
+            <div className={compactRequests ? "rounded-md border border-border" : "rounded-lg border border-border bg-card p-3"}>
                {compactRequests && <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 rounded-t-md bg-muted/50 px-2 py-2 sm:flex sm:justify-between"><Button cdeIgnore variant="ghost" className="!h-auto !w-auto !min-w-0 !justify-start !px-0 text-left text-sm font-normal" aria-label={`Exibir solicitação ${o.approval_number ?? ''}`} aria-expanded={expandedRequests.has(o.id)} onClick={()=>setExpandedRequests(prev=>{const next=new Set(prev);if(next.has(o.id))next.delete(o.id);else next.add(o.id);return next;})}><span className="flex flex-col items-start gap-0.5"><span>{o.approval_number ?? '—'}</span><span className="text-xs font-normal tabular-nums">{formatBRL(o.estimated_value)}</span></span></Button><div className="flex shrink-0 items-center gap-2">{requestActions}<Button variant="ghost" size="compactIcon" title={expandedRequests.has(o.id)?'Recolher solicitação':'Exibir solicitação'} aria-label={`${expandedRequests.has(o.id)?'Recolher':'Exibir'} detalhes da solicitação ${o.approval_number ?? ''}`} aria-expanded={expandedRequests.has(o.id)} onClick={()=>setExpandedRequests(prev=>{const next=new Set(prev);if(next.has(o.id))next.delete(o.id);else next.add(o.id);return next;})}><CdeDisclosureIcon open={expandedRequests.has(o.id)} screen="routes/_authenticated/dashboard.tsx" /></Button></div></div>}
                {(!compactRequests || expandedRequests.has(o.id)) && <div className={compactRequests ? "px-2 pb-2 pt-3" : ""}>
                {!compactRequests && <SupplyOrderDetailRow label="Approval">
@@ -3181,6 +3176,7 @@ function OrdersTable({
               </SupplyOrderDetailRow>}
               </div>}
             </div>
+            </Fragment>
           );
         })}
         {visibleOrders.length === 0 && (
@@ -3916,6 +3912,9 @@ function ProjectsAdmin({ userId }: { userId: string }) {
   const { data: me } = useCurrentUser();
   const { data: budgetSummaries } = useProjectBudgetSummaries();
   const canCreate = !!me?.canCreateProjects;
+  const { data: canManageProjectTypes } = useCanManageProjectTypes();
+  const [newProjectOpen, setNewProjectOpen] = useState(false);
+  const [addingProjectType, setAddingProjectType] = useState(false);
   const [budgetVal, setBudgetVal] = useState("0");
   const [newProjectClientId, setNewProjectClientId] = useState("");
   const [newProjectType, setNewProjectType] = useState("");
@@ -4028,21 +4027,20 @@ function ProjectsAdmin({ userId }: { userId: string }) {
 
   return (
     <div className="space-y-6">
-      <Card>
-        <CardHeader>
-          <CardTitle>Novo projeto</CardTitle>
-        </CardHeader>
-        <CardContent>
+      <RegistrationCard title="Novo projeto" open={newProjectOpen} onOpenChange={setNewProjectOpen} actions={(open) => canCreate ? <>
+        {canManageProjectTypes && <CdeButton group="plus" screen="components/project-type-fields.tsx" type="button" title="Novo tipo de projeto" aria-label="Novo tipo de projeto" onClick={() => { setNewProjectOpen(true); setAddingProjectType(!addingProjectType); }} />}
+        <Button type="submit" form="new-project-form" variant="ghost" size="compactIcon" title="Salvar projeto" aria-label="Salvar projeto" disabled={!open || create.isPending}><Save className="h-4 w-4" /></Button>
+      </> : null}>
           {!canCreate ? (
             <p className="text-sm text-muted-foreground">
               Você não tem permissão para cadastrar projetos. Solicite ao CEO, COO ou CFO.
             </p>
           ) : (
-          <form onSubmit={onCreate} className="space-y-4">
+          <form id="new-project-form" onSubmit={onCreate} className="space-y-4">
             <div className={newProjectClientId
               ? "grid items-end gap-4 xl:pb-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)_minmax(0,1fr)_minmax(0,0.9fr)_11rem]"
               : "grid items-end gap-4 xl:pb-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)_minmax(0,1fr)_11rem]"}>
-            <ProjectTypeFields idPrefix="p" projectType={newProjectType} shortName={newProjectShortName} onTypeChange={setNewProjectType} onNameChange={setNewProjectShortName} inlineLayout headerActions={<Button type="submit" variant="ghost" size="compactIcon" title="Salvar projeto" aria-label="Salvar projeto" disabled={create.isPending}><Save className="h-4 w-4" /></Button>} />
+            <ProjectTypeFields idPrefix="p" projectType={newProjectType} shortName={newProjectShortName} onTypeChange={setNewProjectType} onNameChange={setNewProjectShortName} inlineLayout hideTypeAction addingType={addingProjectType} onAddingTypeChange={setAddingProjectType} />
             <div className="flex min-w-0 flex-col gap-2">
               <Label>Cliente</Label>
               <Select value={newProjectClientId || "none"} onValueChange={(value) => { setNewProjectClientId(value === "none" ? "" : value); setNewProjectClientUnitId(""); }}>
@@ -4076,12 +4074,9 @@ function ProjectsAdmin({ userId }: { userId: string }) {
             </div>
           </form>
           )}
-        </CardContent>
-      </Card>
-      <Card>
-        <CardHeader>
-          <CardTitle>Projetos</CardTitle>
-          <div className="erp-list-toolbar flex flex-wrap items-center gap-4 pt-2 text-sm text-muted-foreground">
+      </RegistrationCard>
+      <RegistrationCard title="Projetos" headerContent={
+          <div className="erp-list-toolbar mb-4 flex flex-wrap items-center gap-4 pt-2 text-sm text-muted-foreground">
             {projectFilters.menu}
             <Select value={projectSort} onValueChange={setProjectSort}>
               <SelectTrigger aria-label="Ordenar projetos"><ArrowUpDown className="mr-2 h-4 w-4" /><SelectValue /></SelectTrigger>
@@ -4096,8 +4091,7 @@ function ProjectsAdmin({ userId }: { userId: string }) {
               </SelectContent>
             </Select>
           </div>
-        </CardHeader>
-        <CardContent>
+      }>
           {isLoading ? <p className="text-sm text-muted-foreground">Carregando...</p> :
             !projects?.length ? <p className="text-sm text-muted-foreground">Sem projetos.</p> :
             !visibleProjects.length ? <p className="text-sm text-muted-foreground">Nenhum projeto corresponde aos filtros.</p> :
@@ -4196,8 +4190,7 @@ function ProjectsAdmin({ userId }: { userId: string }) {
               </TableBody>
             </Table></>
           }
-        </CardContent>
-      </Card>
+      </RegistrationCard>
       <AlertDialog open={!!statusDialog} onOpenChange={(o) => { if (!o) setStatusDialog(null); }}>
         <AlertDialogContent>
           <AlertDialogHeader>

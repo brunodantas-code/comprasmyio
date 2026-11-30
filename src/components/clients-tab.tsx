@@ -8,7 +8,6 @@ import { ListExpandAllToggle } from "@/components/ui/list-expand-all";
 import { DisclosureGroup } from "@/components/ui/disclosure-group";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from "@/components/ui/dialog";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
@@ -20,6 +19,8 @@ import { ConfirmDeleteButton } from "@/components/confirm-delete-button";
 import { useClientCategories, type ClientCategory } from "@/components/client-categories-tab";
 import { ClientsMapDialog } from "@/components/clients-map-dialog";
 import { TableReportActions } from '@/components/table-report-actions';
+import { RegistrationCard } from "@/components/registration-card";
+import { Save } from "lucide-react";
 
 export type Client = { id: string; name: string; legal_name: string | null; cnpj: string | null; city: string | null; state: string | null; category_id: string | null };
 export type ClientUnit = { id: string; client_id: string; name: string; cnpj: string | null; city: string | null; state: string | null; category_id: string | null; active: boolean };
@@ -76,6 +77,7 @@ export function ClientsTab({ userId }: { userId: string }) {
   const { data: reallocationProjects } = useProjectsForReallocation();
   const { data: categories } = useClientCategories(true);
   const [newUnits, setNewUnits] = useState<NewClientUnit[]>([]);
+  const [newClientOpen, setNewClientOpen] = useState(false);
   const [expandedClients, setExpandedClients] = useState<Set<string>>(new Set());
   const [allClientDetails, setAllClientDetails] = useState(false);
   const clientFilters = useTableFilters(clients ?? [], [
@@ -210,15 +212,10 @@ export function ClientsTab({ userId }: { userId: string }) {
 
   return (
     <div className="space-y-6">
-      <Card>
-        <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-3">
-          <CardTitle>Novo cliente</CardTitle>
-          <div className="flex items-center gap-2">
-            <CdeButton group="plus" screen="components/clients-tab.tsx" type="button" onClick={() => setNewUnits((current) => [...current, { name: "", city: "", state: "" }])}>Filial</CdeButton>
-            <Button type="submit" form="new-client-form" variant="action" className="whitespace-nowrap px-6" disabled={create.isPending}>Salvar</Button>
-          </div>
-        </CardHeader>
-        <CardContent>
+      <RegistrationCard title="Novo cliente" open={newClientOpen} onOpenChange={setNewClientOpen} actions={(open) => <>
+        <CdeButton group="plus" screen="components/clients-tab.tsx" type="button" title="Adicionar filial" aria-label="Adicionar filial" onClick={() => { setNewClientOpen(true); setNewUnits((current) => [...current, { name: "", city: "", state: "" }]); }} />
+        <Button type="submit" form="new-client-form" variant="ghost" size="compactIcon" title="Salvar cliente" aria-label="Salvar cliente" disabled={!open || create.isPending}><Save className="h-4 w-4" /></Button>
+      </>}>
           <form id="new-client-form" onSubmit={onCreate} className="space-y-4">
              <div className="grid items-end gap-4 md:grid-cols-2 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1.15fr)_minmax(9rem,.7fr)_6rem_11rem_13rem]">
                <div className="grid min-w-0 grid-rows-[auto_2.25rem] gap-2"><Label htmlFor="c-legal-name">Razão social</Label><Input id="c-legal-name" name="legal_name" /></div>
@@ -249,22 +246,15 @@ export function ClientsTab({ userId }: { userId: string }) {
               </div>
             )}
           </form>
-        </CardContent>
-      </Card>
+      </RegistrationCard>
 
-      <Card>
-        <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-3">
-          <div className="flex flex-wrap items-center gap-2">
-            <CardTitle className="inline-flex items-center gap-1">Clientes </CardTitle>
-
-          </div>
-          <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1 text-sm" aria-label="Totais de clientes e unidades">
+      <RegistrationCard title="Clientes" headerContent={
+          <div className="mb-4 flex flex-wrap items-baseline gap-x-4 gap-y-1 text-sm" aria-label="Totais de clientes e unidades">
             <span><span className="font-semibold text-foreground">{activeClientsCount}</span>&nbsp;<span className="text-muted-foreground">clientes ativos</span></span>
             <span><span className="font-semibold text-foreground">{activeUnitsCount}</span>&nbsp;<span className="text-muted-foreground">unidades</span></span>
             <span className="inline-flex items-baseline gap-1 font-semibold text-foreground"><span>Total geral:</span><span className="text-[2em] leading-none">{totalActiveRecords}</span></span>
           </div>
-        </CardHeader>
-        <CardContent>
+      }>
           {isLoading ? <p className="text-sm text-muted-foreground">Carregando...</p> :
             !clients?.length ? <p className="text-sm text-muted-foreground">Sem clientes.</p> :
             <>{clientFilters.summary}<><div className="mb-2 flex flex-wrap items-center gap-2 erp-list-toolbar">{clientFilters.menu}<TableReportActions iconOnly title="Clientes" report={{ columns: ['Nome fantasia', 'Razão social', 'Categoria', 'Cidade', 'UF', 'CNPJ'], rows: filteredClients.map(c => [c.name, c.legal_name, categories?.find(category => category.id === c.category_id)?.name ?? '', c.city, c.state, c.cnpj]) }} />            <ClientsReportDialog clients={clients ?? []} units={allClientUnits ?? []} categories={categories ?? []} />
@@ -337,8 +327,7 @@ export function ClientsTab({ userId }: { userId: string }) {
               </TableBody>
             </Table></></>
           }
-        </CardContent>
-      </Card>
+      </RegistrationCard>
     </div>
   );
 }
