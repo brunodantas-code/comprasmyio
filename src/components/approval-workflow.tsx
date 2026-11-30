@@ -5,6 +5,7 @@ import { SupplyDeadlineAlert } from "@/components/supply-deadline-alert";
 import { SupplyItemsSummary } from "@/components/supply-items-summary";
 import { showsSupplyDeliveryFields, supplyDisplayQuantity } from '@/lib/supply-fulfillment';
 import { CdeButton, CdeDisclosureIcon, CdeNumber } from "@/components/cde/cde-button";
+import { ListExpandAllToggle } from "@/components/ui/list-expand-all";
 import { TableReportActions } from "@/components/table-report-actions";
 import { useTableFilters } from "@/components/use-table-filters";
 import { useEffect, useMemo, useState, type CSSProperties, type ReactNode } from "react";
@@ -200,14 +201,7 @@ function ApprovalDetailRow({ label, children }: { label: string; children: React
 }
 
 function ApprovalExpandAll({ ids, expanded, setExpanded, onToggle }: { ids: string[]; expanded: Set<string>; setExpanded: (next: Set<string>) => void; onToggle?: (open: boolean) => void }) {
-  const allOpen = ids.length > 0 && ids.every(id => expanded.has(id));
-  if (!ids.length) return null;
-  return <div className="flex justify-end"><Button variant="ghost" size="sm" className="shrink-0 gap-1 text-xs" title={allOpen ? "Recolher tudo" : "Exibir tudo"} aria-label={allOpen ? "Recolher todos os approvals" : "Exibir todos os approvals"} aria-expanded={allOpen} onClick={() => {
-    const next = new Set(expanded);
-    for (const id of ids) { if (allOpen) next.delete(id); else next.add(id); }
-    setExpanded(next);
-    onToggle?.(!allOpen);
-  }}>{allOpen ? "Recolher tudo" : "Exibir tudo"}<CdeDisclosureIcon open={allOpen} screen="components/approval-workflow.tsx" /></Button></div>;
+  return <ListExpandAllToggle ids={ids} expanded={expanded} setExpanded={setExpanded} ariaLabel={{ open: "Recolher todos os approvals", close: "Exibir todos os approvals" }} onToggle={onToggle} />;
 }
 
 function ApprovalCards({ rows, expanded, setExpanded, profiles, requestTypes, renderEditAction, actions, details, showAll = true }: {

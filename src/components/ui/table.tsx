@@ -6,6 +6,7 @@ import { applyColumnName, useTableColumnNames, type TableColumnNames } from "@/c
 import { TableAutoExports } from '@/components/table-auto-exports';
 import { Button } from '@/components/ui/button';
 import { CdeDisclosureIcon } from '@/components/cde/cde-button';
+import { ListExpandAllToggle } from '@/components/ui/list-expand-all';
 import { Switch } from '@/components/ui/switch';
 
 type RecordTableState = { expanded: Set<string>; summaryColumn: number; register: (id: string) => () => void; toggle: (id: string) => void };
@@ -42,7 +43,6 @@ const Table = React.forwardRef<HTMLTableElement, React.HTMLAttributes<HTMLTableE
     }, []);
     const toggle = React.useCallback((id: string) => setExpanded(prev => { const next = new Set(prev); if (next.has(id)) next.delete(id); else next.add(id); return next; }), []);
     const recordContext = React.useMemo(() => collapsibleRecords ? { expanded, summaryColumn, register, toggle } : null, [collapsibleRecords, expanded, summaryColumn, register, toggle]);
-    const allOpen = recordIds.size > 0 && [...recordIds].every(id => expanded.has(id));
     const { data: orders } = useTableColumnOrders();
     const { data: names } = useTableColumnNames();
     const perm = React.useRef<number[] | null>(null);
@@ -96,7 +96,7 @@ const Table = React.forwardRef<HTMLTableElement, React.HTMLAttributes<HTMLTableE
       <TableOrderContext.Provider value={orderCtx}>
       <RecordTableContext.Provider value={recordContext}>
       <TableAutoExports tableRef={innerRef} />
-      {collapsibleRecords && recordIds.size > 0 && <div className="flex justify-end"><Button variant="ghost" size="compactIcon" title={allOpen ? "Recolher tudo" : "Exibir tudo"} aria-label={allOpen ? "Recolher todos os cadastros" : "Exibir todos os cadastros"} aria-expanded={allOpen} onClick={() => setExpanded(prev => { const next = new Set(prev); for (const id of recordIds) { if (allOpen) next.delete(id); else next.add(id); } return next; })}><CdeDisclosureIcon open={allOpen} screen="components/ui/table.tsx" /></Button></div>}
+      {collapsibleRecords && <ListExpandAllToggle ids={[...recordIds]} expanded={expanded} setExpanded={setExpanded} ariaLabel={{ open: "Recolher todos os cadastros", close: "Exibir todos os cadastros" }} />}
       <div className={collapsibleRecords ? "relative w-full" : "relative w-full overflow-hidden rounded-md border border-border md:max-h-[calc(100vh-14rem)] md:overflow-auto"}>
         <table
           ref={(node) => {

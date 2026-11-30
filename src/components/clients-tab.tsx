@@ -4,6 +4,7 @@ import { Fragment, useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
+import { ListExpandAllToggle } from "@/components/ui/list-expand-all";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -274,11 +275,7 @@ export function ClientsTab({ userId }: { userId: string }) {
                 <SelectItem value="state">Ordenar por UF</SelectItem>
                 <SelectItem value="city">Ordenar por cidade</SelectItem>
               </SelectContent>
-            </Select></div><div className="flex justify-end"><Button variant="ghost" size="compactIcon" title={filteredClients.length > 0 && filteredClients.every(client => expandedClients.has(client.id)) ? "Recolher tudo" : "Exibir tudo"} aria-label={filteredClients.length > 0 && filteredClients.every(client => expandedClients.has(client.id)) ? "Recolher todos os clientes" : "Exibir todos os clientes"} onClick={() => setExpandedClients(current => {
-              const allOpen = filteredClients.every(client => current.has(client.id)); const next = new Set(current);
-              for (const client of filteredClients) { if (allOpen) next.delete(client.id); else next.add(client.id); }
-              return next;
-            })}><CdeDisclosureIcon open={filteredClients.length > 0 && filteredClients.every(client => expandedClients.has(client.id))} screen="components/clients-tab.tsx" /></Button></div><Table data-record-disclosure="true">
+            </Select></div><ListExpandAllToggle ids={filteredClients.map(c => c.id)} expanded={expandedClients} setExpanded={setExpandedClients} ariaLabel={{ open: "Recolher todos os clientes", close: "Exibir todos os clientes" }} /><Table data-record-disclosure="true">
               <TableHeader>
                  <TableRow>{["name", "legal", "category", "city", "state", "cnpj"].map(key => <TableHead key={key}>{clientFilters.header(key)}</TableHead>)}<TableHead className="w-20" /></TableRow>
               </TableHeader>

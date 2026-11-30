@@ -4,9 +4,10 @@ import { AppNavigation } from "@/components/ui/app-navigation";
 import { useOrderedMenu } from "@/components/cde/menu-order";
 import { CdeButton, CdeNumber, CdeNumberButton, CdeLockIcon } from "@/components/cde/cde-button";
 import { useTableFilters } from "@/components/use-table-filters";
+import { ListExpandAllToggle } from "@/components/ui/list-expand-all";
 import { useState } from 'react';
 import { queryOptions, useQuery, useSuspenseQuery, useQueryClient } from '@tanstack/react-query';
-import { ChevronsDownUp, ChevronDown, ChevronUp, Pencil, Trash2, FileText, Save, Search, ArrowDownUp, FileSignature, Files, Users, LockOpen } from 'lucide-react';
+import { ChevronDown, ChevronUp, Pencil, Trash2, FileText, Save, Search, ArrowDownUp, FileSignature, Files, Users, LockOpen } from 'lucide-react';
 import { toast } from 'sonner';
 import { confirmAction } from '@/components/confirm-dialog';
 import { supabase } from '@/integrations/supabase/client';
@@ -65,7 +66,8 @@ export function LegalWorkspace({ initialRecordId }: { initialRecordId?: string }
   ]);
   const query = legalFilters.active ? "ativo" : "";
   const filtered = [...legalFilters.filtered].sort((a,b)=>{ const av=a.meeting_date || a.created_at; const bv=b.meeting_date || b.created_at; return ascending?av.localeCompare(bv):bv.localeCompare(av); });
-  const allOpen=filtered.length>0 && filtered.every(r=>expanded.has(r.id));
+
+
   const updateContent=(patch:Partial<LegalContent>)=>setDraft(d=>d?{...d,content:clearLegalSignatures({...d.content,...patch})}:d);
   const edit=(row:RecordRow|null)=>{ setAttachmentFiles({});setCollapsedSubjects(new Set(row ? parseLegalContent(row.content).subjects.map(subject=>subject.id) : []));setDraftActions([]);setFile(null);setSigning(null);setSignatureDialog(false);setDraft(row?{id:row.id,title:row.title,date:row.meeting_date||'',content:parseLegalContent(row.content),meetingType:legalMeetingType(row),confidential:row.is_confidential,original:row}:{id:crypto.randomUUID(),title:'',date:new Date().toLocaleDateString('en-CA'),content:{...emptyLegalContent(),subjects:category==='contracts'?[]:[{id:crypto.randomUUID(),title:'',description:'',decisions:''}]},meetingType:'internal',confidential:false,original:null}); };
   async function openDocument(path:string) {
@@ -145,7 +147,7 @@ export function LegalWorkspace({ initialRecordId }: { initialRecordId?: string }
     <main className={`mx-auto max-w-5xl px-4 pb-28 pt-6 sm:px-6 ${ml.main}`}>
       <section className="erp-screen-block">
       <div className="mb-5 flex items-center justify-between gap-3"><div className="flex min-w-0 items-center gap-2"><h1 className="text-xl font-semibold">{heading}</h1></div><CdeButton group="plus" screen="components/legal/legal-workspace.tsx" title={minutes?'Nova ata':category==='contracts'?'Novo contrato':'Novo documento padrão'} aria-label={minutes?'Nova ata':category==='contracts'?'Novo contrato':'Novo documento padrão'} onClick={()=>edit(null)}></CdeButton></div>
-      <div className="mb-4 flex flex-wrap items-center gap-2 erp-list-toolbar">{legalFilters.menu}<Button variant="outline" size="compactIcon" title={ascending?'Data: mais antigas primeiro':'Data: mais recentes primeiro'} aria-label="Ordenar por data" onClick={()=>setAscending(!ascending)}><ArrowDownUp/></Button><Button variant="ghost" size="sm" className="gap-1 text-xs font-normal" title="Recolher tudo" aria-label="Recolher tudo" onClick={()=>{setExpanded(new Set());setCollapseKey(key=>key+1);}}><ChevronsDownUp className="h-4 w-4"/>Recolher tudo</Button><Button variant="outline" size="compactIcon" title={allOpen?'Recolher todas':'Exibir todas'} aria-label={allOpen?'Recolher todas':'Exibir todas'} onClick={()=>setExpanded(allOpen?new Set():new Set(filtered.map(r=>r.id)))}>{allOpen?<ChevronUp/>:<ChevronDown/>}</Button></div>
+      <div className="mb-4 flex flex-wrap items-center gap-2 erp-list-toolbar">{legalFilters.menu}<Button variant="outline" size="compactIcon" title={ascending?'Data: mais antigas primeiro':'Data: mais recentes primeiro'} aria-label="Ordenar por data" onClick={()=>setAscending(!ascending)}><ArrowDownUp/></Button><ListExpandAllToggle ids={filtered.map(r=>r.id)} expanded={expanded} setExpanded={setExpanded} ariaLabel={{ open: "Recolher todos os registros", close: "Exibir todos os registros" }} onToggle={open => { if (!open) setCollapseKey(key=>key+1); }} className="ml-auto" /></div>
       {legalFilters.summary}
       {filtered.length===0?<p className="py-10 text-center text-sm text-muted-foreground">{query?'Nenhum resultado encontrado.':minutes?'Nenhuma ata cadastrada.':category==='contracts'?'Nenhum contrato cadastrado.':'Nenhum documento padrão cadastrado.'}</p>:null}
       {minutes ? <MinutesList key={collapseKey} rows={filtered} expanded={expanded} toggle={id => setExpanded(prev => { const next = new Set(prev); if(next.has(id)) next.delete(id); else next.add(id); return next; })} edit={edit} remove={setDeleting} openPdf={openDocument} user={currentUser} sign={(row,participantId,name) => setSignatureTarget({row,participantId,name})} /> : <>

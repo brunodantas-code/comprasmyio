@@ -11,6 +11,7 @@ import { useAppMenuLayout } from "@/components/cde/cde-menu-type";
 import { AppNavigation } from "@/components/ui/app-navigation";
 import { useMenuOrders, sortByMenuOrder } from "@/components/cde/menu-order";
 import { CdeButton, CdeDisclosureIcon } from "@/components/cde/cde-button";
+import { ListExpandAllToggle } from "@/components/ui/list-expand-all";
 import { TableFilterMenu, TableFilterSummary } from "@/components/use-table-filters";
 import { TableReportActions, TableReportProvider, useRegisterTableReport } from "@/components/table-report-actions";
 import { ProjectTypeFields, useProjectTypes } from "@/components/project-type-fields";
@@ -3028,7 +3029,7 @@ function OrdersTable({
     : filteredOrders;
 
   const hasDeliveryColumns = visibleOrders.some(showsSupplyDeliveryFields);
-  const allRequestsExpanded = visibleOrders.length > 0 && visibleOrders.every(order => expandedRequests.has(order.id));
+
   const reportColumns = colDefs.filter(c => !["notes", "end", "received"].includes(c.key) && (hasDeliveryColumns || !["prazo", "prev"].includes(c.key)));
   useRegisterTableReport({ columns: reportColumns.map(c => c.label === "Itens" ? "Itens da Solicitação" : c.label), rows: visibleOrders.map(order => reportColumns.map(c => c.key === "status" ? statusLabelOf(order) : c.kind === "number" ? Number(c.raw(order) ?? 0) : c.list(order) || "—")) });
 
@@ -3044,19 +3045,7 @@ function OrdersTable({
       </div>
       <TableFilterSummary columns={colDefs.map(c => ({ key: c.key, label: c.label, kind: c.kind, value: c.raw as (o: typeof orders[number]) => string | number | null | undefined, display: c.list }))} filters={cf} onChange={(key, value) => setCf(prev => ({ ...prev, [key]: value }))} />
       {/* Mobile: cartões com rótulo à esquerda e informação à direita */}
-      {compactRequests && visibleOrders.length > 0 && <div className="flex justify-end">
-        <Button variant="ghost" size="sm" className="shrink-0 gap-1 text-xs" title={allRequestsExpanded ? "Recolher tudo" : "Exibir tudo"} aria-label={allRequestsExpanded ? "Recolher todas as solicitações" : "Exibir todas as solicitações"} aria-expanded={allRequestsExpanded} onClick={() => setExpandedRequests(prev => {
-          const next = new Set(prev);
-          for (const order of visibleOrders) {
-            if (allRequestsExpanded) next.delete(order.id);
-            else next.add(order.id);
-          }
-          return next;
-        })}>
-          {allRequestsExpanded ? "Recolher tudo" : "Exibir tudo"}
-          <CdeDisclosureIcon open={allRequestsExpanded} screen="routes/_authenticated/dashboard.tsx" />
-        </Button>
-      </div>}
+      {compactRequests && <ListExpandAllToggle ids={visibleOrders.map(o => o.id)} expanded={expandedRequests} setExpanded={setExpandedRequests} ariaLabel={{ open: "Recolher todas as solicitações", close: "Exibir todas as solicitações" }} />}
       <div className={compactRequests ? "space-y-3" : "space-y-3 lg:hidden"}>
         {visibleOrders.map((o) => {
           const part = o.request_group_id ? stockParts?.get(o.request_group_id) : undefined;

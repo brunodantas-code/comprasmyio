@@ -1011,3 +1011,4 @@
 
 - [x] Legal: cadeado imediatamente após a bolinha, à esquerda.
 - [x] Legal: Admin pode classificar ata interna como Pública/Confidencial; todos os assuntos novos herdam a confidencialidade, com proteção de acesso.
+- [x] Exibir/Recolher tudo: controle compartilhado no topo direito de Solicitações, Approvals, Comprovantes Spend, Clientes, Legal e tabelas de cadastro; Spend 10/10, Projetos 0→8 e Legal 61→355 conferidos; 3 testes do controle passaram. Falta publicar.
