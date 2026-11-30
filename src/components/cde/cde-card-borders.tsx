@@ -1,3 +1,4 @@
+import { joinPeople } from "@/lib/indicadores-people";
 import { CdeSection } from "./cde-section";
 import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -40,8 +41,8 @@ export function CdeCardBorders({ number, handle }: { number: number; handle?: Re
     if (rule.mode === "status") [...CONFIDENCES.map(c => c.label), "Check-in pendente", "Atualizado", "Não informada na origem"].forEach(v => values.set(v, v));
     if (rule.mode === "responsible") {
       [...data.objectives, ...data.metrics].forEach(row => {
-        const key = row.responsible_id ?? (importedField(row.source_metadata, "responsible_name") || "Sem responsável");
-        values.set(key, data.users.find(u => u.id === key)?.full_name ?? (importedField(row.source_metadata, "responsible_name") || "Sem responsável"));
+        const key = row.responsible_id ?? (joinPeople(importedField(row.source_metadata, "responsible_name")) || "Sem responsável");
+        values.set(key, data.users.find(u => u.id === key)?.full_name ?? (joinPeople(importedField(row.source_metadata, "responsible_name")) || "Sem responsável"));
       });
     }
   }

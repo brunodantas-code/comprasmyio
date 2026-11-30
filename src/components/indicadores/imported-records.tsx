@@ -1,3 +1,4 @@
+import { joinPeople } from "@/lib/indicadores-people";
 import { useState, type ReactNode } from "react";
 import { Pencil, Save, X } from "lucide-react";
 import { toast } from "sonner";
@@ -252,7 +253,7 @@ export function ImportedRecords({
     (a, b) => new Date(field(a, "scheduled_at")).getTime() - new Date(field(b, "scheduled_at")).getTime(),
   );
   const memberName = (id: string) =>
-    field(members.find((m) => field(m, "id") === id) ?? ({} as Row), "full_name");
+    joinPeople(field(members.find((m) => field(m, "id") === id) ?? ({} as Row), "full_name"));
   const memberAreas = (member: Row) =>
     rows("team_member_dimensions")
       .filter((link) => field(link, "team_member_id") === field(member, "id"))
