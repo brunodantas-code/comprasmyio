@@ -1,3 +1,4 @@
+- [x] Finance Caixa: classificação em lote (seleção, Selecionar semelhantes, ordenar por fornecedor/descrição). Testar com OFX BS2 desde 2020.
 - [x] Finance: Liquidação (Agendamento + Liberação CFO/CEO/Admin, quem agenda não libera) e Conciliação bancária com sugestão por valor/data; novos menus entram desmarcados. Falta testar com extrato OFX real do usuário.
 - [x] Code: no card aberto a bolinha volta à esquerda e a seta à direita (alinhamento da célula do CDE centralizava a linha); recolhido mantém solicitante, símbolo e app. Medido em 393 px: bolinha x=45, seta terminando x=348, build OK.
 - [x] Code: card recolhido do ticket mostra solicitante, símbolo e nome do app; aberto oculta o resumo (linhas próprias já exibem) e desktop mantém só o número. Símbolo no padrão CDE (preto, ERP com arte oficial). Conferido em 393/1440 px, build OK.
