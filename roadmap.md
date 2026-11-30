@@ -1,3 +1,4 @@
+- [x] Finance Conciliação: expansão/restauração no padrão Spend conferida com lançamentos reais em 1133/390 px; seleção e linhas preservadas, Escape restaura, sem alterações de dados; 15 testes passaram.
 - [x] Finance De-Para: prefixo repetido retirado e Aa para Fornecedor / texto do extrato; conversão, persistência ao reabrir e texto original no editor conferidos sem salvar regras.
 - [x] ERP: Select, SearchableSelect, Command e sugestões de Input usam busca tolerante; seletores nativos substituídos, filtros específicos preservados. 67 testes passaram; seleção pelo teclado e busca real conferidas em Finance no computador/celular, demais telas não verificadas individualmente.
 - [x] Finance: pop-up Classificar em lote ampliado (894 px desktop / 364 px mobile), sem corte lateral; busca tolerante e botão Confirmar visível conferidos, nenhum lançamento alterado.

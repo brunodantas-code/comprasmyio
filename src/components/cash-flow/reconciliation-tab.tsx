@@ -1,6 +1,6 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Link2, ListChecks, X } from "lucide-react";
+import { Link2, ListChecks, Maximize2, Minimize2, X } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -23,6 +23,20 @@ export function ReconciliationTab({ userId }: { userId: string }) {
   const postingAccounts = useMemo(() => accounts.filter(a => isPostingAccount(a, accounts)), [accounts]);
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [sorting, setSorting] = useState<TableSorting>();
+  const [full, setFull] = useState(false);
+  useEffect(() => {
+    if (!full) return;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const escape = (event: KeyboardEvent) => {
+      if (event.key === "Escape" && !document.querySelector('[role="dialog"], [role="listbox"], [role="menu"]')) setFull(false);
+    };
+    window.addEventListener("keydown", escape);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener("keydown", escape);
+    };
+  }, [full]);
   const { data: movements = [], isLoading } = useQuery({ queryKey: ["cash-flow-transactions-pending"], queryFn: async () => {
     const result: Transaction[] = [];
     for (let offset = 0; ; offset += 1000) {
@@ -58,12 +72,14 @@ export function ReconciliationTab({ userId }: { userId: string }) {
       <div className="rounded-lg border p-4"><p className="text-sm text-muted-foreground">Com sugestão</p><p className="text-xl font-bold">{rows.filter((r) => r.matches.length).length}</p></div>
       <div className="rounded-lg border p-4"><p className="text-sm text-muted-foreground">Pagos sem extrato</p><p className="text-xl font-bold">{paidWaiting.length}</p></div>
     </div>
-    <section className="rounded-lg border p-4">
-      <div className="mb-2 flex flex-wrap items-center gap-2 erp-list-toolbar">
+    <section aria-label="Movimentações da conciliação" className={full ? "fixed inset-0 z-50 flex min-w-0 flex-col bg-background p-4" : "rounded-lg border p-4"}>
+      <div className="mb-2 flex shrink-0 flex-wrap items-center gap-2 erp-list-toolbar">
         {filters.menu}<TableSortMenu columns={sortColumns} value={sorting} onChange={setSorting} />
         <BatchClassify ids={[...selected]} accounts={postingAccounts} onDone={() => { setSelected(new Set()); refresh(); }} />
         {selected.size > 0 && <><span className="text-xs text-muted-foreground">{selected.size} selecionado(s)</span><Button variant="ghost" size="compactIcon" title="Limpar seleção" aria-label="Limpar seleção" onClick={() => setSelected(new Set())}><X /></Button></>}
+        <Button variant="ghost" size="icon" aria-label={full ? "Sair da conciliação em tela cheia" : "Ver conciliação em tela cheia"} title={full ? "Sair da tela cheia" : "Tela cheia"} aria-pressed={full} onClick={() => setFull(value => !value)}>{full ? <Minimize2 /> : <Maximize2 />}</Button>
       </div>
+      <div className={full ? "min-h-0 min-w-0 flex-1 overflow-auto" : "min-w-0"}>
       {filters.summary}
       {isLoading ? <p className="text-sm text-muted-foreground">Carregando...</p> : !rows.length ? <p className="text-sm text-muted-foreground">Nenhuma saída pendente. Importe o extrato (OFX) em Caixa.</p> :
       <Table><TableHeader><TableRow><TableHead className="w-8"><Checkbox aria-label="Selecionar todos os exibidos" checked={visible.length > 0 && visible.every(m => selected.has(m.id))} onCheckedChange={v => setSelected(v ? new Set(visible.map(m => m.id)) : new Set())} /></TableHead><TableHead>Data</TableHead><TableHead>Descrição do extrato</TableHead><TableHead>Plano de Contas</TableHead><TableHead className="text-right">Valor</TableHead><TableHead>Correspondência</TableHead><TableHead>Ações</TableHead></TableRow></TableHeader>
@@ -76,6 +92,7 @@ export function ReconciliationTab({ userId }: { userId: string }) {
           <TableCell>{matches.length ? <div className="space-y-1">{matches.slice(0, 3).map((p) => <div key={p.id} className="flex items-center gap-2"><span className="min-w-0 text-sm"><span className="font-medium">{p.approval_number ?? p.item_name}</span> <span className="text-xs text-muted-foreground">· {stageLabel(p)}</span></span><Button size="compactIcon" variant="ghost" disabled={confirm.isPending} onClick={() => confirm.mutate({ m, p })} title="Confirmar conciliação" aria-label={`Conciliar com ${p.approval_number ?? p.item_name}`}><Link2 className="h-4 w-4" /></Button></div>)}</div> : <span className="text-sm text-muted-foreground">Sem correspondência</span>}</TableCell>
           <TableCell><div className="flex items-center gap-1"><ClassifyTransaction transaction={m} accounts={postingAccounts} onDone={refresh} />{m.amount < 0 && <ReconcileDialog transaction={m} payables={payables.filter(p => !["cancelado", "conciliado"].includes(p.status))} userId={userId} />}</div></TableCell>
         </TableRow>)}</TableBody></Table>}
+      </div>
     </section>
   </div>;
 }
