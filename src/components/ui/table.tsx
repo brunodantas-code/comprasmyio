@@ -181,7 +181,8 @@ const TableRow = React.forwardRef<HTMLTableRowElement, React.HTMLAttributes<HTML
         if (cell === summary) return React.cloneElement(cell, { className: cn(cell.props.className, 'record-summary-cell'), children: <div className="flex min-w-0 items-start justify-between gap-2"><div className="min-w-0 flex-1">{cell.props.children}</div><div className="flex shrink-0 items-center gap-2">{activeCells.map(({ index, control }) => <React.Fragment key={index}>{control}</React.Fragment>)}<div className="record-header-actions flex min-w-12 items-center justify-end gap-2 [&>div]:flex [&>div]:items-center [&>div]:justify-end [&>div]:gap-2">{actionChildren}</div><Button variant="ghost" size="compactIcon" title={open ? "Recolher cadastro" : "Exibir cadastro"} aria-label={open ? "Recolher detalhes do cadastro" : "Exibir detalhes do cadastro"} aria-expanded={open} onClick={() => records.toggle(recordId)}><CdeDisclosureIcon open={open} screen="components/ui/table.tsx" /></Button></div></div> });
         if (index === cells.length - 1) return React.cloneElement(cell, { className: cn(cell.props.className, 'record-actions-cell'), children: null });
         const active = activeCells.find(item => item.index === index);
-        return React.cloneElement(cell, { className: cn(cell.props.className, 'record-detail-cell'), ...(active ? { children: active.control.props.checked ? 'Ativo' : 'Inativo' } : {}) });
+        if (active) return React.cloneElement(cell, { className: cn(cell.props.className, 'record-actions-cell'), children: null });
+        return React.cloneElement(cell, { className: cn(cell.props.className, 'record-detail-cell') });
       });
     }
     return (
