@@ -2,7 +2,7 @@ import { createFileRoute, redirect } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { ShieldCheck } from "lucide-react";
 import { AppHeader } from "@/components/app-header";
-import { MyioPlatformLogo } from "@/components/myio-platform-logo";
+import { MyioAppLogo } from "@/components/myio-app-logo";
 import { AccessWorkspace, type AccessSection } from "@/components/access/access-workspace";
 import { accessManagementOptions } from "@/components/access/access-context";
 import { canOpenAccessManagement } from "@/lib/access-management";
@@ -33,7 +33,7 @@ function AccessPage() {
   const search = Route.useSearch();
   const navigate = Route.useNavigate();
   return <div className="min-h-screen bg-background">
-    <AppHeader logo={<MyioPlatformLogo className="h-10" />} />
+    <AppHeader logo={<MyioAppLogo appName="Acessos" />} />
     <main className="mx-auto max-w-7xl space-y-6 px-3 py-6 sm:px-6 sm:py-8">
       <section className="erp-screen-block space-y-6">
       <h1 className="flex items-center gap-2 text-2xl font-bold"><ShieldCheck className="size-6 shrink-0" />Acessos</h1>
