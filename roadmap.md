@@ -1,3 +1,4 @@
+- [x] Finance Conciliação: classificação individual/lote, filtros/ordenação/semelhantes e conciliação manual na mesma tela; entradas e saídas com leitura paginada. Dois registros temporários classificados e relidos sem conciliar, removidos; desktop/mobile conferidos, dez testes e build OK.
 - [x] OKRs e KPIs: acesso de Leonardo conferido como Admin, consulta retorna todos os menus e tela abre com dados; versão publicada já reconhece o acesso Admin. Bloqueio do print não reproduzido.
 - [x] Supply: seta exibe/recolhe histórico na linha Status, no canto direito; alinhamento idêntico à seta do card conferido em 1098/390 px, diálogo preservado, 15 testes passaram e build OK.
 - [x] Finance De-Para: várias regras por fornecedor (faixa de valor desempata; empate fica para escolha), aplicado na importação e por botão aos antigos sem conta.

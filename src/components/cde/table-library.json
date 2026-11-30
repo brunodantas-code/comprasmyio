@@ -7,7 +7,6 @@
     "headers": [
       "Nome",
       "Acessos",
-      "(sem título)",
       "(sem título)"
     ]
   },
@@ -38,7 +37,7 @@
   {
     "id": "components/approval-workflow.tsx|1",
     "file": "components/approval-workflow.tsx",
-    "line": 1107,
+    "line": 1124,
     "context": "Etapas adicionais cadastradas",
     "headers": [
       "Etapa",
@@ -52,7 +51,7 @@
   {
     "id": "components/approval-workflow.tsx|2",
     "file": "components/approval-workflow.tsx",
-    "line": 1309,
+    "line": 1326,
     "context": "Alçadas de Dispositivos myio",
     "headers": [
       "Usuário",
@@ -65,7 +64,7 @@
   {
     "id": "components/approval-workflow.tsx|3",
     "file": "components/approval-workflow.tsx",
-    "line": 1334,
+    "line": 1351,
     "context": "Alçadas por valor",
     "headers": [
       "Usuário",
@@ -80,7 +79,7 @@
   {
     "id": "components/approval-workflow.tsx|4",
     "file": "components/approval-workflow.tsx",
-    "line": 1679,
+    "line": 1696,
     "context": "Organograma de Aprovação",
     "headers": [
       "Cargo",
@@ -117,25 +116,9 @@
     ]
   },
   {
-    "id": "components/cash-flow/cash-register-tab.tsx|0",
-    "file": "components/cash-flow/cash-register-tab.tsx",
-    "line": 89,
-    "context": "Movimentações bancárias",
-    "headers": [
-      "Data",
-      "Descrição",
-      "Conta bancária",
-      "Plano de Contas",
-      "Referências",
-      "Valor",
-      "Situação",
-      "(sem título)"
-    ]
-  },
-  {
     "id": "components/cash-flow/cash-register-tab.tsx|1",
     "file": "components/cash-flow/cash-register-tab.tsx",
-    "line": 129,
+    "line": 143,
     "context": "Importar extrato",
     "headers": [
       "Data",
@@ -157,6 +140,34 @@
       "Valor",
       "Conta",
       "Situação"
+    ]
+  },
+  {
+    "id": "components/cash-flow/reconciliation-tab.tsx|0",
+    "file": "components/cash-flow/reconciliation-tab.tsx",
+    "line": 69,
+    "context": "Conciliação bancária",
+    "headers": [
+      "(sem título)",
+      "Data",
+      "Descrição do extrato",
+      "Plano de Contas",
+      "Valor",
+      "Correspondência",
+      "Ações"
+    ]
+  },
+  {
+    "id": "components/cash-flow/classification-rules-card.tsx|0",
+    "file": "components/cash-flow/classification-rules-card.tsx",
+    "line": 41,
+    "context": "",
+    "headers": [
+      "Fornecedor / texto do extrato",
+      "Valor",
+      "Plano de Contas",
+      "Observação",
+      "(sem título)"
     ]
   },
   {
@@ -614,7 +625,7 @@
   {
     "id": "components/projects/workspace.tsx|0",
     "file": "components/projects/workspace.tsx",
-    "line": 122,
+    "line": 128,
     "context": "",
     "headers": [
       "Projeto",
@@ -628,7 +639,7 @@
   {
     "id": "components/projects/workspace.tsx|1",
     "file": "components/projects/workspace.tsx",
-    "line": 125,
+    "line": 131,
     "context": "Atividades",
     "headers": [
       "Atividade",
@@ -643,7 +654,7 @@
   {
     "id": "components/projects/workspace.tsx|2",
     "file": "components/projects/workspace.tsx",
-    "line": 129,
+    "line": 135,
     "context": "Atividades",
     "headers": [
       "Profissional",
@@ -656,7 +667,7 @@
   {
     "id": "components/projects/workspace.tsx|3",
     "file": "components/projects/workspace.tsx",
-    "line": 131,
+    "line": 137,
     "context": "Recursos",
     "headers": [
       "Recurso",
@@ -669,7 +680,7 @@
   {
     "id": "components/projects/workspace.tsx|4",
     "file": "components/projects/workspace.tsx",
-    "line": 132,
+    "line": 138,
     "context": "Recursos",
     "headers": [
       "Atividade / recurso",
@@ -683,7 +694,7 @@
   {
     "id": "components/projects/workspace.tsx|5",
     "file": "components/projects/workspace.tsx",
-    "line": 133,
+    "line": 139,
     "context": "·",
     "headers": [
       "Atividade",
@@ -713,7 +724,6 @@
     "headers": [
       "Nome",
       "Acessos",
-      "(sem título)",
       "(sem título)"
     ]
   },
@@ -1003,7 +1013,7 @@
   {
     "id": "routes/_authenticated/dashboard.tsx|1",
     "file": "routes/_authenticated/dashboard.tsx",
-    "line": 3482,
+    "line": 3483,
     "context": "Aprovações",
     "headers": [
       "Etapa",
@@ -1016,7 +1026,7 @@
   {
     "id": "routes/_authenticated/dashboard.tsx|2",
     "file": "routes/_authenticated/dashboard.tsx",
-    "line": 4098,
+    "line": 4099,
     "context": "Editar solicitação",
     "headers": [
       "Nome do projeto",
@@ -1031,7 +1041,7 @@
   {
     "id": "routes/_authenticated/dashboard.tsx|3",
     "file": "routes/_authenticated/dashboard.tsx",
-    "line": 4561,
+    "line": 4569,
     "context": "Logs de pedidos",
     "headers": [
       "Quando",
@@ -1044,7 +1054,7 @@
   {
     "id": "routes/_authenticated/development.tsx|0",
     "file": "routes/_authenticated/development.tsx",
-    "line": 250,
+    "line": 259,
     "context": "Acompanhamento",
     "headers": [
       "Nº",
