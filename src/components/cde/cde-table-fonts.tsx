@@ -100,7 +100,7 @@ export function CdeTableFonts({ number, handle }: { number: number; handle?: imp
           </div>
           <div className="space-y-1">
             <Label>Prévia</Label>
-            <div aria-label="Prévia das fontes" className="max-w-2xl rounded-md border border-border p-3" style={tableAlignVars(fonts) as React.CSSProperties}>
+            <div aria-label="Prévia das fontes" className="max-w-2xl p-3 max-md:[&>div:has(>table)]:border-0 max-md:[&>div:has(>table)]:rounded-none" style={tableAlignVars(fonts) as React.CSSProperties}>
               <div className="mb-3 space-y-1"><CardTitle style={{ fontSize: `${fonts.titlePx}px` }}>Minhas Solicitações</CardTitle><CardDescription style={{ fontSize: `${fonts.subPx}px` }}>Acompanhe o status de suas solicitações de Materiais, Serviços, Viagens, Reembolsos e Contratação de RH.</CardDescription></div>
               <div className="mb-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div className="min-w-0 space-y-2">
