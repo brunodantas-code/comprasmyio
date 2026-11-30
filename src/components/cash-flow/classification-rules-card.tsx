@@ -8,7 +8,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { MoneyInput } from "@/components/ui/money-input";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { SearchableSelect } from "@/components/ui/searchable-select";
+import { filterCodeUsers as filterAccountOptions } from "@/lib/code-user-search";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { RegistrationCard } from "@/components/registration-card";
@@ -59,7 +60,7 @@ function RuleDialog({ rule, accounts, userId, onClose, onDone }: { rule: Classif
   return <Dialog open onOpenChange={(o) => !o && onClose()}><DialogContent><DialogHeader><DialogTitle>{rule ? "Editar regra" : "Nova regra De-Para"}</DialogTitle><DialogDescription>Ex.: "GOL LINHAS" → Passagens Aéreas. Para o mesmo fornecedor com destinos diferentes, informe a faixa de valor.</DialogDescription></DialogHeader>
     <div className="grid gap-3 sm:grid-cols-2">
       <div className="space-y-1 sm:col-span-2"><Label htmlFor="rule-text">Fornecedor / texto do extrato</Label><Input id="rule-text" value={text} onChange={(e) => setText(e.target.value)} placeholder="Trecho que aparece na descrição" /></div>
-      <div className="space-y-1 sm:col-span-2"><Label>Plano de Contas</Label><Select value={accountId} onValueChange={setAccountId}><SelectTrigger aria-label="Plano de Contas"><SelectValue placeholder="Selecionar conta" /></SelectTrigger><SelectContent>{accounts.map((a) => <SelectItem key={a.id} value={a.id}>{accountLabel(a)}</SelectItem>)}</SelectContent></Select></div>
+      <div className="space-y-1 sm:col-span-2"><Label>Plano de Contas</Label><SearchableSelect aria-label="Plano de Contas" value={accountId} onChange={setAccountId} options={accounts.map((a) => ({ value: a.id, label: accountLabel(a) }))} optionFilter={filterAccountOptions} placeholder="Selecionar conta" emptyText="Nenhuma conta encontrada" clearable={false} /></div>
       <div className="space-y-1"><Label>Valor mínimo (opcional)</Label><MoneyInput value={min} onChange={setMin} /></div>
       <div className="space-y-1"><Label>Valor máximo (opcional)</Label><MoneyInput value={max} onChange={setMax} /></div>
       <div className="space-y-1 sm:col-span-2"><Label htmlFor="rule-note">Observação</Label><Input id="rule-note" value={note} onChange={(e) => setNote(e.target.value)} placeholder="Ex.: Honorários mensais" /></div>
