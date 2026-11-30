@@ -1,0 +1,1 @@
+CREATE POLICY mytosis_task_attachment_objects_insert ON storage.objects FOR INSERT TO authenticated WITH CHECK (bucket_id='mytosis-attachments' AND (storage.foldername(name))[1]=auth.uid()::text AND public.mytosis_can_edit(auth.uid()) AND EXISTS (SELECT 1 FROM public.mytosis_tasks t WHERE t.id::text=(storage.foldername(name))[2]));
