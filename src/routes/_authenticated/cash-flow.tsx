@@ -82,7 +82,6 @@ function CashFlowPage() {
       <AppHeader manualApp="Finance" logo={<MyioCashFlowLogo className="text-xl sm:text-2xl" />} />
       <main className={`mx-auto max-w-[1500px] px-4 pb-28 pt-6 sm:px-6 ${ml.main}`}>
         <section className="erp-screen-block">
-        <p className="mb-6 text-muted-foreground">Planejamento, pagamentos e posição bancária em um só lugar.</p>
         <Tabs value={section} onValueChange={setSection} className="space-y-5">
           <TabsContent value="payables"><PayablesTab userId={user.id} /></TabsContent>
           <TabsContent value="settlement">
