@@ -31,3 +31,13 @@ export function joinPeople(raw: string | readonly string[]): string {
   const p = indicadoresPeople(raw);
   return p.length < 2 ? (p[0] ?? '') : `${p.slice(0, -1).join(', ')} e ${p[p.length - 1]}`;
 }
+
+/** Order groups by their first owner, with sole ownership before shared ownership. */
+export function compareIndicadoresOwnerGroups(a: string, b: string): number {
+  const left = indicadoresPeople(a);
+  const right = indicadoresPeople(b);
+  const alphabetical = (x: string, y: string) => x.localeCompare(y, 'pt-BR', { sensitivity: 'base' });
+  return alphabetical(left[0] ?? '', right[0] ?? '')
+    || Number(left.length > 1) - Number(right.length > 1)
+    || alphabetical(joinPeople(left.slice(1)), joinPeople(right.slice(1)));
+}

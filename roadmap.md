@@ -1056,3 +1056,6 @@
 - [x] Campos: fonte menor do CDE em todos os apps no celular, sem o piso de 16 px do Safari; "Contém" e "Buscar ticket" conferidos em 12 px.
 - [x] Code: clipe do título "Prints e arquivos (até 10 MB por arquivo)" removido; símbolo permanece somente dentro do campo de anexos. Conferido em 393 px: zero símbolos no título, um no campo; build OK.
 - [x] Code: disquete/seta da conversa agora à direita logo abaixo da caixa de mensagem, no padrão Gestão do ticket; conferido em 393/1440 px com a borda direita do botão coincidindo com a da caixa.
+
+- [x] OKRs: ordenar grupos alfabeticamente pelo primeiro responsável, individuais antes dos compartilhados; testes e tela autenticada conferidos.
+- [x] Explicar a função da árvore de alinhamento dos OKRs: hierarquia dos objetivos por vínculos cadastrados, independente dos responsáveis.

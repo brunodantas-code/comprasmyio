@@ -53,7 +53,7 @@ import { ImportedRecords } from "./imported-records";
 import { ErpDisclosureRow } from "@/components/erp-disclosure-row";
 import { UserPendingBars } from "@/components/central/user-bars";
 import { indicadoresUserBars } from "@/lib/indicadores-user-bars";
-import { joinPeople } from "@/lib/indicadores-people";
+import { compareIndicadoresOwnerGroups, joinPeople } from "@/lib/indicadores-people";
 import { importedField, historicalAuthor } from "@/lib/indicadores-import";
 import { MilestoneTimeline } from "@/components/milestone-timeline";
 const screen = "components/indicadores/dashboard.tsx";
@@ -551,7 +551,7 @@ export function IndicadoresDashboard() {
               <div className="space-y-3">{tree(null)}</div>
             ) : view === "list" ? (
               <div className="space-y-2">
-                {tab === "okrs" ? [...new Set(objectives.map(objectiveOwner))].map(name => {
+                {tab === "okrs" ? [...new Set(objectives.map(objectiveOwner))].sort(compareIndicadoresOwnerGroups).map(name => {
                   const rows = objectives.filter(o => objectiveOwner(o) === name);
                   return <ErpDisclosureRow key={name} name={name} meta={`${rows.length} OKRs`} label={`OKRs de ${name}`} screen={screen}><div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,16rem),16rem))] items-start gap-3">{rows.map((o,i) => objectiveCard(o,i))}</div></ErpDisclosureRow>;
                 }) : [...new Set(metrics.map(m => m.responsible_id))].map(id => {
