@@ -1,1 +1,2 @@
 - Finance payment_stage is separate from reconciliation status; transitions only via cash_flow_* RPCs so schedulers never release their own payments.
+- Finance De-Para (cash_flow_classification_rules) fills only empty accounts: DB trigger on import + cash_flow_apply_rules; amount-range rules beat generic ones and ties stay manual. Keep classification-rules.ts in sync with cash_flow_rule_account.

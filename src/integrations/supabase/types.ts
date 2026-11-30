@@ -747,6 +747,53 @@ export type Database = {
           },
         ]
       }
+      cash_flow_classification_rules: {
+        Row: {
+          account_id: string
+          active: boolean
+          amount_max: number | null
+          amount_min: number | null
+          created_at: string
+          created_by: string | null
+          id: string
+          match_text: string
+          note: string | null
+          updated_at: string
+        }
+        Insert: {
+          account_id: string
+          active?: boolean
+          amount_max?: number | null
+          amount_min?: number | null
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          match_text: string
+          note?: string | null
+          updated_at?: string
+        }
+        Update: {
+          account_id?: string
+          active?: boolean
+          amount_max?: number | null
+          amount_min?: number | null
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          match_text?: string
+          note?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "cash_flow_classification_rules_account_id_fkey"
+            columns: ["account_id"]
+            isOneToOne: false
+            referencedRelation: "cash_flow_accounts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       cash_flow_payable_logs: {
         Row: {
           action: string
@@ -13735,6 +13782,7 @@ export type Database = {
         Args: { _user_id: string; _visit_id: string }
         Returns: boolean
       }
+      cash_flow_apply_rules: { Args: never; Returns: number }
       cash_flow_decide_release: {
         Args: { _approve: boolean; _comment: string; _ids: string[] }
         Returns: undefined
@@ -13742,6 +13790,10 @@ export type Database = {
       cash_flow_mark_paid: {
         Args: { _ids: string[]; _paid_on: string }
         Returns: undefined
+      }
+      cash_flow_rule_account: {
+        Args: { _amount: number; _description: string }
+        Returns: string
       }
       cash_flow_schedule_payables: {
         Args: { _bank: string; _date: string; _ids: string[]; _note: string }

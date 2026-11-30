@@ -2332,6 +2332,13 @@
       "when": 1796064459220,
       "tag": "0332_finance_schedule_release",
       "breakpoints": true
+    },
+    {
+      "idx": 333,
+      "version": "7",
+      "when": 1796065169555,
+      "tag": "0333_finance_classification_rules",
+      "breakpoints": true
     }
   ]
 }
