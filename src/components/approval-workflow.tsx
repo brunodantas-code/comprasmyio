@@ -217,7 +217,7 @@ function ApprovalCards({ rows, expanded, setExpanded, profiles, requestTypes, re
   details?: ((step: StepRow) => ReactNode) | undefined; showAll?: boolean;
 }) {
   const config = useDeadlineAlerts();
-  return <>{showAll && <ApprovalExpandAll ids={rows.map(step => step.order_id)} expanded={expanded} setExpanded={setExpanded} />}<div className="space-y-2">{rows.map(step => {
+  return <>{showAll && <ApprovalExpandAll ids={rows.map(step => step.order_id)} expanded={expanded} setExpanded={setExpanded} />}<div className="space-y-3">{rows.map(step => {
     const order = step.purchase_orders;
     if (!order) return null;
     const open = expanded.has(step.order_id);

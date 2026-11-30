@@ -1,3 +1,4 @@
+- [x] Supply Solicitações/Approvals: respiro de 12 px entre cards; última linha sem borda inferior duplicada, somente contorno do card. Pedido real conferido em 393/1440 px; build OK.
 - [x] Supply: alertas de prazo e previsão ao lado das datas no Desktop e Mobile; pedidos 202610210001 e 202609170001 conferidos em 1440/393 px, 15 testes passaram e build OK.
 - [x] Supply Solicitações/Approvals: texto Exibir tudo/Recolher tudo no controle geral, padrão CDE; alternância conferida nas Solicitações em mobile/desktop. Submenus pessoais de Approvals sem registros para teste; integração BS2 em espera pelo time de TI.
 - [x] Supply Reembolsos: Destinatário e Código ocultos nos detalhes das Solicitações e Approvals, preservando dados; três reembolsos reais conferidos, 42 testes passaram e build OK.

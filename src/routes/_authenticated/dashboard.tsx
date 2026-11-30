@@ -3057,7 +3057,7 @@ function OrdersTable({
           <CdeDisclosureIcon open={allRequestsExpanded} screen="routes/_authenticated/dashboard.tsx" />
         </Button>
       </div>}
-      <div className={compactRequests ? "space-y-2" : "space-y-3 lg:hidden"}>
+      <div className={compactRequests ? "space-y-3" : "space-y-3 lg:hidden"}>
         {visibleOrders.map((o) => {
           const part = o.request_group_id ? stockParts?.get(o.request_group_id) : undefined;
           const requestActions = (<div className="flex shrink-0 items-center gap-2">
