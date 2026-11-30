@@ -85,6 +85,7 @@ import { SupplyAllocationSelector, InheritedProjectClient } from "@/components/s
 import { ReimbursementAllocationFields } from "@/components/reimbursement-allocation-fields";
 import { emptyReimbursementAllocation, resolveReimbursementOrderAllocations, type ReimbursementAllocation } from "@/lib/reimbursement-allocation";
 import { resolveRhSupplyAllocation, resolveSupplyAllocation, type SupplyAllocationType } from "@/lib/supply-allocation";
+import { emptyTravelRequest, resolveTravelRequests, type TravelRequest } from "@/lib/travel-request";
 import { invalidSupplyRequestValueIndex } from "@/lib/supply-request-value";
 import { SupplyConsolidation } from "@/components/supply-consolidation";
 import { SupplyEditPurchase } from "@/components/supply-edit-purchase";
@@ -1331,9 +1332,9 @@ function NewOrder({ userId, spendReceipts = '', canImport = false, canManageProd
   const [files, setFiles] = useState<File[]>([]);
   const [deadlineType, setDeadlineType] = useState<Order["deadline_type"]>("esta_semana");
   const [deadlineDate, setDeadlineDate] = useState("");
-  type TravelLeg = { destination: string; departure: string; return: string; oneWay?: boolean };
-  const [travelLegs, setTravelLegs] = useState<TravelLeg[]>([{ destination: "", departure: "", return: "" }]);
-  const updateLeg = (i: number, patch: Partial<TravelLeg>) =>
+  const defaultTravelTarget = canAllocateProject ? "projeto" as const : canAllocateClient ? "cliente" as const : "interna" as const;
+  const [travelLegs, setTravelLegs] = useState<TravelRequest[]>(() => [emptyTravelRequest(defaultTravelTarget)]);
+  const updateLeg = (i: number, patch: Partial<TravelRequest>) =>
     setTravelLegs((prev) => prev.map((l, idx) => (idx === i ? { ...l, ...patch } : l)));
   const travelDestination = travelLegs[0]?.destination ?? "";
   const travelDeparture = travelLegs[0]?.departure ?? "";
@@ -1476,7 +1477,7 @@ function NewOrder({ userId, spendReceipts = '', canImport = false, canManageProd
     setDeadlineType("esta_semana");
     setDeadlineDate("");
     setTravelType("");
-    setTravelLegs([{ destination: "", departure: "", return: "" }]);
+    setTravelLegs([emptyTravelRequest(defaultTravelTarget)]);
     setReembolsoLegs([newReembolsoLeg()]);
     setReimbursementAccountId("");
     setPaymentDescription("");
@@ -1511,7 +1512,7 @@ function NewOrder({ userId, spendReceipts = '', canImport = false, canManageProd
 
   const submit = useMutation({
     mutationFn: async ({ values, buyQty, shipQty, groupedItems }: { values: z.infer<typeof newOrderSchema>; buyQty: number; shipQty: number; groupedItems?: MaterialRequestItem[] }) => {
-      const invalidValueIndex = invalidSupplyRequestValueIndex(requestModel, groupedItems ? groupedItems.map((row) => row.estimatedValue) : [values.estimated_value]);
+      const invalidValueIndex = invalidSupplyRequestValueIndex(requestModel, requestModel === "viagens" ? travelLegs.map(leg => leg.estimatedValue) : groupedItems ? groupedItems.map((row) => row.estimatedValue) : [values.estimated_value]);
       if (invalidValueIndex !== -1) throw new Error(groupedItems ? `Material ${invalidValueIndex + 1}: informe o valor unitário estimado maior que zero.` : "Informe o valor unitário estimado maior que zero.");
       let createdOrder: { budget_exceeded: boolean; budget_snapshot: number | null; projected_committed_snapshot: number | null } | null = null;
       let ids = {
@@ -1528,6 +1529,29 @@ function NewOrder({ userId, spendReceipts = '', canImport = false, canManageProd
       }
 
       const requestGroupId = crypto.randomUUID();
+      if (requestModel === "viagens") {
+        const rows = resolveTravelRequests(travelLegs, projects ?? [], allocationOptions.filter(value => value !== "estoque"), !restrictedCc, travelType);
+        const operacaoCc = restrictedCc ? await resolveOperacaoCostCenterId() : null;
+        for (const row of rows) {
+          const { data, error } = await supabase.from("purchase_orders").insert({
+            ...row, cost_center_id: operacaoCc ?? row.cost_center_id,
+            request_type: requestType, request_subtype: travelType, travel_type: travelType,
+            request_group_id: requestGroupId, requester_id: userId,
+            requester_notes: values.requester_notes ?? null, recipient: values.recipient,
+            deadline_type: values.deadline_type,
+            deadline_date: values.deadline_type === "customizado" ? values.deadline_date ?? null : null,
+            delivery_point: values.delivery_point ?? null, delivery_mode: values.delivery_mode,
+          }).select("id,budget_exceeded,budget_snapshot,projected_committed_snapshot").single();
+          if (error) throw error;
+          if (data.budget_exceeded) createdOrder = data;
+          if (files.length) {
+            const attachments = await uploadOrderAttachments(data.id, files);
+            const { error: uploadError } = await supabase.from("purchase_orders").update({ attachments }).eq("id", data.id);
+            if (uploadError) throw uploadError;
+          }
+        }
+        return { buyQty: rows.reduce((sum, row) => sum + row.quantity, 0), shipQty: 0, budgetExceeded: Boolean(createdOrder?.budget_exceeded), budget: createdOrder?.budget_snapshot, projected: createdOrder?.projected_committed_snapshot, orders: rows.length };
+      }
       if (requestModel === "reembolso") {
         // Cada classificação (Alocação, Centro de Custo, Projeto/Cliente/Etiqueta) vira uma solicitação no mesmo grupo.
         const groups = resolveReimbursementOrderAllocations(reembolsoLegs, projects ?? []);
@@ -1735,9 +1759,9 @@ function NewOrder({ userId, spendReceipts = '', canImport = false, canManageProd
     const isReembolso = requestModel === "reembolso";
     const isRh = requestModel === "rh";
     const isPagamento = requestModel === "pagamento";
-    const invalidValueIndex = invalidSupplyRequestValueIndex(requestModel, isMateriais && !isNewItem ? materialItems.map((row) => row.estimatedValue) : [estimatedValue]);
+    const invalidValueIndex = invalidSupplyRequestValueIndex(requestModel, requestModel === "viagens" ? travelLegs.map(leg => leg.estimatedValue) : isMateriais && !isNewItem ? materialItems.map((row) => row.estimatedValue) : [estimatedValue]);
     if (invalidValueIndex !== -1) {
-      const fieldId = isMateriais && !isNewItem ? `material-value-${materialItems[invalidValueIndex]?.id}` : "estimated_value";
+      const fieldId = requestModel === "viagens" ? `travel_value_${invalidValueIndex}` : isMateriais && !isNewItem ? `material-value-${materialItems[invalidValueIndex]?.id}` : "estimated_value";
       document.getElementById(fieldId)?.focus();
       return toast.error(isMateriais && !isNewItem ? `Material ${invalidValueIndex + 1}: informe o valor unitário estimado maior que zero.` : "Informe o valor unitário estimado maior que zero.");
     }
@@ -1746,9 +1770,9 @@ function NewOrder({ userId, spendReceipts = '', canImport = false, canManageProd
     if (isPagamento && allocTarget === "interna" && !canAllocateInternal) return toast.error("Alocação Interna não permitida para este perfil.");
     if (!isRh && !isPagamento && forStock && !canAllocateStock) return toast.error("Alocação em Estoque não permitida para este perfil.");
     if (!isMateriais) {
-      if (!isReembolso && !isRh && !isPagamento && newItemName.trim().length < 2) return toast.error("Descreva o serviço ou a viagem solicitada.");
-      if (!isRh && !isPagamento && !isReembolso && allocTarget === "projeto" && !projectId) return toast.error("Selecione o projeto");
-      if (!isRh && !isPagamento && !isReembolso && allocTarget === "cliente" && !clientId) return toast.error("Selecione o cliente");
+      if (requestModel !== "viagens" && !isReembolso && !isRh && !isPagamento && newItemName.trim().length < 2) return toast.error("Descreva o serviço ou a viagem solicitada.");
+      if (requestModel !== "viagens" && !isRh && !isPagamento && !isReembolso && allocTarget === "projeto" && !projectId) return toast.error("Selecione o projeto");
+      if (requestModel !== "viagens" && !isRh && !isPagamento && !isReembolso && allocTarget === "cliente" && !clientId) return toast.error("Selecione o cliente");
       if (isRh) {
         if (!rhCargo) return toast.error("Selecione o cargo");
         if (!rhGestor) return toast.error("Selecione o gestor");
@@ -1758,6 +1782,8 @@ function NewOrder({ userId, spendReceipts = '', canImport = false, canManageProd
       }
       if (requestModel === "viagens") {
         if (!travelType) return toast.error("Selecione o tipo de viagem");
+        try { resolveTravelRequests(travelLegs, projects ?? [], allocationOptions.filter(value => value !== "estoque"), !restrictedCc, travelType); }
+        catch (error) { return toast.error(error instanceof Error ? error.message : "Classificação inválida."); }
         for (let i = 0; i < travelLegs.length; i++) {
           const leg = travelLegs[i];
           const n = i + 1;
@@ -1822,23 +1848,24 @@ function NewOrder({ userId, spendReceipts = '', canImport = false, canManageProd
       return toast.error("Selecione o destinatário");
     }
 
-    if (!isRh && !isReembolso) {
+    if (requestModel !== "viagens" && !isRh && !isReembolso) {
       try { resolveSupplyAllocation(forStock ? "estoque" : allocTarget, projectId, clientId, clientUnitId, projects ?? []); }
       catch (error) { return toast.error(error instanceof Error ? error.message : "Alocação inválida."); }
     }
     const fd = new FormData(form);
     const parsed = newOrderSchema.safeParse({
-      project_id: isReembolso ? undefined : isRh ? (projectId || undefined) : (allocTarget === "projeto" && !forStock ? projectId : undefined),
+      project_id: isReembolso || requestModel === "viagens" ? undefined : isRh ? (projectId || undefined) : (allocTarget === "projeto" && !forStock ? projectId : undefined),
       item_name: isReembolso
         ? (selectedTravelSubtype ? selectedTravelSubtype.name : "Reembolso de Despesas")
         : isPagamento
         ? paymentDescription.trim()
         : isRh
         ? `Contratação de RH — ${rhCargo}`
+        : requestModel === "viagens" ? travelLegs.map(leg => leg.description.trim()).join("; ")
         : (!isMateriais || isNewItem ? newItemName : materialItems.map((row) => row.item?.description || row.item?.name).join("; ")),
       item_link: isReembolso || isRh || isPagamento || (isMateriais && !isNewItem) ? undefined : (itemLink || undefined),
       quantity: isReembolso || isRh || isPagamento ? 1 : isMateriais && !isNewItem ? materialItems.reduce((sum, row) => sum + Number(row.quantity || 0), 0) : (Number(qty) || 1),
-      estimated_value: isReembolso ? reembolsoTotal : isRh ? Number(rhRemuneracao || 0) : isPagamento ? Number(paymentValue) : isMateriais && !isNewItem ? materialItems.reduce((sum, row) => sum + Number(row.estimatedValue || 0) * Number(row.quantity || 0), 0) : (Number(estimatedValue) || 0),
+      estimated_value: requestModel === "viagens" ? travelLegs.reduce((sum, leg) => sum + Number(leg.estimatedValue) * Number(leg.quantity), 0) : isReembolso ? reembolsoTotal : isRh ? Number(rhRemuneracao || 0) : isPagamento ? Number(paymentValue) : isMateriais && !isNewItem ? materialItems.reduce((sum, row) => sum + Number(row.estimatedValue || 0) * Number(row.quantity || 0), 0) : (Number(estimatedValue) || 0),
       recipient: isRh ? rhGestor : isPagamento ? "Financeiro" : recipient,
       requester_notes: isRh
         ? `${rhTipo === "reposicao" ? "Reposição" : "Nova Contratação"} — Motivo: ${rhMotivo.trim()}${fd.get("requester_notes") ? ` | ${fd.get("requester_notes")}` : ""}`
@@ -1993,13 +2020,14 @@ function NewOrder({ userId, spendReceipts = '', canImport = false, canManageProd
             {requestModel === "viagens" && (
               <div className="space-y-3">
                 {travelLegs.map((leg, i) => (
-                  <div key={i} className="rounded-md border p-3 space-y-3">
-                    <div className="flex items-center justify-between">
+                  <div key={leg.id} className="overflow-hidden rounded-md border">
+                    <div className="flex items-center justify-between border-b bg-muted/50 px-3 py-2">
                       <span className="text-sm font-semibold">Solicitação {i + 1}</span>
                       {travelLegs.length > 1 && (
                         <ConfirmDeleteButton title="Remover solicitação?" description={`Confirma a remoção da solicitação ${i + 1} desta viagem?`} ariaLabel="Remover solicitação" confirmLabel="Remover" onConfirm={() => setTravelLegs((prev) => prev.filter((_, idx) => idx !== i))} trigger={<Button type="button" variant="ghost" size="compactIcon" className="text-destructive hover:text-destructive" title="Remover solicitação" aria-label="Remover solicitação"><Trash2 className="h-3.5 w-3.5" /></Button>} />
                       )}
                     </div>
+                    <div className="space-y-3 p-3">
                     {travelType === "passagens" && (
                       <div className="flex flex-wrap gap-4 text-sm" role="radiogroup" aria-label="Tipo de passagem">
                         {([[true, "Somente ida"], [false, "Ida e volta"]] as const).map(([ow, label]) => (
@@ -2026,12 +2054,24 @@ function NewOrder({ userId, spendReceipts = '', canImport = false, canManageProd
                         </div>}
                       </div>
                     </div>
+                    <div className="space-y-2">
+                      <Label htmlFor={`travel_description_${i}`}>Descrição da viagem</Label>
+                      <Input id={`travel_description_${i}`} value={leg.description} onChange={event => updateLeg(i, { description: event.target.value })} placeholder="Inserir o motivo ou objetivo" />
+                    </div>
+                    <div className="flex flex-wrap items-end gap-4">
+                      <div className="space-y-2"><Label htmlFor={`travel_quantity_${i}`}>{travelType === "aluguel_veiculos" ? "Quantidade de veículos" : "Quantidade de Pessoas"}</Label><Input id={`travel_quantity_${i}`} type="number" min={1} max={99999} value={leg.quantity} onChange={event => updateLeg(i, { quantity: event.target.value })} required /></div>
+                      <div className="space-y-2"><Label htmlFor={`travel_value_${i}`}>Valor unitário estimado (R$) *</Label><MoneyInput id={`travel_value_${i}`} value={leg.estimatedValue} onChange={estimatedValue => updateLeg(i, { estimatedValue })} required /></div>
+                      <div className="space-y-2"><Label>Valor Total Estimado (R$)</Label><Input readOnly tabIndex={-1} value={formatBRL(Number(leg.estimatedValue || 0) * Number(leg.quantity || 1))} /></div>
+                    </div>
+                    <ReimbursementAllocationFields value={leg} onChange={patch => updateLeg(i, patch)} options={allocationOptions} projects={projects ?? []} showCostCenter={!restrictedCc} />
+                    <div className="space-y-2"><Label htmlFor={`travel_link_${i}`}>Link de referência <span className="text-muted-foreground">(opcional)</span></Label><Input id={`travel_link_${i}`} type="url" placeholder="https://..." value={leg.itemLink} onChange={event => updateLeg(i, { itemLink: event.target.value })} /></div>
+                    {i === travelLegs.length - 1 && <div className="flex items-center gap-2 border-t pt-3">
+                      <CdeButton group="plus" screen="routes/_authenticated/dashboard.tsx" type="button" onClick={() => setTravelLegs(prev => [...prev, emptyTravelRequest(defaultTravelTarget)])} aria-label="Adicionar solicitação de viagem" />
+                      <span className="text-sm text-muted-foreground">Deseja adicionar outra solicitação para esta viagem?</span>
+                    </div>}
+                    </div>
                   </div>
                 ))}
-                <div className="flex items-center gap-2">
-                  <CdeButton group="plus" screen="routes/_authenticated/dashboard.tsx" type="button" onClick={() => setTravelLegs((prev) => [...prev, { destination: "", departure: "", return: "" }])} aria-label="Adicionar"></CdeButton>
-                  <span className="text-sm text-muted-foreground">Deseja adicionar outra solicitação para esta viagem?</span>
-                </div>
               </div>
             )}
 
@@ -2040,7 +2080,7 @@ function NewOrder({ userId, spendReceipts = '', canImport = false, canManageProd
                 <ReimbursementAccounts userId={userId} value={reimbursementAccountId} onChange={setReimbursementAccountId} />
                 {reembolsoLegs.map((leg, i) => (
                   <div key={i} className="overflow-hidden rounded-md border">
-                    <div className="flex items-center justify-between border-b bg-erp-section-head px-3 py-2">
+                    <div className="flex items-center justify-between border-b bg-muted/50 px-3 py-2">
                       <span className="text-sm font-semibold">{selectedTravelSubtype ? `${selectedTravelSubtype.name} ${i + 1}` : `Reembolso ${i + 1}`}</span>
                       {!spendDraft && reembolsoLegs.length > 1 && (
                         <ConfirmDeleteButton title="Remover reembolso?" description={`Confirma a remoção do reembolso ${i + 1}?`} ariaLabel="Remover reembolso" confirmLabel="Remover" onConfirm={() => setReembolsoLegs((prev) => prev.filter((_, idx) => idx !== i))} trigger={<Button type="button" variant="ghost" size="compactIcon" title="Remover reembolso" aria-label="Remover reembolso"><Trash2 className="h-3.5 w-3.5" /></Button>} />
@@ -2215,7 +2255,7 @@ function NewOrder({ userId, spendReceipts = '', canImport = false, canManageProd
                   </div>
                 )}
               </>
-            ) : requestModel === "reembolso" ? null : (
+            ) : requestModel === "reembolso" || requestModel === "viagens" ? null : (
               <>
                 <div className="space-y-2">
                   <Label>Alocação</Label>
@@ -2270,7 +2310,7 @@ function NewOrder({ userId, spendReceipts = '', canImport = false, canManageProd
               </>
             )}
 
-            {requestModel !== "reembolso" && requestModel !== "rh" && requestModel !== "pagamento" && (
+            {requestModel !== "viagens" && requestModel !== "reembolso" && requestModel !== "rh" && requestModel !== "pagamento" && (
             <div className="space-y-2">
               {requestModel === "materiais" ? (
                 <>
@@ -2420,7 +2460,7 @@ function NewOrder({ userId, spendReceipts = '', canImport = false, canManageProd
               )}
             </div>
             )}
-            {requestModel !== "reembolso" && requestModel !== "rh" && requestModel !== "pagamento" && (!isMaterialsRequest || isNewItem) && (
+            {requestModel !== "viagens" && requestModel !== "reembolso" && requestModel !== "rh" && requestModel !== "pagamento" && (!isMaterialsRequest || isNewItem) && (
             <div className="grid gap-4 [&>*]:min-w-0 sm:grid-cols-2">
               <div className="space-y-2">
                 <Label htmlFor="quantity">{requestModel === "viagens" ? (travelType === "aluguel_veiculos" ? "Quantidade de veículos" : "Quantidade de Pessoas") : "Quantidade"}</Label>
@@ -2477,7 +2517,7 @@ function NewOrder({ userId, spendReceipts = '', canImport = false, canManageProd
                 }} options={(profiles ?? []).map((p) => ({ value: p.id, label: p.full_name || p.email || p.id, hint: p.full_name && p.email ? p.email : undefined }))} />
               </div>
             )}
-            {requestModel !== "reembolso" && requestModel !== "rh" && requestModel !== "pagamento" && (!isMaterialsRequest || isNewItem) && (
+            {requestModel !== "viagens" && requestModel !== "reembolso" && requestModel !== "rh" && requestModel !== "pagamento" && (!isMaterialsRequest || isNewItem) && (
             <div className="space-y-2">
               <Label htmlFor="item_link">
                 Link de Referência <span className="text-muted-foreground">(opcional)</span>
