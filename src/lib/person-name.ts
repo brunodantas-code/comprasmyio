@@ -10,6 +10,7 @@ const PARTICLES = new Set(["de", "da", "do", "das", "dos", "e", "del", "di", "du
 const LONG_NAME_LIMIT = 20;
 
 export function shortPersonName(name: string): string {
+  if (/,|\s+e\s+/.test(name ?? "")) return (name ?? "").trim(); // several people: never merge their names
   const parts = (name ?? "").trim().split(/\s+/).filter(Boolean);
   const full = parts.join(" ");
   if (parts.length < 3 || full.length <= LONG_NAME_LIMIT) return full;

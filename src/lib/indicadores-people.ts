@@ -1,0 +1,30 @@
+// Historical OKR imports store free-text owner names (nicknames, initials, several people).
+// Display resolves them to the ERP people they refer to, never changing the stored payload.
+const ALIASES: Record<string, string> = {
+  jp: 'João Paulo Couto', 'joao couto': 'João Paulo Couto', 'joao paulo couto': 'João Paulo Couto',
+  bruno: 'Bruno Dantas', 'bruno dantas': 'Bruno Dantas', 'bruno dantas costa': 'Bruno Dantas',
+  alexandre: 'Alexandre Ribeiro', 'alexandre ribeiro': 'Alexandre Ribeiro', 'alexandre da costa ramalho ribeiro': 'Alexandre Ribeiro',
+  rodrigo: 'Rodrigo Lago', 'rodrigo lago': 'Rodrigo Lago',
+  andre: 'André Abadesso', 'andre abadesso': 'André Abadesso',
+  leandro: 'Leandro Gadioli', 'leandro gadioli': 'Leandro Gadioli', 'leandro gadioli rodrigues': 'Leandro Gadioli',
+  leonardo: 'Leonardo Roedel', 'leonardo roedel': 'Leonardo Roedel',
+  rodolfo: 'Rodolfo Junger', 'rodolfo junger': 'Rodolfo Junger',
+};
+const key = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ').trim().toLowerCase();
+
+export function indicadoresPeople(raw: string | readonly string[]): string[] {
+  const parts = (typeof raw === 'string' ? [raw] : raw).flatMap(s => (s ?? '').split(/\s*(?:,|\/|\s+e\s+)\s*/i));
+  const out: string[] = [];
+  for (const p of parts) {
+    const t = p.replace(/\s+/g, ' ').trim();
+    if (!t) continue;
+    const name = ALIASES[key(t)] ?? t;
+    if (!out.includes(name)) out.push(name);
+  }
+  return out;
+}
+
+export function joinPeople(raw: string | readonly string[]): string {
+  const p = indicadoresPeople(raw);
+  return p.length < 2 ? (p[0] ?? '') : `${p.slice(0, -1).join(', ')} e ${p[p.length - 1]}`;
+}

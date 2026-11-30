@@ -1,11 +1,12 @@
 import { importedField } from './indicadores-import';
+import { joinPeople } from './indicadores-people';
 
 type Objective = { id: string; responsible_id: string | null; source_metadata: unknown };
 type Metric = { id: string; objective_id: string | null; responsible_id: string | null; source_metadata: unknown; kind: string };
 export function indicadoresUserBars(objectives: readonly Objective[], metrics: readonly Metric[], users: readonly { id: string; full_name: string }[]) {
   const groups = new Map<string, { id: string; name: string; total: number; objectiveIds: Set<string>; metricIds: Set<string> }>();
   const group = (responsible: string | null, metadata: unknown) => {
-    const name = users.find(u => u.id === responsible)?.full_name || importedField(metadata, 'responsible_name') || 'Sem responsável';
+    const name = users.find(u => u.id === responsible)?.full_name || joinPeople(importedField(metadata, 'responsible_name')) || 'Sem responsável';
     const id = responsible || `historical:${name}`;
     const existing = groups.get(id);
     if (existing) return existing;

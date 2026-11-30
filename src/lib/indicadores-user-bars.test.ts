@@ -12,6 +12,6 @@ it('reúne todos os OKRs e KPIs por usuário sem duplicar objetivos por KR', () 
 });
 it('mantém pessoas históricas sem atribuir suas metas a uma conta ERP', () => {
   const rows = indicadoresUserBars([], [{id:'kpi',objective_id:null,responsible_id:null,source_metadata:{responsible_name:'André'},kind:'kpi'}], [{id:'u',full_name:'Bruno'}]);
-  expect(rows[0]?.id).toBe('historical:André');
+  expect(rows[0]?.id).toBe('historical:André Abadesso');
   expect(rows[0]?.total).toBe(1);
 });

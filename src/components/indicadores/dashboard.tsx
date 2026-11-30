@@ -53,6 +53,7 @@ import { ImportedRecords } from "./imported-records";
 import { ErpDisclosureRow } from "@/components/erp-disclosure-row";
 import { UserPendingBars } from "@/components/central/user-bars";
 import { indicadoresUserBars } from "@/lib/indicadores-user-bars";
+import { joinPeople } from "@/lib/indicadores-people";
 import { importedField, historicalAuthor } from "@/lib/indicadores-import";
 import { MilestoneTimeline } from "@/components/milestone-timeline";
 const screen = "components/indicadores/dashboard.tsx";
@@ -102,10 +103,10 @@ export function IndicadoresDashboard() {
   const availableObjectives = data.objectives.filter(objectiveVisible);
   const progress = useMemo(() => new Map(data.objectives.map(o => [o.id, objectiveProgress(o.id,data.objectives,data.metrics)])),[data.objectives,data.metrics]);
   const checkinPending = (m: Metric) => checkinDue(data.checkins.find(c=>c.metric_id===m.id)?.recorded_at,new Date());
-  const objectiveOwner = (o: Objective) => data.imported.filter(r=>r.source_table==='objective_owners' && importedField(r.data,'objective_id')===o.id).map(r=>importedField(data.imported.find(m=>m.source_table==='team_members' && importedField(m.data,'id')===importedField(r.data,'team_member_id'))?.data,'full_name')).filter(Boolean).join(', ') || importedField(o.source_metadata,'responsible_name') || userName(o.responsible_id);
+  const objectiveOwner = (o: Objective) => joinPeople(data.imported.filter(r=>r.source_table==='objective_owners' && importedField(r.data,'objective_id')===o.id).map(r=>importedField(data.imported.find(m=>m.source_table==='team_members' && importedField(m.data,'id')===importedField(r.data,'team_member_id'))?.data,'full_name')).filter(Boolean)) || joinPeople(importedField(o.source_metadata,'responsible_name')) || userName(o.responsible_id);
   const metricColumns: FilterColumn<Metric>[] = [
     {key:'title',label:'Nome',value:m=>m.title},
-    {key:'responsible',label:'Responsável',value:m=>importedField(m.source_metadata,'responsible_name') || userName(m.responsible_id)},
+    {key:'responsible',label:'Responsável',value:m=>joinPeople(importedField(m.source_metadata,'responsible_name')) || userName(m.responsible_id)},
     {key:'department',label:'Departamento/Setor',value:m=>indicatorDepartment(m.objective_id,data.objectives)},
     {key:'confidence',label:'Criticidade',value:m=>confidenceName(m.source_metadata && !data.checkins.find(c=>c.metric_id===m.id)?.recorded_by ? null : m.confidence)},
     {key:'progress',label:'Avanço',kind:'number',value:m=>metricProgress(m.initial_value,m.target_value,m.current_value)},
@@ -218,7 +219,7 @@ export function IndicadoresDashboard() {
     const empty = (Icon: typeof Pencil) => (
       <span aria-hidden="true" className="invisible flex h-6 w-6 items-center justify-center"><Icon className="size-3.5" /></span>
     );
-    return (<div key={m.id}><div className="grid items-center gap-4 py-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)_16rem]"><div className="min-w-0"><div className="flex items-start gap-2"><CdeNumber screen={screen} subcategory>{i+1}</CdeNumber><div className="min-w-0"><p className="text-sm">{m.title}</p><p className="mt-1 text-xs text-muted-foreground">{importedField(m.source_metadata,'responsible_name') || userName(m.responsible_id)}</p></div></div></div><div className="space-y-1 text-xs"><p>{metricValue(m.current_value,m.measure,m.unit)} · Meta: {metricValue(m.target_value,m.measure,m.unit)}</p>{m.due_on && <p className="text-muted-foreground">Prazo: {new Date(`${m.due_on}T12:00:00`).toLocaleDateString('pt-BR')}</p>}</div><Advance value={metricProgress(m.initial_value,m.target_value,m.current_value)} /><div className="flex items-center gap-2">{slot(canEdit && !archived ? iconButton(`Editar ${m.title}`,Pencil,()=>setEdit({type:'metric',row:m,kind:m.kind === 'kpi' ? 'kpi' : 'kr'})) : empty(Pencil))}{slot(canEdit ? iconButton(`Excluir ${m.title}`,Trash2,async()=>{if(await confirmAction(`Excluir o indicador “${m.title}”?`))mutation.mutate({type:'metric',id:m.id});}) : empty(Trash2))}{slot(canCheckin ? <Button onClick={()=>setEdit({type:'checkin',row:m})}><CheckCheck />Check-in</Button> : <span aria-hidden="true" className="invisible">Check-in</span>, "w-32")}{slot(iconButton(`Histórico de ${m.title}`,History,()=>setHistoryFor(v=>v===m.id?null:m.id)))}</div></div>{historyFor===m.id && historyPanel(m)}</div>);
+    return (<div key={m.id}><div className="grid items-center gap-4 py-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)_16rem]"><div className="min-w-0"><div className="flex items-start gap-2"><CdeNumber screen={screen} subcategory>{i+1}</CdeNumber><div className="min-w-0"><p className="text-sm">{m.title}</p><p className="mt-1 text-xs text-muted-foreground">{joinPeople(importedField(m.source_metadata,'responsible_name')) || userName(m.responsible_id)}</p></div></div></div><div className="space-y-1 text-xs"><p>{metricValue(m.current_value,m.measure,m.unit)} · Meta: {metricValue(m.target_value,m.measure,m.unit)}</p>{m.due_on && <p className="text-muted-foreground">Prazo: {new Date(`${m.due_on}T12:00:00`).toLocaleDateString('pt-BR')}</p>}</div><Advance value={metricProgress(m.initial_value,m.target_value,m.current_value)} /><div className="flex items-center gap-2">{slot(canEdit && !archived ? iconButton(`Editar ${m.title}`,Pencil,()=>setEdit({type:'metric',row:m,kind:m.kind === 'kpi' ? 'kpi' : 'kr'})) : empty(Pencil))}{slot(canEdit ? iconButton(`Excluir ${m.title}`,Trash2,async()=>{if(await confirmAction(`Excluir o indicador “${m.title}”?`))mutation.mutate({type:'metric',id:m.id});}) : empty(Trash2))}{slot(canCheckin ? <Button onClick={()=>setEdit({type:'checkin',row:m})}><CheckCheck />Check-in</Button> : <span aria-hidden="true" className="invisible">Check-in</span>, "w-32")}{slot(iconButton(`Histórico de ${m.title}`,History,()=>setHistoryFor(v=>v===m.id?null:m.id)))}</div></div>{historyFor===m.id && historyPanel(m)}</div>);
   }
   function metricCard(m: Metric) {
     if (m.kind === "kr") return metricRow(m, metrics.findIndex(row => row.id === m.id));
@@ -226,14 +227,14 @@ export function IndicadoresDashboard() {
     const ownerObjective = data.objectives.find((o) => o.id === m.objective_id);
     const archived = ownerObjective ? isArchived(ownerObjective) : false;
     return (
-      <Card key={m.id} classification={{ app: "indicadores", department: indicatorDepartment(m.objective_id, data.objectives), status: confidenceName(m.source_metadata && !latest(m.id)?.recorded_by ? null : m.confidence), responsible: m.responsible_id ?? (importedField(m.source_metadata, "responsible_name") || "Sem responsável") }} className={`flex min-w-0 flex-col ${historyFor === m.id ? "min-h-48" : "h-48"}`}>
+      <Card key={m.id} classification={{ app: "indicadores", department: indicatorDepartment(m.objective_id, data.objectives), status: confidenceName(m.source_metadata && !latest(m.id)?.recorded_by ? null : m.confidence), responsible: m.responsible_id ?? (joinPeople(importedField(m.source_metadata,'responsible_name')) || "Sem responsável") }} className={`flex min-w-0 flex-col ${historyFor === m.id ? "min-h-48" : "h-48"}`}>
         <CardHeader className="gap-0.5 space-y-0.5 p-3 pb-1 sm:p-3 sm:pb-1">
           <div className="flex items-start gap-2">
             <CardTitle className="indicadores-compact-title min-w-0 flex-1 text-xs font-normal leading-snug">
               <TruncatedText text={m.title} />
             </CardTitle>
           </div>
-          <CardDescription className="indicadores-compact-subtitle min-w-0 text-xs"><TruncatedText text={importedField(m.source_metadata, "responsible_name") || userName(m.responsible_id)} /></CardDescription>
+          <CardDescription className="indicadores-compact-subtitle min-w-0 text-xs"><TruncatedText text={joinPeople(importedField(m.source_metadata,'responsible_name')) || userName(m.responsible_id)} /></CardDescription>
         </CardHeader>
         <CardContent className="flex min-h-0 flex-1 flex-col gap-1 p-3 pt-0 sm:p-3 sm:pt-0">
           <div className="flex min-w-0 items-center justify-between gap-2">
@@ -278,7 +279,7 @@ export function IndicadoresDashboard() {
   function objectiveCard(o: Objective, index: number, visibleMetrics = metrics) {
     return (
       <div key={o.id} className="min-w-0 space-y-3">
-        <Card classification={{ app: "indicadores", department: indicatorDepartment(o.id, data.objectives), status: data.metrics.some(m => m.objective_id === o.id && checkinPending(m)) ? "Check-in pendente" : "Atualizado", responsible: o.responsible_id ?? (importedField(o.source_metadata, "responsible_name") || "Sem responsável") }} className="flex h-48 min-w-0 flex-col">
+        <Card classification={{ app: "indicadores", department: indicatorDepartment(o.id, data.objectives), status: data.metrics.some(m => m.objective_id === o.id && checkinPending(m)) ? "Check-in pendente" : "Atualizado", responsible: o.responsible_id ?? (joinPeople(importedField(o.source_metadata,'responsible_name')) || "Sem responsável") }} className="flex h-48 min-w-0 flex-col">
           <CardHeader className="space-y-1 p-3 sm:p-3">
             <div className="flex items-center gap-2">
               <CdeNumber screen={screen}>{index + 1}</CdeNumber>
@@ -289,8 +290,8 @@ export function IndicadoresDashboard() {
                 <LockKeyhole aria-label="Confidencial" className="size-4 shrink-0" />
               )}
             </div>
-            <CardDescription className="indicadores-compact-subtitle min-w-0 truncate text-xs" title={`${data.imported.filter(r => r.source_table === "objective_owners" && importedField(r.data,"objective_id") === o.id).map(r => importedField(data.imported.find(m => m.source_table === "team_members" && importedField(m.data,"id") === importedField(r.data,"team_member_id"))?.data,"full_name")).filter(Boolean).join(", ") || importedField(o.source_metadata,"responsible_name") || userName(o.responsible_id)} · ${o.alignment_name ?? o.scope}`}>
-              {data.imported.filter(r => r.source_table === "objective_owners" && importedField(r.data,"objective_id") === o.id).map(r => importedField(data.imported.find(m => m.source_table === "team_members" && importedField(m.data,"id") === importedField(r.data,"team_member_id"))?.data,"full_name")).filter(Boolean).join(", ") || importedField(o.source_metadata,"responsible_name") || userName(o.responsible_id)} ·{" "}
+            <CardDescription className="indicadores-compact-subtitle min-w-0 truncate text-xs" title={`${joinPeople(data.imported.filter(r => r.source_table === "objective_owners" && importedField(r.data,"objective_id") === o.id).map(r => importedField(data.imported.find(m => m.source_table === "team_members" && importedField(m.data,"id") === importedField(r.data,"team_member_id"))?.data,"full_name")).filter(Boolean)) || joinPeople(importedField(o.source_metadata,'responsible_name')) || userName(o.responsible_id)} · ${o.alignment_name ?? o.scope}`}>
+              {joinPeople(data.imported.filter(r => r.source_table === "objective_owners" && importedField(r.data,"objective_id") === o.id).map(r => importedField(data.imported.find(m => m.source_table === "team_members" && importedField(m.data,"id") === importedField(r.data,"team_member_id"))?.data,"full_name")).filter(Boolean)) || joinPeople(importedField(o.source_metadata,'responsible_name')) || userName(o.responsible_id)} ·{" "}
               {o.alignment_name ??
                 {
                   empresa: "Empresa",
@@ -632,7 +633,7 @@ export function IndicadoresDashboard() {
         )}
         </section>
       </main>
-      {focusedObjective && (() => { const o = data.objectives.find(x => x.id === focusedObjective.id); if (!o) return null; const rows = data.metrics.filter(m => m.objective_id === o.id && focusedObjective.metricIds.includes(m.id)); return <Dialog open onOpenChange={open => { if (!open) setFocusedObjective(null); }}><DialogContent defaultExpanded className="content-start"><DialogHeader><DialogTitle>{o.title}</DialogTitle></DialogHeader><p className="text-sm text-muted-foreground">{importedField(o.source_metadata,'responsible_name') || userName(o.responsible_id)} · {data.cycles.find(c => c.id === o.cycle_id)?.name ?? 'Sem ciclo'}</p>{o.description && <p className="whitespace-pre-wrap text-sm">{o.description}</p>}<div className="max-w-xl"><Advance value={progress.get(o.id) ?? 0} /></div><header className="flex items-center justify-between gap-3"><h2 className="text-base">Key Results · {rows.length}</h2>{canEdit && !isArchived(o) && <CdeButton group="plus" screen={screen} title="Novo Key Result" aria-label={`Novo KR em ${o.title}`} onClick={() => setEdit({ type:'metric',kind:'kr',objective:o })} />}</header><div className="divide-y divide-border">{rows.map(metricRow)}{!rows.length && <p className="py-6 text-sm text-muted-foreground">Nenhum Key Result neste objetivo.</p>}</div></DialogContent></Dialog>; })()}
+      {focusedObjective && (() => { const o = data.objectives.find(x => x.id === focusedObjective.id); if (!o) return null; const rows = data.metrics.filter(m => m.objective_id === o.id && focusedObjective.metricIds.includes(m.id)); return <Dialog open onOpenChange={open => { if (!open) setFocusedObjective(null); }}><DialogContent defaultExpanded className="content-start"><DialogHeader><DialogTitle>{o.title}</DialogTitle></DialogHeader><p className="text-sm text-muted-foreground">{joinPeople(importedField(o.source_metadata,'responsible_name')) || userName(o.responsible_id)} · {data.cycles.find(c => c.id === o.cycle_id)?.name ?? 'Sem ciclo'}</p>{o.description && <p className="whitespace-pre-wrap text-sm">{o.description}</p>}<div className="max-w-xl"><Advance value={progress.get(o.id) ?? 0} /></div><header className="flex items-center justify-between gap-3"><h2 className="text-base">Key Results · {rows.length}</h2>{canEdit && !isArchived(o) && <CdeButton group="plus" screen={screen} title="Novo Key Result" aria-label={`Novo KR em ${o.title}`} onClick={() => setEdit({ type:'metric',kind:'kr',objective:o })} />}</header><div className="divide-y divide-border">{rows.map(metricRow)}{!rows.length && <p className="py-6 text-sm text-muted-foreground">Nenhum Key Result neste objetivo.</p>}</div></DialogContent></Dialog>; })()}
       <AppNavigation className={ml.nav} aria-label={`Navegação de ${appName}`}>
         <div className={`mx-auto grid max-w-2xl grid-cols-5 items-stretch rounded-[1.75rem] border border-border bg-card/95 p-1.5 shadow-xl backdrop-blur supports-[backdrop-filter]:bg-card/90 ${ml.grid}`}>
           {visibleTabs.map(({ value, label, icon: Icon }) => (
