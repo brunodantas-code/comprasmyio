@@ -96,6 +96,7 @@ import { UserManualsTab } from "@/components/user-manuals-tab";
 import { legacySupplyAccessDestination } from "@/lib/access-management";
 import { loadReimbursementDraft, stageReimbursementAttachments, type ReimbursementDraft } from "@/components/spend/reimbursement";
 import { ReimbursementAttachments } from "@/components/spend/reimbursement-attachments";
+import { reimbursementOrderNotes } from "@/components/spend/reimbursement-notes";
 
 
 
@@ -1427,7 +1428,7 @@ function NewOrder({ userId, spendReceipts = '', canImport = false, canManageProd
       setSpendDraft(draft); setSpendDraftError(''); setRequestType(type.code); setForStock(false); setIsNewItem(true);
       setReembolsoLegs(draft.receipts.map(r => ({ ...newReembolsoLeg(r.project_id ?? ""), description: r.merchant, value: String(r.amount), date: r.date })));
       setRecipient(me.full_name);
-      setRequesterNotes(draft.receipts.map(r => `${r.merchant}${r.observation ? ': ' + r.observation : ''}`).join('\n'));
+      setRequesterNotes('');
     }).catch((e: unknown) => { if (!cancelled) setSpendDraftError(e instanceof Error ? e.message : 'Não foi possível carregar os comprovantes.'); });
     return () => { cancelled = true; };
   }, [spendReceipts, requestTypes, me, canAllocateProject]);
@@ -1533,9 +1534,21 @@ function NewOrder({ userId, spendReceipts = '', canImport = false, canManageProd
         const operacaoCc = restrictedCc ? await resolveOperacaoCostCenterId() : null;
         let first = true;
         for (const { indexes, allocation } of groups) {
-          const legs = indexes.map((i) => reembolsoLegs[i]!);
-          const a = legs[0]!;
-          const subDraft = spendDraft ? { receipts: indexes.map((i) => spendDraft.receipts[i]!), files: indexes.map((i) => spendDraft.files[i]!) } : null;
+          const legs = indexes.map((i) => {
+            const leg = reembolsoLegs[i];
+            if (!leg) throw new Error('Despesa de reembolso indisponível.');
+            return leg;
+          });
+          const a = legs[0];
+          if (!a) throw new Error('Grupo de reembolso vazio.');
+          const subDraft = spendDraft ? indexes.reduce<ReimbursementDraft>((draft, i) => {
+            const receipt = spendDraft.receipts[i];
+            const file = spendDraft.files[i];
+            if (!receipt || file === undefined) throw new Error('Comprovante de reembolso indisponível.');
+            draft.receipts.push(receipt);
+            draft.files.push(file);
+            return draft;
+          }, { receipts: [], files: [] }) : null;
           const spendAttachments = subDraft ? await stageReimbursementAttachments(subDraft, userId) : [];
           const total = Number(legs.reduce((sum, l) => sum + Number(l.value), 0).toFixed(2));
           const { data, error } = await supabase.from("purchase_orders").insert({
@@ -1551,7 +1564,7 @@ function NewOrder({ userId, spendReceipts = '', canImport = false, canManageProd
             quantity: 1,
             estimated_value: total,
             recipient: values.recipient,
-            requester_notes: values.requester_notes ?? null,
+            requester_notes: subDraft ? reimbursementOrderNotes(subDraft.receipts, values.requester_notes) : values.requester_notes ?? null,
             delivery_point: values.delivery_point ?? null,
             delivery_mode: values.delivery_mode,
             deadline_type: values.deadline_type,
@@ -2049,6 +2062,7 @@ function NewOrder({ userId, spendReceipts = '', canImport = false, canManageProd
                       </div>
                     </div>
                     <ReimbursementAllocationFields value={leg} onChange={(patch) => updateReembolsoLeg(i, patch)} options={allocationOptions} projects={projects ?? []} showCostCenter={!restrictedCc} />
+                    {spendDraft?.receipts[i]?.observation && <div className="space-y-1 text-sm"><span className="text-muted-foreground">Observações</span><p className="whitespace-pre-wrap break-words">{spendDraft.receipts[i]?.observation}</p></div>}
                     {i === reembolsoLegs.length - 1 && !spendDraft && <div className="flex items-center gap-2 border-t pt-3"><CdeButton group="plus" screen="routes/_authenticated/dashboard.tsx" type="button" onClick={() => setReembolsoLegs((prev) => [...prev, newReembolsoLeg()])} aria-label="Adicionar"></CdeButton>
                   <span className="text-sm text-muted-foreground">Deseja adicionar outro reembolso a esta Solicitação?</span></div>}
                     </div>
