@@ -95,6 +95,7 @@ import { SupplyOrderConversation } from "@/components/supply-order-conversation"
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { Save } from "lucide-react";
 import { MilestoneTimeline } from "@/components/milestone-timeline";
+import { approvalHistoryText, type ApprovalHistoryLog } from "@/lib/approval-history";
 import { UserManualsTab } from "@/components/user-manuals-tab";
 import { legacySupplyAccessDestination } from "@/lib/access-management";
 import { loadReimbursementDraft, stageReimbursementAttachments, type ReimbursementDraft } from "@/components/spend/reimbursement";
@@ -4384,7 +4385,7 @@ function StatusHistoryDialog({ order, canEdit, plainText = false }: { order: Ord
         .from("order_logs")
         .select("id, actor_id, action, details, created_at")
         .eq("order_id", order.id)
-        .in("action", ["criado", "status_alterado"])
+        .in("action", ["criado", "status_alterado", "aprovado", "rejeitado", "reenviado_para_aprovacao", "approval_editado", "approval_editado_supply", "modalidade_alterada"])
         .order("created_at", { ascending: true });
       if (error) throw error;
       return data ?? [];
@@ -4396,6 +4397,19 @@ function StatusHistoryDialog({ order, canEdit, plainText = false }: { order: Ord
     const p = profiles?.get(id);
     return p?.full_name || p?.email || "—";
   };
+
+  const legacyStatus: Record<string, Order["status"]> = {
+    comprado: "comprado_aguardando",
+    aguardando: "comprado_aguardando",
+    a_caminho: "comprado_aguardando",
+  };
+  const statusName = (key?: string | null) => {
+    if (!key) return "—";
+    const mapped = legacyStatus[key] ?? (key as Order["status"]);
+    return STATUS_LABELS[mapped] ? orderStatusLabel(order, mapped) : key;
+  };
+  /** Texto de cada linha do histórico, no padrão da linha do tempo do Code. */
+  const historyText = (l: ApprovalHistoryLog) => approvalHistoryText(l, { nameFor, statusName });
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
@@ -4414,7 +4428,7 @@ function StatusHistoryDialog({ order, canEdit, plainText = false }: { order: Ord
       </DialogTrigger>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>{canEdit ? "Status do pedido" : "Histórico de status"}</DialogTitle>
+          <DialogTitle>{canEdit ? "Status do pedido" : "Histórico do approval"}</DialogTitle>
           <DialogDescription>{order.item_name}</DialogDescription>
         </DialogHeader>
         {canEdit && (
@@ -4443,31 +4457,7 @@ function StatusHistoryDialog({ order, canEdit, plainText = false }: { order: Ord
         ) : !logs?.length ? (
           <p className="text-sm text-muted-foreground">Sem histórico.</p>
         ) : (
-          <ol className="space-y-3">
-            {logs.map((l) => {
-              const d = (l.details ?? {}) as { status?: string; de?: string; para?: string; para_custom?: string };
-              const isCreation = l.action === "criado";
-              const rawStatus = isCreation ? d.status : d.para;
-              // Mapeia status legados (antes da simplificação do enum) para os atuais
-              const legacyMap: Record<string, Order["status"]> = {
-                comprado: "comprado_aguardando",
-                aguardando: "comprado_aguardando",
-                a_caminho: "comprado_aguardando",
-              };
-              const statusKey = (rawStatus && (legacyMap[rawStatus] ?? (rawStatus as Order["status"]))) as Order["status"] | undefined;
-              const label = d.para_custom ?? (statusKey && STATUS_LABELS[statusKey] ? orderStatusLabel(order, statusKey) : (rawStatus ?? l.action));
-              const cls = statusKey && STATUS_CLASSES[statusKey] ? STATUS_CLASSES[statusKey] : STATUS_BADGE_BASE;
-              return (
-                <li key={l.id} className="flex items-start gap-3 border-l-2 border-muted pl-3">
-                  <Badge className={cls}>{label}</Badge>
-                  <div className="text-sm">
-                    <div>{isCreation ? "criado por" : "alterado por"} <span className="font-medium">{nameFor(l.actor_id)}</span></div>
-                    <div className="text-xs text-muted-foreground">{new Date(l.created_at).toLocaleString("pt-BR")}</div>
-                  </div>
-                </li>
-              );
-            })}
-          </ol>
+          <MilestoneTimeline entries={(logs ?? []).map((l) => ({ id: l.id, created_at: l.created_at, text: historyText(l) }))} />
         )}
       </DialogContent>
     </Dialog>

@@ -1069,4 +1069,6 @@
   - Repetir o modelo de menu usado no Spend.
 - [ ] Supply: approval rejeitado gera pendência para o solicitante (app + Central) com ação "Reenviar para aprovação".
 - [ ] Supply: registrar e exibir o motivo da rejeição informado pelo aprovador.
-- [ ] Publicar as últimas alterações (pedido do usuário em 30/11).
+- [x] Publicar as últimas alterações (pedido do usuário em 30/11).
+- [x] Supply: motivo da rejeição visível no histórico do approval, no padrão do histórico do Code (diálogo de status hoje filtra só criado/status_alterado).
+- [x] Supply: histórico do approval em linha do tempo (padrão Code) com etapa, motivo da rejeição e autor; 6 testes passaram e a tela foi conferida no approval 202610210001.
