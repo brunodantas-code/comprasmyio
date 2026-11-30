@@ -4,6 +4,15 @@ import { cn } from "@/lib/utils";
 import { columnPermutation, useTableColumnOrders } from "@/components/cde/table-column-order";
 import { applyColumnName, useTableColumnNames, type TableColumnNames } from "@/components/cde/table-column-names";
 import { TableAutoExports } from '@/components/table-auto-exports';
+import { Button } from '@/components/ui/button';
+import { CdeDisclosureIcon } from '@/components/cde/cde-button';
+import { Switch } from '@/components/ui/switch';
+
+type RecordTableState = { expanded: Set<string>; summaryColumn: number; register: (id: string) => () => void; toggle: (id: string) => void };
+const RecordTableContext = React.createContext<RecordTableState | null>(null);
+function recordCells(children: React.ReactNode): React.ReactNode[] {
+  return React.Children.toArray(children).flatMap(child => React.isValidElement<{ children?: React.ReactNode }>(child) && child.type === React.Fragment ? recordCells(child.props.children) : [child]);
+}
 
 /** CDE column order: header row computes the permutation; body rows with the same cell count reuse it. */
 type TableOrderCtx = { saved?: number[]; perm: { current: number[] | null }; names?: Record<string, string>; slots?: number[] };
@@ -23,8 +32,17 @@ function permuteChildren(children: React.ReactNode, ctx: TableOrderCtx | null, i
   return perm.map((i) => items[i]);
 }
 
-const Table = React.forwardRef<HTMLTableElement, React.HTMLAttributes<HTMLTableElement> & { cdeTableId?: string }>(
-  ({ className, cdeTableId, ...props }, ref) => {
+const Table = React.forwardRef<HTMLTableElement, React.HTMLAttributes<HTMLTableElement> & { cdeTableId?: string; collapsibleRecords?: boolean; summaryColumn?: number }>(
+  ({ className, cdeTableId, collapsibleRecords = false, summaryColumn = 0, ...props }, ref) => {
+    const [recordIds, setRecordIds] = React.useState<Set<string>>(new Set());
+    const [expanded, setExpanded] = React.useState<Set<string>>(new Set());
+    const register = React.useCallback((id: string) => {
+      setRecordIds(prev => new Set(prev).add(id));
+      return () => setRecordIds(prev => { const next = new Set(prev); next.delete(id); return next; });
+    }, []);
+    const toggle = React.useCallback((id: string) => setExpanded(prev => { const next = new Set(prev); if (next.has(id)) next.delete(id); else next.add(id); return next; }), []);
+    const recordContext = React.useMemo(() => collapsibleRecords ? { expanded, summaryColumn, register, toggle } : null, [collapsibleRecords, expanded, summaryColumn, register, toggle]);
+    const allOpen = recordIds.size > 0 && [...recordIds].every(id => expanded.has(id));
     const { data: orders } = useTableColumnOrders();
     const { data: names } = useTableColumnNames();
     const perm = React.useRef<number[] | null>(null);
@@ -76,8 +94,10 @@ const Table = React.forwardRef<HTMLTableElement, React.HTMLAttributes<HTMLTableE
 
     return (
       <TableOrderContext.Provider value={orderCtx}>
+      <RecordTableContext.Provider value={recordContext}>
       <TableAutoExports tableRef={innerRef} />
-      <div className="relative w-full overflow-hidden rounded-md border border-border md:max-h-[calc(100vh-14rem)] md:overflow-auto">
+      {collapsibleRecords && recordIds.size > 0 && <div className="flex justify-end"><Button variant="ghost" size="compactIcon" title={allOpen ? "Recolher tudo" : "Exibir tudo"} aria-label={allOpen ? "Recolher todos os cadastros" : "Exibir todos os cadastros"} aria-expanded={allOpen} onClick={() => setExpanded(prev => { const next = new Set(prev); for (const id of recordIds) { if (allOpen) next.delete(id); else next.add(id); } return next; })}><CdeDisclosureIcon open={allOpen} screen="components/ui/table.tsx" /></Button></div>}
+      <div className={collapsibleRecords ? "relative w-full" : "relative w-full overflow-hidden rounded-md border border-border md:max-h-[calc(100vh-14rem)] md:overflow-auto"}>
         <table
           ref={(node) => {
             innerRef.current = node;
@@ -85,10 +105,12 @@ const Table = React.forwardRef<HTMLTableElement, React.HTMLAttributes<HTMLTableE
             else if (ref) (ref as React.MutableRefObject<HTMLTableElement | null>).current = node;
           }}
           data-responsive="true"
+          data-record-disclosure={collapsibleRecords || undefined}
           className={cn("w-full caption-bottom text-sm", className)}
           {...props}
         />
       </div>
+      </RecordTableContext.Provider>
       </TableOrderContext.Provider>
     );
   },
@@ -137,6 +159,31 @@ const TableRow = React.forwardRef<HTMLTableRowElement, React.HTMLAttributes<HTML
   ({ className, children, ...props }, ref) => {
     const ctx = React.useContext(TableOrderContext);
     const inHeader = React.useContext(HeaderContext);
+    const records = React.useContext(RecordTableContext);
+    const recordId = React.useId();
+    const cells = recordCells(children);
+    const isRecord = Boolean(records && !inHeader && cells.length > 1 && cells.every(cell => React.isValidElement(cell) && !((cell.props as Record<string, unknown>)['colSpan'])));
+    const registerRecord = records?.register;
+    React.useEffect(() => { if (isRecord && registerRecord) return registerRecord(recordId); }, [isRecord, registerRecord, recordId]);
+    const open = Boolean(records?.expanded.has(recordId));
+    let renderedChildren = children;
+    if (isRecord && records) {
+      const summary = cells[records.summaryColumn];
+      const actionCell = cells[cells.length - 1];
+      const actionChildren = React.isValidElement(actionCell) ? (actionCell.props as { children?: React.ReactNode }).children : null;
+      const activeCells = cells.flatMap((cell, index) => {
+        if (!React.isValidElement<{ children?: React.ReactNode }>(cell) || index === records.summaryColumn || index === cells.length - 1) return [];
+        const control = cell.props.children;
+        return React.isValidElement<{ checked?: boolean }>(control) && control.type === Switch ? [{ index, control }] : [];
+      });
+      renderedChildren = cells.map((cell, index) => {
+        if (!React.isValidElement<{ children?: React.ReactNode; className?: string }>(cell)) return cell;
+        if (cell === summary) return React.cloneElement(cell, { className: cn(cell.props.className, 'record-summary-cell'), children: <div className="flex min-w-0 items-start justify-between gap-2"><div className="min-w-0 flex-1">{cell.props.children}</div><div className="flex shrink-0 items-center gap-2">{activeCells.map(({ index, control }) => <React.Fragment key={index}>{control}</React.Fragment>)}<div className="record-header-actions flex min-w-12 items-center justify-end gap-2 [&>div]:flex [&>div]:items-center [&>div]:justify-end [&>div]:gap-2">{actionChildren}</div><Button variant="ghost" size="compactIcon" title={open ? "Recolher cadastro" : "Exibir cadastro"} aria-label={open ? "Recolher detalhes do cadastro" : "Exibir detalhes do cadastro"} aria-expanded={open} onClick={() => records.toggle(recordId)}><CdeDisclosureIcon open={open} screen="components/ui/table.tsx" /></Button></div></div> });
+        if (index === cells.length - 1) return React.cloneElement(cell, { className: cn(cell.props.className, 'record-actions-cell'), children: null });
+        const active = activeCells.find(item => item.index === index);
+        return React.cloneElement(cell, { className: cn(cell.props.className, 'record-detail-cell'), ...(active ? { children: active.control.props.checked ? 'Ativo' : 'Inativo' } : {}) });
+      });
+    }
     return (
     <tr
       ref={ref}
@@ -145,7 +192,8 @@ const TableRow = React.forwardRef<HTMLTableRowElement, React.HTMLAttributes<HTML
         className,
       )}
       {...props}
-    >{permuteChildren(children, ctx, inHeader)}</tr>
+      {...(isRecord ? { 'data-record-row': true, 'data-record-open': open } : {})}
+    >{permuteChildren(renderedChildren, ctx, inHeader)}</tr>
     );
   },
 );

@@ -754,7 +754,7 @@ function Dashboard() {
                   <Card className="p-4 sm:p-6">
                   <CardTitle className="mb-4">Diversos</CardTitle>
                   <div className="diversos-list">
-                    <ReimbursementAccounts userId={me.id} />
+                    <ReimbursementAccounts userId={me.id} collapsibleRecords />
                     <UserManualsTab />
                     <SupplyOrderStatusesTab userId={me.id} />
                     <ClientCategoriesTab />
@@ -2961,7 +2961,7 @@ function OrdersTable({
   const { data: clients } = useClients();
   const { data: clientUnits } = useClientUnits();
   const [expandedRequests, setExpandedRequests] = useState<Set<string>>(new Set());
-  const compactRequests = !showRequester;
+  const compactRequests = true;
   const orderIds = orders.map((order) => order.id);
   const { data: groupedOrderItems } = useQuery({
     queryKey: ["purchase-order-items", orderIds],
@@ -3060,6 +3060,7 @@ function OrdersTable({
         {visibleOrders.map((o) => {
           const part = o.request_group_id ? stockParts?.get(o.request_group_id) : undefined;
           const requestActions = (<div className="flex shrink-0 items-center gap-2">
+                      {showRequester && <OrderReportDialog order={o} projectName={projectName} requesterName={requesterName} items={groupedOrderItems?.get(o.id)} iconOnly />}
                       {me?.isAdmin ? <AdminEditApprovalDialog order={o} items={(groupedOrderItems?.get(o.id) ?? []) as ApprovalEditItem[]} /> : (me?.canEditSupplyPurchase && o.status !== "cancelado" && ["materiais", "servicos", "viagens"].includes(o.request_model ?? "") && true) ? <SupplyEditPurchase orderId={o.id} /> : canEditRequester && o.status === "pendente" ? <EditRequesterDialog order={o} /> : null}
                       {canDelete && (me?.isAdmin || me?.id === o.requester_id) && <DeleteOrderDialog order={o} />}
                    </div>);
@@ -3253,7 +3254,7 @@ function fmtDateTime(v?: string | null) {
 }
 
 function OrderReportDialog({
-  order, projectName, requesterName, items = [], initiallyOpen = false, onLinkedClose,
+  order, projectName, requesterName, items = [], initiallyOpen = false, onLinkedClose, iconOnly = false,
 }: {
   order: Order;
   projectName: (id: string) => string;
@@ -3261,6 +3262,7 @@ function OrderReportDialog({
   items?: PurchaseOrderItem[];
   initiallyOpen?: boolean;
   onLinkedClose?: () => void;
+  iconOnly?: boolean;
 }) {
   const [open, setOpen] = useState(initiallyOpen);
   const { data: me } = useCurrentUser();
@@ -3346,9 +3348,9 @@ function OrderReportDialog({
   return (
     <Dialog open={open} onOpenChange={next => { setOpen(next); if (!next) onLinkedClose?.(); }}>
       {!initiallyOpen && <DialogTrigger asChild>
-        <button type="button" className="text-xs font-normal text-foreground transition-colors hover:text-myio-green data-[state=open]:text-myio-green hover:underline" title="Ver relatório completo">
-          {order.approval_number ?? "—"}
-        </button>
+        <Button cdeIgnore type="button" variant={iconOnly ? "ghost" : "link"} size={iconOnly ? "compactIcon" : "default"} className={iconOnly ? undefined : "!h-auto !w-auto !min-w-0 !p-0 text-xs font-normal"} title="Ver relatório completo" aria-label={iconOnly ? `Ver relatório do approval ${order.approval_number ?? ""}` : undefined}>
+          {iconOnly ? <FileText className="h-4 w-4" /> : order.approval_number ?? "—"}
+        </Button>
       </DialogTrigger>}
       <DialogContent className="max-h-[90vh] max-w-4xl overflow-y-auto">
         <DialogHeader>
@@ -3971,9 +3973,9 @@ function ProjectsAdmin({ userId }: { userId: string }) {
           ) : (
           <form onSubmit={onCreate} className="space-y-4">
             <div className={newProjectClientId
-              ? "grid items-end gap-4 xl:pb-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)_minmax(0,1fr)_minmax(0,0.9fr)_11rem_auto]"
-              : "grid items-end gap-4 xl:pb-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)_minmax(0,1fr)_11rem_auto]"}>
-            <ProjectTypeFields idPrefix="p" projectType={newProjectType} shortName={newProjectShortName} onTypeChange={setNewProjectType} onNameChange={setNewProjectShortName} inlineLayout />
+              ? "grid items-end gap-4 xl:pb-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)_minmax(0,1fr)_minmax(0,0.9fr)_11rem]"
+              : "grid items-end gap-4 xl:pb-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)_minmax(0,1fr)_11rem]"}>
+            <ProjectTypeFields idPrefix="p" projectType={newProjectType} shortName={newProjectShortName} onTypeChange={setNewProjectType} onNameChange={setNewProjectShortName} inlineLayout headerActions={<Button type="submit" variant="ghost" size="compactIcon" title="Salvar projeto" aria-label="Salvar projeto" disabled={create.isPending}><Save className="h-4 w-4" /></Button>} />
             <div className="flex min-w-0 flex-col gap-2">
               <Label>Cliente</Label>
               <Select value={newProjectClientId || "none"} onValueChange={(value) => { setNewProjectClientId(value === "none" ? "" : value); setNewProjectClientUnitId(""); }}>
@@ -4000,7 +4002,6 @@ function ProjectsAdmin({ userId }: { userId: string }) {
               <Label htmlFor="p-budget">Orçamento aprovado (R$)</Label>
               <MoneyInput id="p-budget" className="w-full" value={budgetVal} onChange={setBudgetVal} required placeholder="0,00" />
             </div>
-            <Button type="submit" className="w-full whitespace-nowrap xl:w-auto" disabled={create.isPending}>Salvar</Button>
             </div>
             <div className="flex min-w-0 flex-col gap-2">
               <Label htmlFor="p-desc">Descrição</Label>
@@ -4033,8 +4034,8 @@ function ProjectsAdmin({ userId }: { userId: string }) {
           {isLoading ? <p className="text-sm text-muted-foreground">Carregando...</p> :
             !projects?.length ? <p className="text-sm text-muted-foreground">Sem projetos.</p> :
             !visibleProjects.length ? <p className="text-sm text-muted-foreground">Nenhum projeto corresponde aos filtros.</p> :
-             <>{projectFilters.summary}<Table data-responsive="true" className="table-fixed">
-               <TableHeader><TableRow><TableHead className="w-[30%]">Nome do projeto</TableHead><TableHead className="w-[14%] text-right">Orçamento</TableHead><TableHead className="w-[14%] text-right">Solicitado</TableHead><TableHead className="w-[20%]">% do orçamento</TableHead><TableHead className="w-[13%] text-center">Status</TableHead><TableHead className="w-[9%] text-center">Data</TableHead></TableRow></TableHeader>
+             <>{projectFilters.summary}<Table collapsibleRecords data-responsive="true" className="table-fixed">
+               <TableHeader><TableRow><TableHead className="w-[30%]">Nome do projeto</TableHead><TableHead className="w-[14%] text-right">Orçamento</TableHead><TableHead className="w-[14%] text-right">Solicitado</TableHead><TableHead className="w-[20%]">% do orçamento</TableHead><TableHead className="w-[13%] text-center">Status</TableHead><TableHead className="w-[9%] text-center">Data</TableHead><TableHead aria-label="Ações" /></TableRow></TableHeader>
               <TableBody>
                  {visibleProjects.map((p) => {
                   const st = (p as { status?: string }).status ?? "active";
@@ -4055,7 +4056,30 @@ function ProjectsAdmin({ userId }: { userId: string }) {
                               Cliente: {clientOf(p)?.name || p.client_name}{clientUnitOf(p) ? ` — ${clientUnitOf(p)?.name}` : ""}
                             </p>
                           )}
-                           <div className="flex items-center gap-1">
+
+                        </div>
+                     </TableCell>
+                      <TableCell data-label="Orçamento" className="text-right text-sm">{formatBRLWithoutCents((p as { budget?: number }).budget)}</TableCell>
+                      <TableCell data-label="Solicitado" className="text-right text-sm font-medium">{formatBRLWithoutCents(requested)}</TableCell>
+                     <TableCell data-label="% do orçamento" className="min-w-32 text-sm">
+                       <div className="space-y-1">
+                         <div className={`text-right font-medium ${percent > 100 ? "text-destructive" : ""}`}>{percent.toLocaleString("pt-BR", { maximumFractionDigits: 1 })}%</div>
+                         <div className="h-1.5 overflow-hidden rounded-full bg-secondary"><div className={`h-full rounded-full ${percent > 100 ? "bg-destructive" : "bg-primary"}`} style={{ width: `${Math.min(100, percent)}%` }} /></div>
+                       </div>
+                     </TableCell>
+                     <TableCell data-label="Status" className="text-center">
+                      {st === "active" ? (
+                        <span className="text-sm text-foreground">Ativo</span>
+                      ) : st === "implantado" ? (
+                        <span className="text-sm text-foreground">Implantado</span>
+                      ) : (
+                        <span className="inline-block rounded bg-red-100 px-2 py-0.5 text-xs font-medium text-red-800">Cancelado</span>
+                      )}
+                    </TableCell>
+                      <TableCell data-label="Data" className="text-center text-sm text-muted-foreground">
+                      {ca ? new Date(ca).toLocaleDateString("pt-BR") : "—"}
+                    </TableCell>
+                    <TableCell className="text-right">                           <div className="flex items-center gap-1">
                              {canCreate && (
                                <EditProjectDialog
                                  project={p}
@@ -4098,29 +4122,7 @@ function ProjectsAdmin({ userId }: { userId: string }) {
                                  </Button>
                                }
                             />
-                          </div>
-                        </div>
-                     </TableCell>
-                      <TableCell data-label="Orçamento" className="text-right text-sm">{formatBRLWithoutCents((p as { budget?: number }).budget)}</TableCell>
-                      <TableCell data-label="Solicitado" className="text-right text-sm font-medium">{formatBRLWithoutCents(requested)}</TableCell>
-                     <TableCell data-label="% do orçamento" className="min-w-32 text-sm">
-                       <div className="space-y-1">
-                         <div className={`text-right font-medium ${percent > 100 ? "text-destructive" : ""}`}>{percent.toLocaleString("pt-BR", { maximumFractionDigits: 1 })}%</div>
-                         <div className="h-1.5 overflow-hidden rounded-full bg-secondary"><div className={`h-full rounded-full ${percent > 100 ? "bg-destructive" : "bg-primary"}`} style={{ width: `${Math.min(100, percent)}%` }} /></div>
-                       </div>
-                     </TableCell>
-                     <TableCell data-label="Status" className="text-center">
-                      {st === "active" ? (
-                        <span className="text-sm text-foreground">Ativo</span>
-                      ) : st === "implantado" ? (
-                        <span className="text-sm text-foreground">Implantado</span>
-                      ) : (
-                        <span className="inline-block rounded bg-red-100 px-2 py-0.5 text-xs font-medium text-red-800">Cancelado</span>
-                      )}
-                    </TableCell>
-                      <TableCell data-label="Data" className="text-center text-sm text-muted-foreground">
-                      {ca ? new Date(ca).toLocaleDateString("pt-BR") : "—"}
-                    </TableCell>
+                          </div></TableCell>
                   </TableRow>
                   );
                 })}

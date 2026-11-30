@@ -2297,6 +2297,20 @@
       "when": 1795971685789,
       "tag": "0327_legal_minutes_meeting_type",
       "breakpoints": true
+    },
+    {
+      "idx": 328,
+      "version": "7",
+      "when": 1795996920761,
+      "tag": "0328_legal_whole_minutes_confidentiality",
+      "breakpoints": true
+    },
+    {
+      "idx": 329,
+      "version": "7",
+      "when": 1795997067508,
+      "tag": "0329_legal_confidential_scope_preserve_existing_content",
+      "breakpoints": true
     }
   ]
 }

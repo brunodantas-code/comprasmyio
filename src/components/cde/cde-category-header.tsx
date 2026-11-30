@@ -32,11 +32,10 @@ export function CdeCategoryHeader({ number, title, hint, open, onToggle, action,
   }
   const content = <>
     <CdeNumber>{number}</CdeNumber>
-    <span className="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-3 gap-y-1"><span className="cde-cat-title min-w-0 break-words font-normal">{displayTitle}</span>
-      {hint && <span className="min-w-0 whitespace-normal break-words cde-cat-hint font-normal sm:truncate" title={hint}>{hint}</span>}
+    <span className="flex h-10 min-w-0 flex-1 items-center"><span className="cde-cat-title line-clamp-2 min-w-0 break-words font-normal" title={displayTitle}>{displayTitle}</span>
     </span>
   </>;
-  return <><div className="cde-cat-band flex min-h-12 items-center gap-3 border-b px-2 py-3">
+  return <><div className="cde-cat-band flex min-h-16 items-center gap-3 border-b px-2 py-3">
     {handle}
     {onToggle ? <Button variant="ghost" aria-expanded={open} onClick={onToggle} className="h-auto min-w-0 flex-1 justify-start gap-3 rounded-none p-0 text-left hover:bg-transparent">{content}</Button>
       : <div className="flex min-w-0 flex-1 items-center gap-3">{content}</div>}
@@ -44,6 +43,7 @@ export function CdeCategoryHeader({ number, title, hint, open, onToggle, action,
     {editable && <Button variant="ghost" size="compactIcon" aria-label={`Editar nome do item ${number}`} title={`Editar ${displayTitle}`} onClick={() => { setDraft(displayTitle); setEditing(true); }}><Pencil /></Button>}
     {onToggle && <CdeButton group="toggle" screen="components/cde/cde-workspace.tsx" aria-label={`${open ? "Recolher" : "Exibir"} ${displayTitle}`} title={`${open ? "Recolher" : "Exibir"} ${displayTitle}`} aria-expanded={open} onClick={onToggle} />}
   </div>
+    {open && hint && <p className="cde-cat-hint px-3 py-2 font-normal">{hint}</p>}
     <Dialog open={editing} onOpenChange={value => { if (!saving) setEditing(value); }}>
       <DialogContent topActions={editing ? <CdeDraftSave value={draft.trim()} disabled={saving || !draft.trim()} onSave={saveName} label="Salvar nome do item" /> : undefined}>
         <DialogHeader><DialogTitle>Editar nome do item {number}</DialogTitle></DialogHeader>

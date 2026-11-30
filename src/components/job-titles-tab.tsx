@@ -121,7 +121,7 @@ export function JobTitlesTab({ userId }: { userId: string }) {
         <CardContent>
           {isLoading ? <p className="text-sm text-muted-foreground">Carregando...</p> :
             !titles?.length ? <p className="text-sm text-muted-foreground">Sem cargos cadastrados.</p> :
-            <Table>
+            <Table collapsibleRecords>
               <TableHeader><TableRow><TableHead>Nome</TableHead><TableHead>Nome abreviado</TableHead><TableHead>Descrição</TableHead><TableHead /></TableRow></TableHeader>
               <TableBody>
                 {titles.map((t) => (

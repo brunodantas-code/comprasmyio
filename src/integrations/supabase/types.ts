@@ -5662,6 +5662,7 @@ export type Database = {
           file_name: string | null
           file_path: string | null
           id: string
+          is_confidential: boolean
           meeting_date: string | null
           meeting_type: string | null
           pdf_path: string | null
@@ -5676,6 +5677,7 @@ export type Database = {
           file_name?: string | null
           file_path?: string | null
           id?: string
+          is_confidential?: boolean
           meeting_date?: string | null
           meeting_type?: string | null
           pdf_path?: string | null
@@ -5690,6 +5692,7 @@ export type Database = {
           file_name?: string | null
           file_path?: string | null
           id?: string
+          is_confidential?: boolean
           meeting_date?: string | null
           meeting_type?: string | null
           pdf_path?: string | null

@@ -124,7 +124,7 @@ export function RequestTypesTab() {
       </CardHeader>
       <CollapsibleContent asChild><CardContent>
         {isLoading ? <p className="text-sm text-muted-foreground">Carregando...</p> : (
-          <Table>
+          <Table collapsibleRecords>
             <TableHeader><TableRow><TableHead>Nome</TableHead><TableHead>Modelo</TableHead><TableHead>Ativo</TableHead><TableHead /></TableRow></TableHeader>
             <TableBody>
               {(types ?? []).map((type) => (

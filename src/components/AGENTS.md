@@ -13,3 +13,6 @@
 - PendingAppBadgeSync observes the shared personal pending query once at root; installed-app permission is requested only from the menu tap, and zero/sign-out clear the badge without push workers or offline caches.
 
 - HeaderMenu ignores action bindings; ERP manual shares JSON with PDF and opens by fallback.
+
+- Supply approval screens share mounted collapsible presentation rows; decisions keep their existing guarded actions and classification/filter sources.
+- Registration tables opt into collapsibleRecords; retain mounted cells and dialog identity for drafts/exports, leaving unrelated tables unchanged.

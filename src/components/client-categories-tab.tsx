@@ -30,6 +30,13 @@ export function useClientCategories(activeOnly = false) {
   });
 }
 
+function CategoryName({ name }: { name: string }) {
+  const match = name.match(/^(.+?)\s*\((.+)\)\s*$/);
+  const title = match?.[1]?.trim() || name;
+  const description = match?.[2]?.trim() || "";
+  return <span className="flex h-12 min-w-0 flex-1 flex-col justify-center" title={name}><span className="line-clamp-2 break-words text-xs">{title}</span><span className="h-4 truncate text-xs text-muted-foreground" title={description}>{description || "\u00a0"}</span></span>;
+}
+
 export function ClientCategoriesTab() {
   const qc = useQueryClient();
   const { data: categories, isLoading } = useClientCategories();
@@ -44,10 +51,10 @@ export function ClientCategoriesTab() {
 
   return <Collapsible open={expanded} onOpenChange={setExpanded} asChild><Card>
     <CardHeader className="flex flex-row items-start justify-between gap-4"><div><CardTitle>Categorias de Clientes</CardTitle>{expanded && <CardDescription>As categorias ativas ficam disponíveis no cadastro de clientes e unidades.</CardDescription>}</div><div className="flex items-center gap-1"><CategoryDialog title="Nova categoria de cliente" defaultPosition={Math.max(0, ...(categories ?? []).map((item) => item.position)) + 1} saving={create.isPending} onSave={(name, position) => create.mutateAsync({ name, position })} trigger={<CdeButton group="plus" screen="components/client-categories-tab.tsx" aria-label="Criar categoria" title="Criar categoria"></CdeButton>} open={createOpen} onOpenChange={setCreateOpen} /><CollapsibleTrigger asChild><Button size="compactIcon" variant="ghost" aria-label={expanded ? "Recolher Categorias de Clientes" : "Expandir Categorias de Clientes"}>{expanded ? <ChevronUp  /> : <ChevronDown  />}</Button></CollapsibleTrigger></div></CardHeader>
-    <CollapsibleContent asChild><CardContent>{isLoading ? <p className="text-sm text-muted-foreground">Carregando...</p> : <Table className="supply-client-category-table"><TableHeader><TableRow><TableHead>Nome</TableHead><TableHead>Ativa</TableHead><TableHead /></TableRow></TableHeader><SortableRegistryBody rows={(categories ?? []).map(row => ({ ...row, code: row.id }))} persist={async (rows) => {
+    <CollapsibleContent asChild><CardContent>{isLoading ? <p className="text-sm text-muted-foreground">Carregando...</p> : <Table collapsibleRecords className="supply-client-category-table"><TableHeader><TableRow><TableHead>Nome</TableHead><TableHead>Ativa</TableHead><TableHead /></TableRow></TableHeader><SortableRegistryBody rows={(categories ?? []).map(row => ({ ...row, code: row.id }))} persist={async (rows) => {
       try { for (const row of rows) { const { error } = await supabase.from("client_categories").update({ position: row.position }).eq("id", row.id).select("id").single(); if (error) throw error; } }
       finally { await invalidate(); }
-    }} render={(category, handle, index) => <><TableCell className="font-medium"><div className="flex min-w-0 items-center gap-2">{handle}<CdeNumber screen="components/client-categories-tab.tsx">{index + 1}</CdeNumber><span className="min-w-0 break-words">{category.name}</span></div></TableCell><TableCell><Switch checked={category.active} onCheckedChange={(active) => toggle.mutate({ id: category.id, active })} /></TableCell><TableCell className="text-right"><div className="flex items-center justify-end gap-1"><CategoryDialog title="Editar categoria" defaultName={category.name} defaultPosition={category.position} saving={update.isPending} onSave={(name, position) => update.mutateAsync({ id: category.id, name, position })} trigger={<Button size="compactIcon" variant="ghost" aria-label={`Editar ${category.name}`}><Pencil /></Button>} /><ConfirmDeleteButton title={`Excluir ${category.name}?`} description="A exclusão será permitida somente quando não houver vínculos." pending={remove.isPending} onConfirm={() => remove.mutate(category.id)} ariaLabel={`Excluir ${category.name}`} /></div></TableCell></>} empty={null} /></Table>}</CardContent></CollapsibleContent>
+    }} render={(category, handle, index) => <><TableCell className="font-medium"><div className="flex min-w-0 !justify-start items-center gap-1">{handle}<CdeNumber screen="components/client-categories-tab.tsx">{index + 1}</CdeNumber><CategoryName name={category.name} /></div></TableCell><TableCell>{category.active ? "Ativa" : "Inativa"}</TableCell><TableCell className="text-right"><div className="flex items-center justify-end gap-2"><Switch aria-label={`Ativar ${category.name}`} checked={category.active} onCheckedChange={(active) => toggle.mutate({ id: category.id, active })} /><CategoryDialog title="Editar categoria" defaultName={category.name} defaultPosition={category.position} saving={update.isPending} onSave={(name, position) => update.mutateAsync({ id: category.id, name, position })} trigger={<Button size="compactIcon" variant="ghost" aria-label={`Editar ${category.name}`}><Pencil /></Button>} /><ConfirmDeleteButton title={`Excluir ${category.name}?`} description="A exclusão será permitida somente quando não houver vínculos." pending={remove.isPending} onConfirm={() => remove.mutate(category.id)} ariaLabel={`Excluir ${category.name}`} /></div></TableCell></>} empty={null} /></Table>}</CardContent></CollapsibleContent>
   </Card></Collapsible>;
 }
 

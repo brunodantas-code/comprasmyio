@@ -1,5 +1,5 @@
 import { SortableRegistryBody } from "@/components/sortable-registry";
-import { CdeButton } from "@/components/cde/cde-button";
+import { CdeButton, CdeNumber } from "@/components/cde/cde-button";
 import { useState } from "react";
 import type { ReactNode } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -109,14 +109,14 @@ export function StockDestinationsTab() {
       </CardHeader>
       <CollapsibleContent asChild><CardContent>
         {isLoading ? <p className="text-sm text-muted-foreground">Carregando...</p> : (
-          <Table>
-            <TableHeader><TableRow><TableHead>Nome</TableHead><TableHead>Ordem</TableHead><TableHead>Ativo</TableHead><TableHead /></TableRow></TableHeader>
+          <Table collapsibleRecords>
+            <TableHeader><TableRow><TableHead>Nome</TableHead><TableHead>Ativo</TableHead><TableHead /></TableRow></TableHeader>
             <SortableRegistryBody rows={destinations ?? []} persist={async (rows) => {
               try { for (const row of rows) { const { error } = await supabase.from("stock_destinations").update({ position: row.position }).eq("code", row.code).select("code").single(); if (error) throw error; } }
               finally { await invalidate(); }
             }} render={(destination, handle, index) => <>
-                  <TableCell className="font-medium"><div className="flex items-center gap-2">{handle}<span className="min-w-0">{destination.name}</span></div></TableCell>
-                  <TableCell>{index + 1}</TableCell>
+                  <TableCell className="font-medium"><div className="flex min-w-0 items-center !justify-start gap-1">{handle}<CdeNumber screen="components/stock-destinations-tab.tsx">{index + 1}</CdeNumber><span className="min-w-0 break-words">{destination.name}</span></div></TableCell>
+                  
                   <TableCell><Switch checked={destination.active} onCheckedChange={(active) => toggle.mutate({ code: destination.code, active })} /></TableCell>
                   <TableCell className="text-right"><div className="flex items-center justify-end gap-1">
                     <DestinationDialog
@@ -129,7 +129,7 @@ export function StockDestinationsTab() {
                     />
                     <LinkedRecordDeletionDialog entityId={destination.code} entityName={destination.name} entityLabel="destino de estoque" linkField="request_type" registry="stock_destination" destinations={(destinations ?? []).filter((item) => item.active).map((item) => ({ id: item.code, name: item.name }))} onDelete={() => remove.mutate(destination.code)} deleting={remove.isPending} />
                   </div></TableCell>
-                </>} empty={<TableRow><TableCell colSpan={4} className="text-center text-muted-foreground">Nenhum destino cadastrado.</TableCell></TableRow>} />
+                </>} empty={<TableRow><TableCell colSpan={3} className="text-center text-muted-foreground">Nenhum destino cadastrado.</TableCell></TableRow>} />
           </Table>
         )}
       </CardContent></CollapsibleContent>

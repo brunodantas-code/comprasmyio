@@ -549,6 +549,48 @@ input[data-custom-calendar="true"]::-webkit-calendar-picker-indicator {
 }
 
 /* Tabelas empilhadas no celular: rótulo à esquerda, informação à direita */
+/* Opt-in record lists retain mounted cells for drafts, history and exports. */
+table[data-record-disclosure="true"] { display: block; table-layout: auto; }
+table[data-record-disclosure="true"] > thead { display: none; }
+table[data-record-disclosure="true"] > tbody { display: block; }
+table[data-record-disclosure="true"] > tbody > tr[data-record-row="true"] {
+  display: block;
+  margin: 0;
+  padding: 0.5rem 0;
+  border: 0;
+  border-bottom: 1px solid var(--border);
+  border-radius: 0;
+  background: transparent;
+}
+table[data-record-disclosure="true"] tr[data-record-row="true"] > td {
+  width: auto;
+  max-width: none;
+  text-align: left;
+  font-size: 0.75rem;
+}
+table[data-record-disclosure="true"] tr[data-record-row="true"] > td.record-summary-cell {
+  display: block !important;
+  padding: 0;
+  border: 0;
+}
+table[data-record-disclosure="true"] tr[data-record-row="true"] > td.record-summary-cell::before { content: none !important; }
+table[data-record-disclosure="true"] tr[data-record-row="true"] > td.record-detail-cell {
+  display: grid;
+  grid-template-columns: minmax(0, 96px) minmax(0, 1fr);
+  gap: 0.5rem;
+  align-items: start;
+  padding: 0.375rem 0;
+  border-top: 1px solid var(--border);
+}
+table[data-record-disclosure="true"] tr[data-record-row="true"] > td.record-detail-cell::before {
+  content: attr(data-label);
+  color: var(--muted-foreground);
+  font-size: 0.75rem;
+  font-weight: 400;
+}
+table[data-record-disclosure="true"] tr[data-record-row="true"][data-record-open="false"] > td.record-detail-cell,
+table[data-record-disclosure="true"] tr[data-record-row="true"] > td.record-actions-cell { display: none !important; }
+
 @media (max-width: 767px) {
   .erp-supply-workspace div:has(> table[data-responsive="true"]) {
     border: 0;

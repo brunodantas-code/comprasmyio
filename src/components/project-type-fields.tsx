@@ -1,5 +1,5 @@
 import { CdeButton } from "@/components/cde/cde-button";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
@@ -32,13 +32,14 @@ export function useCanManageProjectTypes() {
   });
 }
 
-export function ProjectTypeFields({ idPrefix, projectType, shortName, onTypeChange, onNameChange, inlineLayout = false }: {
+export function ProjectTypeFields({ idPrefix, projectType, shortName, onTypeChange, onNameChange, inlineLayout = false, headerActions }: {
   idPrefix: string;
   projectType: string;
   shortName: string;
   onTypeChange: (value: string) => void;
   onNameChange: (value: string) => void;
   inlineLayout?: boolean;
+  headerActions?: ReactNode;
 }) {
   const qc = useQueryClient();
   const { data: types } = useProjectTypes();
@@ -71,9 +72,9 @@ export function ProjectTypeFields({ idPrefix, projectType, shortName, onTypeChan
       <div className="flex min-w-0 flex-col gap-2">
         <div className="flex items-center justify-between gap-2">
           <Label>Tipo de projeto</Label>
-          {canManage && (
+          <div className="flex shrink-0 items-center gap-2">{canManage && (
             <CdeButton group="plus" screen="components/project-type-fields.tsx" type="button" title="Novo tipo de projeto" aria-label="Novo tipo de projeto" onClick={() => setAdding((value) => !value)}></CdeButton>
-          )}
+          )}{headerActions}</div>
         </div>
         {adding ? (
           <div className="flex gap-2">

@@ -115,7 +115,7 @@ export function CostCentersTab({ userId }: { userId: string }) {
         <CardContent>
           {isLoading ? <p className="text-sm text-muted-foreground">Carregando...</p> :
             !centers?.length ? <p className="text-sm text-muted-foreground">Sem centros de custo.</p> :
-            <Table>
+            <Table collapsibleRecords>
               <TableHeader><TableRow><TableHead>Nome</TableHead><TableHead>Código</TableHead><TableHead>Descrição</TableHead><TableHead /></TableRow></TableHeader>
               <TableBody>
                 {centers.map((c) => (

@@ -27,7 +27,7 @@ export function AppTileDescription({ appKey, tile, mobile = false }: { appKey: s
     "--app-caption-size": `${saved?.descriptionPx ?? (mobile ? 10.88 : 14)}px`,
     "--app-caption-color": color && color.key !== "padrao" ? color.value : "var(--tile-below,var(--muted-foreground))",
   } as React.CSSProperties;
-  return <p style={vars} className={`${mobile ? "mt-2 w-full" : "mt-3 w-28 max-w-full"} break-words text-center text-[length:var(--app-caption-size)] leading-normal text-[color:var(--app-caption-color)]`}>{appDescription(tile, appKey).split("\n").map((line, index) => <span key={index} className="block">{line || "\u00a0"}</span>)}</p>;
+  return <p style={vars} className={`${mobile ? "mt-1 w-full" : "mt-2 w-28 max-w-full"} break-words text-center text-[length:var(--app-caption-size)] leading-tight text-[color:var(--app-caption-color)]`}>{appDescription(tile, appKey).split("\n").map((line, index) => <span key={index} className="block">{line || "\u00a0"}</span>)}</p>;
 }
 
 /** Symbol + name inside a portal app tile; shared by the portal and the CDE preview. */

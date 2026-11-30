@@ -3,6 +3,8 @@ export type LegalAttachment = { id: string; name: string; path: string; contentT
 export type LegalSubject = { id: string; title: string; description: string; decisions: string; responsible?: string; responsibles?: string[]; completionDate?: string; confidential?: boolean; attachments?: LegalAttachment[] };
 export type LegalParticipant = { id: string; name: string; signature: string; signedAt: string; userId?: string; signedBy?: string };
 export type LegalMeetingType = 'internal' | 'client';
+export function legalMinutesConfidentiality(type: LegalMeetingType, confidential: boolean) { return type === 'internal' && confidential; }
+export function legalNewSubject(id: string, confidential: boolean): LegalSubject { return { id, title: '', description: '', decisions: '', ...(confidential ? { confidential: true } : {}) }; }
 export type LegalContent = { location: string; counterpart: string; participants: LegalParticipant[]; subjects: LegalSubject[]; revision?: number; lastEditAt?: string; attachments?: LegalAttachment[] };
 export function emptyLegalContent(): LegalContent { return { location: '', counterpart: '', participants: [], subjects: [] }; }
 export function parseLegalContent(value: unknown): LegalContent {

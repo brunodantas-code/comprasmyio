@@ -1,11 +1,16 @@
+import { SortableRegistryBody } from "@/components/sortable-registry";
+import { deadlineSignals } from "@/lib/supply-deadlines";
+import { useDeadlineAlerts } from "@/components/cde/cde-deadline-alerts";
+import { SupplyDeadlineAlert } from "@/components/supply-deadline-alert";
+import { SupplyItemsSummary } from "@/components/supply-items-summary";
 import { showsSupplyDeliveryFields, supplyDisplayQuantity } from '@/lib/supply-fulfillment';
-import { CdeButton, CdeDisclosureIcon } from "@/components/cde/cde-button";
+import { CdeButton, CdeDisclosureIcon, CdeNumber } from "@/components/cde/cde-button";
 import { TableReportActions } from "@/components/table-report-actions";
 import { useTableFilters } from "@/components/use-table-filters";
 import { useEffect, useMemo, useState, type CSSProperties, type ReactNode } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { AlertTriangle, ArrowDown, ArrowUp, CheckCircle2, ChevronDown, ChevronRight, Clock, History, Pencil, Trash2, XCircle } from "lucide-react";
+import { AlertTriangle, ArrowDown, ArrowUp, CheckCircle2, ChevronDown, ChevronRight, Clock, FileText, History, Pencil, Trash2, XCircle } from "lucide-react";
 
 import { supabase } from "@/integrations/supabase/client";
 import { useCurrentUser } from "@/hooks/use-current-user";
@@ -140,12 +145,10 @@ export type ApprovalListOrder = NonNullable<StepRow["purchase_orders"]>;
 type EditAction = (order: ApprovalListOrder) => ReactNode;
 
 function StatusBadge({ status }: { status: string }) {
-  if (status === "aprovado") return <Badge variant="status">Aprovado</Badge>;
-  if (status === "rejeitado") return <Badge variant="status">Rejeitado</Badge>;
-  return <Badge variant="status">Pendente</Badge>;
+  return <span>{status === "aprovado" ? "Aprovado" : status === "rejeitado" ? "Rejeitado" : "Pendente"}</span>;
 }
 
-function PendingApprovalDetails({ step, requestTypes }: { step: StepRow; requestTypes?: RequestTypeRecord[] }) {
+function PendingApprovalDetails({ step, requestTypes, iconOnly = false }: { step: StepRow; requestTypes?: RequestTypeRecord[] | undefined; iconOnly?: boolean }) {
   const order = step.purchase_orders;
   if (!order) return <span>—</span>;
   const project = Array.isArray(order.projects) ? order.projects[0] : order.projects;
@@ -168,7 +171,7 @@ function PendingApprovalDetails({ step, requestTypes }: { step: StepRow; request
   return (
     <Dialog>
       <DialogTrigger asChild>
-        <Button variant="link" className="h-auto justify-self-start p-0 text-left font-mono text-xs font-normal !bg-transparent !text-foreground no-underline hover:!bg-transparent hover:!text-primary hover:underline">{order.approval_number ?? "—"}</Button>
+        <Button variant={iconOnly ? "ghost" : "link"} size={iconOnly ? "compactIcon" : "default"} title={iconOnly ? "Informações completas do approval" : undefined} aria-label={iconOnly ? `Informações do approval ${order.approval_number ?? ""}` : undefined} className={iconOnly ? undefined : "h-auto justify-self-start p-0 text-left font-mono text-xs font-normal !bg-transparent !text-foreground no-underline hover:!bg-transparent hover:!text-primary hover:underline"}>{iconOnly ? <FileText className="h-4 w-4" /> : order.approval_number ?? "—"}</Button>
       </DialogTrigger>
       <DialogContent className="max-h-[90vh] max-w-3xl overflow-y-auto">
         <DialogHeader><DialogTitle>Approval {order.approval_number}</DialogTitle><DialogDescription>Informações completas da solicitação e da aprovação.</DialogDescription></DialogHeader>
@@ -190,6 +193,64 @@ function PendingApprovalDetails({ step, requestTypes }: { step: StepRow; request
       </DialogContent>
     </Dialog>
   );
+}
+
+function ApprovalDetailRow({ label, children }: { label: string; children: ReactNode }) {
+  return <div className="grid grid-cols-[minmax(0,96px)_minmax(0,1fr)] gap-2 border-t border-border/60 py-1.5 first:border-t-0"><div className="text-xs text-muted-foreground">{label}</div><div className="min-w-0 break-words text-xs [&_*]:text-xs">{children}</div></div>;
+}
+
+function ApprovalExpandAll({ ids, expanded, setExpanded, onToggle }: { ids: string[]; expanded: Set<string>; setExpanded: (next: Set<string>) => void; onToggle?: (open: boolean) => void }) {
+  const allOpen = ids.length > 0 && ids.every(id => expanded.has(id));
+  if (!ids.length) return null;
+  return <div className="flex justify-end"><Button variant="ghost" size="compactIcon" title={allOpen ? "Recolher tudo" : "Exibir tudo"} aria-label={allOpen ? "Recolher todos os approvals" : "Exibir todos os approvals"} aria-expanded={allOpen} onClick={() => {
+    const next = new Set(expanded);
+    for (const id of ids) { if (allOpen) next.delete(id); else next.add(id); }
+    setExpanded(next);
+    onToggle?.(!allOpen);
+  }}><CdeDisclosureIcon open={allOpen} screen="components/approval-workflow.tsx" /></Button></div>;
+}
+
+function ApprovalCards({ rows, expanded, setExpanded, profiles, requestTypes, renderEditAction, actions, details, showAll = true }: {
+  rows: StepRow[]; expanded: Set<string>; setExpanded: (next: Set<string>) => void;
+  profiles: Map<string, ProfileWithTitle> | undefined; requestTypes: RequestTypeRecord[] | undefined;
+  renderEditAction?: EditAction | undefined; actions?: ((step: StepRow) => ReactNode) | undefined;
+  details?: ((step: StepRow) => ReactNode) | undefined; showAll?: boolean;
+}) {
+  const config = useDeadlineAlerts();
+  return <>{showAll && <ApprovalExpandAll ids={rows.map(step => step.order_id)} expanded={expanded} setExpanded={setExpanded} />}<div className="divide-y divide-border">{rows.map(step => {
+    const order = step.purchase_orders;
+    if (!order) return null;
+    const open = expanded.has(step.order_id);
+    const toggle = () => { const next = new Set(expanded); if (open) next.delete(step.order_id); else next.add(step.order_id); setExpanded(next); };
+    const signals = deadlineSignals(order, config);
+    const requester = profiles?.get(order.requester_id);
+    const allocation = order.allocation_type === "interna" ? "Interna" : order.for_stock ? "Estoque" : order.projects?.name ?? order.clients?.name ?? "—";
+    const items = order.purchase_order_items?.length ? order.purchase_order_items : [{ item_name: order.item_name ?? "—", quantity: order.quantity, item_link: order.item_link }];
+    const day = (value: string | null) => value ? new Date(`${value}T00:00:00`).toLocaleDateString("pt-BR") : "—";
+    return <div key={step.order_id} className="py-2">
+      <div className="flex items-center justify-between gap-2">
+        <Button cdeIgnore variant="ghost" className="!h-auto !w-auto !min-w-0 !justify-start !px-0 text-left text-sm font-normal" aria-label={`Exibir approval ${order.approval_number ?? ""}`} aria-expanded={open} onClick={toggle}><span className="flex flex-col items-start gap-0.5"><span>{order.approval_number ?? "—"}</span><span className="text-xs font-normal tabular-nums">{order.request_model === "dispositivos" ? "Por quantidade" : BRL(Number(order.estimated_value ?? 0))}</span></span></Button>
+        <div className="flex shrink-0 items-center gap-2"><PendingApprovalDetails step={step} requestTypes={requestTypes} iconOnly />{renderEditAction?.(order)}<Button variant="ghost" size="compactIcon" title={open ? "Recolher approval" : "Exibir approval"} aria-label={`${open ? "Recolher" : "Exibir"} detalhes do approval ${order.approval_number ?? ""}`} aria-expanded={open} onClick={toggle}><CdeDisclosureIcon open={open} screen="components/approval-workflow.tsx" /></Button></div>
+      </div>
+      <div className={open ? "pt-3" : "hidden"}>
+        {order.request_model !== "reembolso" && order.request_type !== "reembolso" && <ApprovalDetailRow label="Itens da Solicitação"><div className="[&>div]:h-auto [&>div]:justify-start"><SupplyItemsSummary items={items} /></div></ApprovalDetailRow>}
+        <ApprovalDetailRow label="Tipo">{requestTypeLabel(order, requestTypes)}</ApprovalDetailRow>
+        <ApprovalDetailRow label="Alocação">{allocation}</ApprovalDetailRow>
+        <ApprovalDetailRow label="Solicitante">{requester?.full_name || requester?.email || "—"}</ApprovalDetailRow>
+        <ApprovalDetailRow label="Qtd">{supplyDisplayQuantity(order)}</ApprovalDetailRow>
+        <ApprovalDetailRow label="Valor Total">{order.request_model === "dispositivos" ? "Por quantidade" : BRL(Number(order.estimated_value ?? 0))}</ApprovalDetailRow>
+        <ApprovalDetailRow label="Destinatário">{order.recipient || "—"}</ApprovalDetailRow>
+        {showsSupplyDeliveryFields(order) && <><ApprovalDetailRow label={order.delivery_mode === "retirada" ? "Endereço de Retirada" : "Endereço de Entrega"}>{order.delivery_point || "—"}</ApprovalDetailRow>
+          <ApprovalDetailRow label="Prazo de recebimento"><div className="flex items-center gap-1"><span className="whitespace-nowrap">{day(signals.deadline)}</span>{signals.purchaseAlert && <SupplyDeadlineAlert warning={signals.purchaseAlert !== "critical"} message={signals.purchaseAlert === "critical" ? "Compra urgente: prazo de recebimento próximo ou vencido" : "Prazo de recebimento próximo; compra pendente"} />}{signals.overdue && <SupplyDeadlineAlert message="Atrasado: prazo de recebimento vencido" />}</div></ApprovalDetailRow>
+          <ApprovalDetailRow label="Previsão de entrega"><div className="flex items-center gap-1"><span className={signals.forecastLate ? "whitespace-nowrap text-destructive" : "whitespace-nowrap"}>{day(order.delivery_forecast)}</span>{signals.forecastLate && <SupplyDeadlineAlert message="Fora do prazo: previsão de entrega depois do prazo de recebimento" />}{signals.forecastOverdue && <SupplyDeadlineAlert message="Entrega vencida: previsão ultrapassada sem status Entregue" />}</div></ApprovalDetailRow></>}
+        <ApprovalDetailRow label="Status"><StatusBadge status={order.approval_status} /></ApprovalDetailRow>
+        <ApprovalDetailRow label="Código">{order.passphrase || "—"}</ApprovalDetailRow>
+        {order.budget_exceeded && <p className="py-1.5 text-xs text-destructive">Orçamento excedido · Total projetado {BRL(Number(order.projected_committed_snapshot ?? 0))} para orçamento de {BRL(Number(order.budget_snapshot ?? 0))}</p>}
+        {details?.(step)}
+        {actions && <div className="flex flex-wrap justify-end gap-2 pt-3">{actions(step)}</div>}
+      </div>
+    </div>;
+  })}</div></>;
 }
 
 function ApproveButton({ step, onDone }: { step: StepRow; onDone: () => void }) {
@@ -394,6 +455,7 @@ export function PendingForMe({ renderEditAction }: { renderEditAction?: EditActi
   const { data: profiles } = useProfiles();
   const { data: requestTypes } = useRequestTypes();
   const [sorting, setSorting] = useState<{ key: string; direction: SortDirection }>();
+  const [expanded, setExpanded] = useState<Set<string>>(new Set());
 
   const mine = useMemo(() => {
     if (!steps || !me) return [] as StepRow[];
@@ -412,11 +474,6 @@ export function PendingForMe({ renderEditAction }: { renderEditAction?: EditActi
   const tableFilters = useTableFilters(mine, sortDefs);
   const sortDef = sortDefs.find(c => c.key === sorting?.key);
   const sortedMine = sortDef && sorting ? [...tableFilters.filtered].sort((a, b) => compareColumnValues(sortDef.kind, sortDef.value(a), sortDef.value(b), sorting.direction)) : tableFilters.filtered;
-  const sortControl = (key: string) => {
-    const c = sortDefs.find(c => c.key === key);
-    if (!c) return null;
-    return <span className="inline-flex items-center gap-1 whitespace-nowrap">{c.label}</span>;
-  };
 
   const refresh = () => {
     qc.invalidateQueries({ queryKey: ["approval-steps"] });
@@ -453,59 +510,10 @@ export function PendingForMe({ renderEditAction }: { renderEditAction?: EditActi
         </div>
       </CardHeader>
       <CardContent>
-        <>{tableFilters.summary}<div className="mb-2 flex justify-end erp-list-toolbar">{tableFilters.menu}<TableSortMenu columns={sortDefs.map(c => ({ key: c.key, label: c.label }))} value={sorting} onChange={setSorting} /></div><Table>
-          <TableHeader className="[&_tr]:border-b">
-              <TableRow className="border-b">
-                <TableHead>{sortControl("number")}</TableHead>
-                <TableHead>{sortControl("type")}</TableHead>
-                <TableHead>{sortControl("requester")}</TableHead>
-                <TableHead>{sortControl("unit")}</TableHead>
-                <TableHead>{sortControl("quantity")}</TableHead>
-                <TableHead>{sortControl("total")}</TableHead>
-                <TableHead>{sortControl("allocation")}</TableHead>
-                <TableHead aria-label="Ações" />
-              </TableRow>
-          </TableHeader>
-          <TableBody>
-            {isLoading ? (
-              <TableRow><TableCell colSpan={8} className="text-sm text-muted-foreground">Carregando...</TableCell></TableRow>
-            ) : mine.length === 0 ? (
-              <TableRow><TableCell colSpan={8} className="text-sm text-muted-foreground">Nenhuma aprovação pendente.</TableCell></TableRow>
-            ) : sortedMine.map((s) => {
-                const o = s.purchase_orders;
-                const req = o?.requester_id ? profiles?.get(o.requester_id) : undefined;
-                return (
-                  <TableRow key={s.id}>
-                    <TableCell className="whitespace-nowrap"><div className="inline-flex flex-col items-start gap-1"><PendingApprovalDetails step={s} requestTypes={requestTypes} />{o && renderEditAction?.(o)}</div></TableCell>
-                    <TableCell className="font-medium">
-                      {requestTypeLabel(o, requestTypes)}
-                      {o?.budget_exceeded && <Badge variant="destructive" className="ml-2 gap-1"><AlertTriangle className="h-3 w-3" />Orçamento excedido</Badge>}
-                    </TableCell>
-                    <TableCell className="text-sm">{req?.full_name || req?.email || "—"}</TableCell>
-                    <TableCell className="text-sm">
-                      {o?.request_model === "dispositivos" ? "—" : BRL(Number(o?.estimated_value ?? 0) / Math.max(Number(o?.quantity ?? 1), 1))}
-                    </TableCell>
-                    <TableCell className="text-sm">{supplyDisplayQuantity(o)}</TableCell>
-                    <TableCell className="text-sm">{o?.request_model === "dispositivos" ? "Por quantidade" : BRL(Number(o?.estimated_value ?? 0))}</TableCell>
-                    <TableCell className="text-sm">
-                      <div>{o?.allocation_type === "interna" ? "Interna" : o?.for_stock ? "Estoque" : o?.projects?.name ?? o?.clients?.name ?? "—"}</div>
-                      {o?.allocation_type === "cliente" ? (
-                        <div className="text-xs text-muted-foreground">Cliente</div>
-                      ) : !o?.for_stock && o?.allocation_type !== "interna" && o?.projects?.name ? (
-                        <div className="text-xs text-muted-foreground">Projeto</div>
-                      ) : null}
-                    </TableCell>
-                    <TableCell className="text-right">
-                      <div className="flex justify-end gap-2">
-                        <ApproveButton step={s} onDone={refresh} />
-                        <RejectDialog step={s} onDone={refresh} />
-                      </div>
-                    </TableCell>
-                  </TableRow>
-                );
-              })}
-          </TableBody>
-        </Table></>
+        {tableFilters.summary}
+        <div className="mb-2 flex flex-wrap items-center gap-2 erp-list-toolbar">{tableFilters.menu}<TableSortMenu columns={sortDefs.map(c => ({ key: c.key, label: c.label }))} value={sorting} onChange={setSorting} /></div>
+        {isLoading ? <p className="text-xs text-muted-foreground">Carregando...</p> : !mine.length ? <p className="text-xs text-muted-foreground">Nenhuma aprovação pendente.</p> : <ApprovalCards rows={sortedMine} expanded={expanded} setExpanded={setExpanded} profiles={profiles} requestTypes={requestTypes} renderEditAction={renderEditAction} details={step => <ApprovalDetailRow label="Valor unitário">{step.purchase_orders?.request_model === "dispositivos" ? "—" : BRL(Number(step.purchase_orders?.estimated_value ?? 0) / Math.max(Number(step.purchase_orders?.quantity ?? 1), 1))}</ApprovalDetailRow>} actions={step => <><ApproveButton step={step} onDone={refresh} /><RejectDialog step={step} onDone={refresh} /></>} />}
+
       </CardContent>
     </Card>
   );
@@ -523,6 +531,7 @@ export function PendingApprovalsByRole({ renderEditAction }: { renderEditAction?
   const { data: profiles } = useProfiles();
   const { data: requestTypes } = useRequestTypes();
   const [openGroups, setOpenGroups] = useState<Set<string>>(new Set());
+  const [expanded, setExpanded] = useState<Set<string>>(new Set());
 
   const currentSteps = useMemo(() => {
     const byOrder = new Map<string, StepRow[]>();
@@ -591,6 +600,7 @@ export function PendingApprovalsByRole({ renderEditAction }: { renderEditAction?
           <CardDescription>Approvals com aprovação simultânea aparecem em cada cargo responsável. O total geral conta cada approval uma vez.</CardDescription>
         </CardHeader>
         <CardContent className="space-y-3">
+          <ApprovalExpandAll ids={currentSteps.map(step => step.order_id)} expanded={expanded} setExpanded={setExpanded} onToggle={open => setOpenGroups(open ? new Set(groups.map(group => group.key)) : new Set())} />
           {isLoading ? (
             <p className="text-sm text-muted-foreground">Carregando...</p>
           ) : groups.length === 0 ? (
@@ -620,23 +630,7 @@ export function PendingApprovalsByRole({ renderEditAction }: { renderEditAction?
                     <div className="h-full bg-primary" style={{ width: `${Math.min(100, share)}%` }} />
                   </div>
                   {isOpen && (
-                    <div className="divide-y border-t bg-muted/20">
-                      {group.steps.map((step) => {
-                        const order = step.purchase_orders;
-                        const requester = order?.requester_id ? profiles?.get(order.requester_id) : undefined;
-                        return (
-                          <div key={step.id} className="grid gap-2 px-4 py-3 text-sm sm:grid-cols-[8rem_minmax(0,1fr)_minmax(0,1fr)_9rem] sm:items-center">
-                            <div className="inline-flex flex-col items-start gap-1"><PendingApprovalDetails step={step} requestTypes={requestTypes} />{order && renderEditAction?.(order)}</div>
-                            <div className="min-w-0">
-                              <p className="truncate font-medium">{requestTypeLabel(order, requestTypes)}</p>
-                               <p className="line-clamp-2 text-xs text-muted-foreground">{order?.purchase_order_items?.length ? order.purchase_order_items.map((item) => `${item.item_name} × ${item.quantity}`).join("; ") : order?.item_name ?? "—"}</p>
-                            </div>
-                            <p className="truncate text-muted-foreground">{requester?.full_name || requester?.email || "—"}</p>
-                            <p className="font-semibold sm:text-right">{BRL(Number(order?.estimated_value ?? 0))}</p>
-                          </div>
-                        );
-                      })}
-                    </div>
+                    <div className="border-t px-3"><ApprovalCards rows={group.steps} expanded={expanded} setExpanded={setExpanded} profiles={profiles} requestTypes={requestTypes} renderEditAction={renderEditAction} showAll={false} /></div>
                   )}
                 </section>
               );
@@ -654,6 +648,7 @@ export function MyApprovalFlows({ renderEditAction }: { renderEditAction?: EditA
   const { data: profiles } = useProfiles();
   const { data: requestTypes } = useRequestTypes();
   const [numberDirection, setNumberDirection] = useState<SortDirection>();
+  const [expanded, setExpanded] = useState<Set<string>>(new Set());
 
   const orders = useMemo(() => {
     const byOrder = new Map<string, StepRow[]>();
@@ -692,7 +687,7 @@ export function MyApprovalFlows({ renderEditAction }: { renderEditAction?: EditA
       </CardHeader>
       <CardContent className="space-y-4">
         <div className="flex items-center gap-2 border-t p-2 erp-list-toolbar">
-          {flowFilters.header("approval")}{flowFilters.header("type")}{flowFilters.header("value")}
+          {flowFilters.menu}
           <TableSortMenu columns={[{ key: "approval", label: "Approval" }]} value={numberDirection ? { key: "approval", direction: numberDirection } : undefined} onChange={v => setNumberDirection(v?.direction)} />
         </div>
         {flowFilters.summary}
@@ -701,67 +696,13 @@ export function MyApprovalFlows({ renderEditAction }: { renderEditAction?: EditA
         ) : orders.length === 0 ? (
           <p className="text-sm text-muted-foreground">Nenhuma solicitação em fluxo de aprovação.</p>
         ) : (
-          flowFilters.filtered.map(([orderId, list]) => {
-            const o = list[0]?.purchase_orders;
-            const req = o?.requester_id ? profiles?.get(o.requester_id) : undefined;
-            return (
-              <div key={orderId} className="rounded-lg border p-4">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div>
-                    <div className="inline-flex flex-col items-start gap-1"><p className="font-mono text-xs text-muted-foreground">{o?.approval_number ?? "—"}</p>{o && renderEditAction?.(o)}</div>
-                    <p className="font-medium">
-                      {requestTypeLabel(o, requestTypes)}{" "}
-                      <span className="text-xs text-muted-foreground">x{supplyDisplayQuantity(o)}</span>
-                      {o?.budget_exceeded && <Badge variant="destructive" className="ml-2 gap-1"><AlertTriangle className="h-3 w-3" />Orçamento excedido</Badge>}
-                    </p>
-                    {o?.budget_exceeded && (
-                      <p className="mt-1 text-xs font-medium text-destructive">
-                        Total projetado {BRL(Number(o.projected_committed_snapshot ?? 0))} para orçamento de {BRL(Number(o.budget_snapshot ?? 0))}
-                      </p>
-                    )}
-                    <p className="text-xs text-muted-foreground">
-                      {req?.full_name || req?.email || "—"} · {BRL(Number(o?.estimated_value ?? 0))} ·{" "}
-                      {dt(o?.created_at ?? null)}
-                    </p>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <StatusBadge status={o?.approval_status ?? "pendente"} />
-                    <AuditTrailDialog orderId={orderId} title={o?.item_name ?? ""} />
-                  </div>
-                </div>
-                <div className="mt-3 flex flex-wrap gap-2">
-                  {list
-                    .slice()
-                    .sort((a, b) => a.step_index - b.step_index)
-                    .map((s) => {
-                      const ap = s.approver_id ? profiles?.get(s.approver_id) : undefined;
-                      return (
-                        <div
-                          key={s.id}
-                          className="flex items-center gap-2 rounded-md border bg-muted/40 px-3 py-1.5 text-xs"
-                        >
-                          {s.status === "aprovado" ? (
-                            <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" />
-                          ) : s.status === "rejeitado" ? (
-                            <XCircle className="h-3.5 w-3.5 text-red-600" />
-                          ) : s.status === "cancelado" ? (
-                            <XCircle className="h-3.5 w-3.5 text-muted-foreground" />
-                          ) : (
-                            <Clock className="h-3.5 w-3.5 text-amber-600" />
-                          )}
-                          <span className="font-medium">{s.role_label}</span>
-                          <span className="text-muted-foreground">
-                            {ap?.full_name || ap?.email || "sem responsável"}
-                            {s.status === "cancelado" ? " · cancelada" : ""}
-                          </span>
-
-                        </div>
-                      );
-                    })}
-                </div>
-              </div>
-            );
-          })
+          <ApprovalCards rows={flowFilters.filtered.flatMap(([, list]) => list[0] ? [list[0]] : [])} expanded={expanded} setExpanded={setExpanded} profiles={profiles} requestTypes={requestTypes} renderEditAction={renderEditAction} details={step => {
+            const list = orders.find(([id]) => id === step.order_id)?.[1] ?? [];
+            return <div className="border-t border-border/60 pt-2"><div className="flex justify-end"><AuditTrailDialog orderId={step.order_id} title={step.purchase_orders?.item_name ?? ""} /></div><div className="divide-y divide-border">{[...list].sort((a,b) => a.step_index-b.step_index).map(s => {
+              const approver = s.approver_id ? profiles?.get(s.approver_id) : undefined;
+              return <ApprovalDetailRow key={s.id} label={s.role_label}><span>{approver?.full_name || approver?.email || "sem responsável"} · {s.status === "cancelado" ? "Cancelada" : s.status === "aprovado" ? "Aprovado" : s.status === "rejeitado" ? "Rejeitado" : "Pendente"}</span></ApprovalDetailRow>;
+            })}</div></div>;
+          }} />
         )}
       </CardContent>
     </Card>
@@ -1093,23 +1034,20 @@ export function RulesAdmin() {
     onError: (e: Error) => toast.error(e.message),
   });
 
-  const move = useMutation({
-    mutationFn: async ({ rule, direction }: { rule: RuleRow; direction: -1 | 1 }) => {
-      const ordered = [...((rules ?? []) as RuleRow[])].sort((a, b) => a.position - b.position);
-      const index = ordered.findIndex((item) => item.id === rule.id);
-      const other = ordered[index + direction];
-      if (!other) return;
-      const temporaryPosition = Math.max(...ordered.map((item) => item.position), 0) + 1000;
-      const { error: firstError } = await supabase.from("approval_rules").update({ position: temporaryPosition }).eq("id", rule.id);
-      if (firstError) throw firstError;
-      const { error: secondError } = await supabase.from("approval_rules").update({ position: rule.position }).eq("id", other.id);
-      if (secondError) throw secondError;
-      const { error: thirdError } = await supabase.from("approval_rules").update({ position: other.position }).eq("id", rule.id);
-      if (thirdError) throw thirdError;
-    },
-    onSuccess: invalidate,
-    onError: (e: Error) => toast.error(e.message),
-  });
+  const persistRuleOrder = async (ordered: (RuleRow & { code: string })[]) => {
+    const temporaryBase = Math.max(0, ...(rules ?? []).map(rule => rule.position)) + ordered.length + 1;
+    try {
+      for (const [index, rule] of ordered.entries()) {
+        const { error } = await supabase.from("approval_rules").update({ position: temporaryBase + index }).eq("id", rule.id).select("id").single();
+        if (error) throw error;
+      }
+      for (const rule of ordered) {
+        const { error } = await supabase.from("approval_rules").update({ position: rule.position }).eq("id", rule.id).select("id").single();
+        if (error) throw error;
+      }
+    } finally { await invalidate(); }
+  };
+
 
   const people = [...(profiles?.values() ?? [])];
 
@@ -1170,69 +1108,15 @@ export function RulesAdmin() {
           {isLoading ? (
             <p className="text-sm text-muted-foreground">Carregando...</p>
           ) : (
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Ordem</TableHead>
-                  <TableHead>Etapa</TableHead>
-                  <TableHead>Tipo</TableHead>
-                  <TableHead>Tipos de Solicitação</TableHead>
-                  <TableHead>Responsável</TableHead>
-                  <TableHead>Ativa</TableHead>
-                  <TableHead />
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {(rules ?? []).map((r, index) => {
-                  const ap = r.approver_id ? profiles?.get(r.approver_id) : undefined;
-                  return (
-                    <TableRow key={r.id}>
-                      <TableCell>
-                        <div className="flex items-center gap-1">
-                           <Button size="compactIcon" variant="ghost" aria-label="Mover para cima" title="Mover para cima" disabled={index === 0 || move.isPending} onClick={() => move.mutate({ rule: r as RuleRow, direction: -1 })}><ArrowUp className="h-3.5 w-3.5" /></Button>
-                           <Button size="compactIcon" variant="ghost" aria-label="Mover para baixo" title="Mover para baixo" disabled={index === (rules?.length ?? 0) - 1 || move.isPending} onClick={() => move.mutate({ rule: r as RuleRow, direction: 1 })}><ArrowDown className="h-3.5 w-3.5" /></Button>
-                        </div>
-                      </TableCell>
-                      <TableCell className="font-medium">{r.name}</TableCell>
-                      <TableCell className="text-sm text-muted-foreground">
-                        {stepTypes?.find((type) => type.code === r.step_type)?.name ?? r.step_type}
-                      </TableCell>
-                      <TableCell className="text-sm text-muted-foreground">{(r.request_types ?? []).map((value) => requestTypeName(value, requestTypesCatalog)).join(", ") || "Todos"}</TableCell>
-                      <TableCell className="text-sm">{ap?.full_name || ap?.email || "—"}</TableCell>
-                      <TableCell>
-                        <Switch
-                          checked={r.active}
-                          onCheckedChange={(v) => toggle.mutate({ id: r.id, active: v })}
-                        />
-                      </TableCell>
-                      <TableCell className="whitespace-nowrap">
-                        <div className="flex items-center justify-end gap-1">
-                          <EditRuleDialog rule={r} people={people} stepTypes={stepTypes ?? []} requestTypesCatalog={requestTypesCatalog} onSaved={invalidate} />
-                          <ConfirmDeleteButton
-                          title="Excluir etapa adicional?"
-                          description={`Confirma a exclusão de “${r.name}”? Esta ação não pode ser desfeita.`}
-                          ariaLabel={`Excluir etapa ${r.name}`}
-                          pending={remove.isPending}
-                          onConfirm={() => remove.mutate(r.id)}
-                          trigger={
-                            <Button type="button" size="compactIcon" variant="ghost" className="text-destructive hover:text-destructive" title={`Excluir etapa ${r.name}`} aria-label={`Excluir etapa ${r.name}`}>
-                              <Trash2 className="h-3.5 w-3.5" />
-                            </Button>
-                          }
-                          />
-                        </div>
-                      </TableCell>
-                    </TableRow>
-                  );
-                })}
-                {(rules ?? []).length === 0 && (
-                  <TableRow>
-                    <TableCell colSpan={7} className="text-sm text-muted-foreground">
-                      Nenhuma etapa adicional configurada.
-                    </TableCell>
-                  </TableRow>
-                )}
-              </TableBody>
+            <Table collapsibleRecords><TableHeader><TableRow><TableHead>Etapa</TableHead><TableHead>Tipo</TableHead><TableHead>Tipos de Solicitação</TableHead><TableHead>Responsável</TableHead><TableHead>Ativa</TableHead><TableHead aria-label="Ações" /></TableRow></TableHeader>
+              <SortableRegistryBody rows={(rules ?? []).map(rule => ({ ...rule, code: rule.id }))} persist={persistRuleOrder} render={(r, handle, index) => <>
+                <TableCell className="font-medium"><div className="flex min-w-0 items-center !justify-start gap-1">{handle}<CdeNumber screen="components/approval-workflow.tsx">{index + 1}</CdeNumber><span className="min-w-0 break-words">{r.name}</span></div></TableCell>
+                <TableCell>{stepTypes?.find(type => type.code === r.step_type)?.name ?? r.step_type}</TableCell>
+                <TableCell>{(r.request_types ?? []).map(value => requestTypeName(value, requestTypesCatalog)).join(", ") || "Todos"}</TableCell>
+                <TableCell>{profiles?.get(r.approver_id ?? "")?.full_name || profiles?.get(r.approver_id ?? "")?.email || "—"}</TableCell>
+                <TableCell><Switch checked={r.active} onCheckedChange={active => toggle.mutate({ id:r.id, active })} /></TableCell>
+                <TableCell><div className="flex items-center justify-end gap-2"><EditRuleDialog rule={r} people={people} stepTypes={stepTypes ?? []} requestTypesCatalog={requestTypesCatalog} onSaved={invalidate} /><ConfirmDeleteButton title="Excluir etapa adicional?" description={`Confirma a exclusão de “${r.name}”? Esta ação não pode ser desfeita.`} ariaLabel={`Excluir etapa ${r.name}`} pending={remove.isPending} onConfirm={() => remove.mutate(r.id)} trigger={<Button type="button" size="compactIcon" variant="ghost" title={`Excluir etapa ${r.name}`} aria-label={`Excluir etapa ${r.name}`}><Trash2 className="h-3.5 w-3.5" /></Button>} /></div></TableCell>
+              </>} empty={<TableRow><TableCell colSpan={6} className="text-xs text-muted-foreground">Nenhuma etapa adicional configurada.</TableCell></TableRow>} />
             </Table>
           )}
         </CardContent>
@@ -1426,8 +1310,8 @@ function DefaultChainAdmin() {
           <CardDescription>Faixas independentes calculadas pela soma das quantidades solicitadas.</CardDescription>
         </CardHeader>
         <CardContent>
-          <Table>
-            <TableHeader><TableRow><TableHead>Usuário</TableHead><TableHead>Automática até</TableHead><TableHead>Faixa 2 até</TableHead><TableHead>Faixa 3 até</TableHead></TableRow></TableHeader>
+          <Table collapsibleRecords>
+            <TableHeader><TableRow><TableHead>Usuário</TableHead><TableHead>Automática até</TableHead><TableHead>Faixa 2 até</TableHead><TableHead>Faixa 3 até</TableHead><TableHead aria-label="Ações" /></TableRow></TableHeader>
             <TableBody>
               {(rows ?? []).map((profile) => (
                 <TableRow key={`devices-${profile.id}`}>
@@ -1435,6 +1319,7 @@ function DefaultChainAdmin() {
                   <TableCell><QuantityLimitInput value={profile.device_approval_limit} disabled={!isAdmin} onSave={(value) => save.mutate({ userId: profile.id, patch: { device_approval_limit: value } })} /></TableCell>
                   <TableCell><QuantityLimitInput value={profile.device_tier2_limit} disabled={!isAdmin} onSave={(value) => save.mutate({ userId: profile.id, patch: { device_tier2_limit: value } })} /></TableCell>
                   <TableCell>{isCLevel(profile.id) ? <span className="text-xs text-muted-foreground">Não se aplica</span> : <QuantityLimitInput value={profile.device_tier3_limit} disabled={!isAdmin} onSave={(value) => save.mutate({ userId: profile.id, patch: { device_tier3_limit: value } })} />}</TableCell>
+                  <TableCell />
                 </TableRow>
               ))}
             </TableBody>
@@ -1450,7 +1335,7 @@ function DefaultChainAdmin() {
           {isLoading ? (
             <p className="text-sm text-muted-foreground">Carregando...</p>
           ) : (
-            <Table>
+            <Table collapsibleRecords>
               <TableHeader>
                 <TableRow>
                   <TableHead>Usuário</TableHead>
@@ -1458,7 +1343,7 @@ function DefaultChainAdmin() {
                   <TableHead>Automática até</TableHead>
                   <TableHead>Faixa 2 até</TableHead>
                   <TableHead>Faixa 3 até</TableHead>
-                  <TableHead>Sequência atual</TableHead>
+                  <TableHead>Sequência atual</TableHead><TableHead aria-label="Ações" />
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -1490,13 +1375,14 @@ function DefaultChainAdmin() {
                         {seq.length === 0 ? (
                           <span className="text-amber-600">Sem gestor definido — sem etapas de aprovação</span>
                         ) : (
-                          <div className="flex flex-col gap-0.5">
+                          <div className="flex flex-col !items-start gap-0.5 text-left">
                             {seq.map((s) => (
                               <span key={s}>{s}</span>
                             ))}
                           </div>
                         )}
                       </TableCell>
+                      <TableCell />
                     </TableRow>
                   );
                 })}

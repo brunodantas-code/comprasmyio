@@ -1,3 +1,4 @@
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -196,26 +197,8 @@ export function RemindersTab() {
           ) : !reminders?.length ? (
             <p className="text-sm text-muted-foreground">Nenhum lembrete cadastrado.</p>
           ) : (
-            <div className="overflow-hidden rounded-md border">
-              <div className="cde-th hidden grid-cols-[2fr_2fr_1.5fr_1fr_auto] gap-2 border-b border-t-0 px-3 py-2 text-center text-[length:var(--th-fs)] sm:grid">
-                <span className="text-left">Usuário</span>
-                <span>Frequência</span>
-                <span>Horário</span>
-                <span>Status</span>
-                <span className="w-20" aria-label="Ações" />
-              </div>
-              {reminders.map((r) => (
-                <div
-                  key={r.id}
-                  className="cde-td grid w-full grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] items-end gap-2 border-b border-border/60 px-3 py-2 text-left last:border-0 sm:grid-cols-[2fr_2fr_1.5fr_1fr_auto] sm:items-center sm:text-center"
-                >
-                  <span className="min-w-0 font-medium max-sm:col-start-1 max-sm:row-start-1 sm:text-left">{userLabel(r.user_id)}</span>
-                  <span className="min-w-0 max-sm:col-start-2 max-sm:row-start-1">{frequencyLabel(r)}</span>
-                  <span className="max-sm:col-start-1 max-sm:row-start-2">{timeLabel(r)}</span>
-                  <span className={`${r.enabled ? "text-myio-green" : "text-muted-foreground"} max-sm:col-start-2 max-sm:row-start-2`}>
-                    {r.enabled ? "Ativo" : "Inativo"}
-                  </span>
-                  <div className="flex shrink-0 items-center justify-end gap-1 justify-self-end max-sm:col-start-3 max-sm:row-start-2">
+            <Table collapsibleRecords><TableHeader><TableRow><TableHead>Usuário</TableHead><TableHead>Frequência</TableHead><TableHead>Horário</TableHead><TableHead>Status</TableHead><TableHead aria-label="Ações" /></TableRow></TableHeader><TableBody>{reminders.map(r => <TableRow key={r.id}>
+              <TableCell>{userLabel(r.user_id)}</TableCell><TableCell>{frequencyLabel(r)}</TableCell><TableCell>{timeLabel(r)}</TableCell><TableCell>{r.enabled ? "Ativo" : "Inativo"}</TableCell><TableCell>                  <div className="flex shrink-0 items-center justify-end gap-1 justify-self-end max-sm:col-start-3 max-sm:row-start-2">
                     <Button type="button" variant="ghost" size="compactIcon" title={`Editar lembrete de ${userLabel(r.user_id)}`} aria-label={`Editar lembrete de ${userLabel(r.user_id)}`} onClick={() => setEditing(r)}>
                       <Pencil className="h-3.5 w-3.5" />
                     </Button>
@@ -236,10 +219,8 @@ export function RemindersTab() {
                         </AlertDialogFooter>
                       </AlertDialogContent>
                     </AlertDialog>
-                  </div>
-                </div>
-              ))}
-            </div>
+                  </div></TableCell>
+            </TableRow>)}</TableBody></Table>
           )}
         </CardContent>
       </Card>

@@ -975,3 +975,35 @@
 - [x] Supply mobile: manter símbolo de alerta alinhado com a data. Conferido com sessão em 390/1098 px; falta publicar.
 
 - [x] Supply Minhas Solicitações: exibir/recolher tudo no alto à direita alinhado com as setas individuais. Conferido com sessão em 390/1098 px; falta publicar.
+
+- [x] Supply Approvals: aplicar lista recolhida, setas individuais/geral, valor no cabeçalho, número único, status texto e alinhamentos em todos os submenus; preservar ações e filtros.
+
+- [x] Supply: alinhar disquete à direita do botão + Projeto, sem flutuar na tela.
+
+- [x] Supply Cadastro: setas individuais e gerais nos cards de Projetos, Clientes, Centros de Custo, Etiquetas, Cargos, Lembretes e Diversos, padrão recolhido.
+
+- [x] Supply Cadastro: ícones na linha superior imediatamente à esquerda da seta de exibir/recolher.
+
+- [x] Supply Cadastro: lápis/lixeira/seta em posições alinhadas entre pares; bolinha verde próxima do arraste.
+
+- [x] Supply Categorias: arraste/bolinha/nome agrupados à esquerda; Ativo próximo do lápis/lixeira/seta no cabeçalho.
+
+- [x] Supply Categorias: altura uniforme; Transporte Público como título e explicação em cinza abaixo sem alterar nomes armazenados.
+
+- [x] Supply Cadastro: controles Ativo agrupados com lápis/lixeira/seta em todas as listas.
+
+- [x] Supply: conferir agrupamento Ativo/lápis/lixeira/seta também no cadastro do print 14.50.16.
+
+- [x] Supply cadastros dos prints 14.50.41/14.51.01/14.51.37: remover Ordem, número CDE junto do arraste e ações/seta na primeira linha.
+
+- [x] Supply cadastro do print 14.52.07: remover Ordem, número CDE junto do arraste e ações agrupadas.
+
+- [x] Supply Aprovações e logs: setas nos cards, Sequência com gestor/COO à esquerda e ordem por arraste/bolinha com ações no topo.
+- [x] Tela do print 15.02.33: reduzir espaçamento vertical dos textos cinza abaixo dos ícones.
+
+- [x] Tela do print 15.03.22: remover ponto antes de Em aberto e alinhar com o texto superior à esquerda.
+
+- [x] Cards do print 15.17.22: alturas uniformes e explicações cinza somente ao exibir.
+
+- [x] Legal: cadeado imediatamente após a bolinha, à esquerda.
+- [x] Legal: Admin pode classificar ata interna como Pública/Confidencial; todos os assuntos novos herdam a confidencialidade, com proteção de acesso.

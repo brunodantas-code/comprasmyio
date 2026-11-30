@@ -274,7 +274,11 @@ export function ClientsTab({ userId }: { userId: string }) {
                 <SelectItem value="state">Ordenar por UF</SelectItem>
                 <SelectItem value="city">Ordenar por cidade</SelectItem>
               </SelectContent>
-            </Select></div><Table>
+            </Select></div><div className="flex justify-end"><Button variant="ghost" size="compactIcon" title={filteredClients.length > 0 && filteredClients.every(client => expandedClients.has(client.id)) ? "Recolher tudo" : "Exibir tudo"} aria-label={filteredClients.length > 0 && filteredClients.every(client => expandedClients.has(client.id)) ? "Recolher todos os clientes" : "Exibir todos os clientes"} onClick={() => setExpandedClients(current => {
+              const allOpen = filteredClients.every(client => current.has(client.id)); const next = new Set(current);
+              for (const client of filteredClients) { if (allOpen) next.delete(client.id); else next.add(client.id); }
+              return next;
+            })}><CdeDisclosureIcon open={filteredClients.length > 0 && filteredClients.every(client => expandedClients.has(client.id))} screen="components/clients-tab.tsx" /></Button></div><Table data-record-disclosure="true">
               <TableHeader>
                  <TableRow>{["name", "legal", "category", "city", "state", "cnpj"].map(key => <TableHead key={key}>{clientFilters.header(key)}</TableHead>)}<TableHead className="w-20" /></TableRow>
               </TableHeader>
@@ -287,37 +291,12 @@ export function ClientsTab({ userId }: { userId: string }) {
                   const hasUnits = (allClientUnits ?? []).some((unit) => unit.client_id === c.id);
                   return (
                   <Fragment key={c.id}>
-                    <TableRow key={c.id} className="supply-client-row" data-expanded={expanded}>
-                      <TableCell className="font-medium max-md:!block max-md:before:!hidden">
+                    <TableRow key={c.id} className="supply-client-row" data-expanded={expanded} data-record-row="true" data-record-open={expanded}>
+                      <TableCell className="record-summary-cell font-medium">
                         <div className="flex min-w-0 items-center gap-2 text-left">
-                          {hasUnits && (
-                            <Button
-                              type="button"
-                              size="compactIcon"
-                              variant="ghost"
-                              className="hidden md:inline-flex"
-                              onClick={() => setExpandedClients((current) => {
-                                const next = new Set(current);
-                                if (next.has(c.id)) next.delete(c.id); else next.add(c.id);
-                                return next;
-                              })}
-                              title={expanded ? `Recolher unidades de ${c.name}` : `Exibir unidades de ${c.name}`}
-                              aria-label={expanded ? `Recolher unidades de ${c.name}` : `Exibir unidades de ${c.name}`}
-                            >
-                              {expanded ? <ChevronUp className="h-3.5 w-3.5"  /> : <ChevronDown className="h-3.5 w-3.5"  />}
-                            </Button>
-                          )}
+
                           <span className="min-w-0 flex-1 break-words text-left">{c.name}</span>
-                          <Button type="button" variant="ghost" size="compactIcon" className="shrink-0 md:hidden" aria-expanded={expanded} title={`${expanded ? 'Recolher' : 'Exibir'} detalhes de ${c.name}`} aria-label={`${expanded ? 'Recolher' : 'Exibir'} detalhes de ${c.name}`} onClick={() => setExpandedClients(current => { const next = new Set(current); if (next.has(c.id)) next.delete(c.id); else next.add(c.id); return next; })}><CdeDisclosureIcon open={expanded} screen="components/clients-tab.tsx" /></Button>
-                        </div>
-                      </TableCell>
-                      <TableCell className="text-sm text-muted-foreground">{c.legal_name || "—"}</TableCell>
-                      <TableCell className="text-sm text-muted-foreground">{categories?.find((category) => category.id === c.category_id)?.name || "—"}</TableCell>
-                      <TableCell className="text-sm text-muted-foreground">{c.city || "—"}</TableCell>
-                      <TableCell className="text-sm text-muted-foreground">{c.state || "—"}</TableCell>
-                      <TableCell className="text-sm text-muted-foreground">{c.cnpj || "—"}</TableCell>
-                      <TableCell className="text-right">
-                        <div className="flex items-center justify-end gap-1 whitespace-nowrap">
+                                                  <div className="flex items-center justify-end gap-1 whitespace-nowrap">
                           <EditClientDialog
                             client={c}
                             clients={clients ?? []}
@@ -341,7 +320,16 @@ export function ClientsTab({ userId }: { userId: string }) {
                          deleting={remove.isPending}
                           trigger={<Button type="button" size="compactIcon" variant="ghost" className="text-destructive hover:text-destructive" title={`Excluir ${c.name}`} aria-label={`Excluir ${c.name}`}><Trash2 className="h-3.5 w-3.5" /></Button>}
                        />
+                        </div><Button type="button" variant="ghost" size="compactIcon" className="shrink-0" aria-expanded={expanded} title={`${expanded ? 'Recolher' : 'Exibir'} detalhes de ${c.name}`} aria-label={`${expanded ? 'Recolher' : 'Exibir'} detalhes de ${c.name}`} onClick={() => setExpandedClients(current => { const next = new Set(current); if (next.has(c.id)) next.delete(c.id); else next.add(c.id); return next; })}><CdeDisclosureIcon open={expanded} screen="components/clients-tab.tsx" /></Button>
                         </div>
+                      </TableCell>
+                      <TableCell className="record-detail-cell text-sm text-muted-foreground">{c.legal_name || "—"}</TableCell>
+                      <TableCell className="record-detail-cell text-sm text-muted-foreground">{categories?.find((category) => category.id === c.category_id)?.name || "—"}</TableCell>
+                      <TableCell className="record-detail-cell text-sm text-muted-foreground">{c.city || "—"}</TableCell>
+                      <TableCell className="record-detail-cell text-sm text-muted-foreground">{c.state || "—"}</TableCell>
+                      <TableCell className="record-detail-cell text-sm text-muted-foreground">{c.cnpj || "—"}</TableCell>
+                      <TableCell className="record-actions-cell text-right">
+
                       </TableCell>
                     </TableRow>
                      {hasUnits && expanded && <TableRow key={`${c.id}-units`} className="hover:bg-transparent max-md:!border-0 max-md:!p-0"><TableCell colSpan={7} className="client-units-cell px-3 py-4 max-md:px-0 sm:px-6"><ClientUnitsList client={c} userId={userId} /></TableCell></TableRow>}
@@ -411,7 +399,7 @@ function ClientUnitsList({ client, userId }: { client: Client; userId: string })
       </div>
       {!units?.length ? <p className="text-sm text-muted-foreground">Nenhuma unidade cadastrada.</p> : (
          <div className="min-w-0 overflow-hidden rounded-md border max-md:border-0">
-          <Table>
+          <Table collapsibleRecords>
              <TableHeader><TableRow><TableHead>Nome fantasia</TableHead><TableHead>Categoria</TableHead><TableHead>Cidade</TableHead><TableHead>UF</TableHead><TableHead>CNPJ</TableHead><TableHead>Status</TableHead><TableHead className="w-20" /></TableRow></TableHeader>
             <TableBody>
               {(units ?? []).map((unit) => (

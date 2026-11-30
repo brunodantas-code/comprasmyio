@@ -136,7 +136,7 @@ export function AdditionalStepTypesTab() {
         </CardHeader>
         <CollapsibleContent asChild><CardContent>
           {isLoading ? <p className="text-sm text-muted-foreground">Carregando...</p> : (
-            <Table>
+            <Table collapsibleRecords>
               <TableHeader><TableRow><TableHead>Nome</TableHead><TableHead>Ativo</TableHead><TableHead /></TableRow></TableHeader>
               <TableBody>
                 {(types ?? []).map((type) => (
