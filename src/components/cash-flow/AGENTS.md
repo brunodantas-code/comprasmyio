@@ -6,3 +6,5 @@
 - Caixa groups only identical fee descriptions on the same date and bank account for display; the group shows count/total and expands to original transactions, preserving IDs, values, classification, reconciliation and batch actions.
 
 - Finance transaction rule shortcuts reuse the De-Para editor; exact amounts persist as equal inclusive bounds so existing database matching remains authoritative.
+
+- Daily closing headers use daily-balances on original authorized movements and opening balances, never fee totals or filtered rows, to avoid double counting and misleading subtotals.

@@ -1,3 +1,4 @@
+- [x] Finance Caixa: faixa de saldo diário verde-claro com bordas verde myio, data à esquerda e saldo alinhado aos valores; conferido em 1133 px e 390 px, com saldo real de R$ 55.371,16 e 6 testes aprovados.
 - [x] Finance Caixa: restaurar lista compacta no padrão Code, com agrupamento sem aumentar linhas nem exigir rolagem horizontal.
 - [x] Finance Conciliação: valores negativos em vermelho, no padrão Caixa.
 - [x] Site Survey: alinhar ícones, número da visita e cliente na mesma linha sem sobreposição.

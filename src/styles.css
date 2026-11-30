@@ -1290,3 +1290,17 @@ table[data-record-disclosure="true"] tr[data-record-row="true"] > td.record-acti
 .cde-td button.underline-offset-4 { font-size: var(--td-fs) !important; }
 /* A tag inside a button keeps the cell's own size: the action standard's font never paints the tag. */
 .cde-td button [data-cde-tag] { font-size: var(--td-fs); }
+
+/* Explicit daily closing highlight, aligned to the movement amount column. */
+.finance-daily-balance { background: var(--myio-green-tint) !important; }
+.finance-daily-balance > td { border-block: 1px solid var(--myio-green); }
+.finance-daily-balance > td:first-child > div { width: 100%; justify-content: flex-start; text-align: left; }
+.finance-daily-balance > td:nth-child(2) { text-align: right !important; }
+.finance-daily-balance > td:first-child { border-left: 1px solid var(--myio-green); }
+.finance-daily-balance > td:last-child { border-right: 1px solid var(--myio-green); }
+@media (max-width: 767px) {
+  .finance-daily-balance { display: flex !important; align-items: center; justify-content: space-between; border: 1px solid var(--myio-green); }
+  .finance-daily-balance > td { display: block !important; border: 0; min-width: 0; padding: 0.5rem; }
+  .finance-daily-balance > td::before { display: none !important; }
+  .finance-daily-balance > td:last-child { display: none !important; }
+}
