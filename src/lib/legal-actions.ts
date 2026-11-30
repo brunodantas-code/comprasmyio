@@ -38,3 +38,6 @@ export const legalTrackingOptions = queryOptions({ queryKey: ['legal-tracking'],
 export function pendingLegalActions(actions: { completed_at: string | null; archived: boolean }[]) {
   return actions.filter(a => !a.archived && !a.completed_at).length;
 }
+export function filterLegalActionsByResponsible<T extends { responsible_id: string }>(actions: readonly T[], responsibleId?: string) {
+  return responsibleId ? actions.filter(action => action.responsible_id === responsibleId) : [...actions];
+}

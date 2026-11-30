@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { actionsForSavedSubjects, legalActionSchema, legalObservationSchema, pendingLegalActions, legalActionDelayDays, canRemoveLegalObservation, orderedLegalActions } from './legal-actions';
+import { actionsForSavedSubjects, legalActionSchema, legalObservationSchema, pendingLegalActions, legalActionDelayDays, canRemoveLegalObservation, orderedLegalActions, filterLegalActionsByResponsible } from './legal-actions';
 describe('ações dos assuntos',()=>{
  it('renumera pela ordem salva preservando identidade e conclusão',()=>{
   const actions=[{id:'primeira',sequence:1,display_order:2,completed_at:null},{id:'segunda',sequence:2,display_order:1,completed_at:'2026-11-09'}];
@@ -37,6 +37,15 @@ describe('ações dos assuntos',()=>{
  it('concluir uma ação retira sua pendência',()=>{
   expect(pendingLegalActions([{completed_at:null,archived:false},{completed_at:'2026-11-09T03:35:00Z',archived:false}])).toBe(1);
   expect(pendingLegalActions([{completed_at:'2026-11-09T03:35:00Z',archived:false}])).toBe(0);
+ });
+ it('cancelar uma ação retira sua pendência sem marcá-la como concluída',()=>{
+  expect(pendingLegalActions([{completed_at:null,archived:true}])).toBe(0);
+  expect(pendingLegalActions([{completed_at:null,archived:false}])).toBe(1);
+ });
+ it('o filtro de pendências mostra somente ações do responsável selecionado',()=>{
+  const actions=[{id:'joao',responsible_id:'joao'},{id:'leonardo',responsible_id:'leonardo'}];
+  expect(filterLegalActionsByResponsible(actions,'joao').map(action=>action.id)).toEqual(['joao']);
+  expect(filterLegalActionsByResponsible(actions).map(action=>action.id)).toEqual(['joao','leonardo']);
  });
  it('observações exigem conteúdo e têm limite',()=>{
   expect(legalObservationSchema.safeParse(' ').success).toBe(false);
