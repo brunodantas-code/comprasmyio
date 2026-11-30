@@ -3171,7 +3171,7 @@ function OrdersTable({
               {showsSupplyDeliveryFields(o) && <><SupplyOrderDetailRow label={o.delivery_mode === "retirada" ? "Endereço de Retirada" : "Endereço de Entrega"}>{o.delivery_point}</SupplyOrderDetailRow>
               <SupplyOrderDetailRow label="Prazo de recebimento"><DeadlineForecast order={o} part="requested" /></SupplyOrderDetailRow>
               <SupplyOrderDetailRow label="Previsão de entrega"><DeadlineForecast order={o} canEdit={canEdit} part="forecast" /></SupplyOrderDetailRow></>}
-              <SupplyOrderDetailRow label="Status"><div className="flex flex-col items-start gap-1"><StatusHistoryDialog order={o} canEdit={canEdit} plainText={compactRequests} />{canEditRequester && me?.id === o.requester_id && canConfirmPhysicalReceipt(o) && <ConfirmReceiptActions order={o} />}</div></SupplyOrderDetailRow>
+              <SupplyOrderDetailRow label="Status"><div className="flex w-full flex-col items-start gap-1"><StatusHistoryDialog order={o} canEdit={canEdit} plainText={compactRequests} />{canEditRequester && me?.id === o.requester_id && canConfirmPhysicalReceipt(o) && <ConfirmReceiptActions order={o} />}</div></SupplyOrderDetailRow>
               {o.request_model !== "reembolso" && o.request_type !== "reembolso" && <SupplyOrderDetailRow label="Código">
                 <InlineField order={o} field="passphrase" type="text" canEdit={canEdit} display={o.passphrase || "—"} maxLength={PASSPHRASE_MAX} collapseSpaces />
               </SupplyOrderDetailRow>}
@@ -4376,10 +4376,11 @@ function StatusHistoryDialog({ order, canEdit, plainText = false }: { order: Ord
   });
 
   const [open, setOpen] = useState(false);
+  const [historyOpen, setHistoryOpen] = useState(false);
   const { data: profiles } = useProfilesMap();
   const { data: logs, isLoading } = useQuery({
     queryKey: ["order-logs", order.id],
-    enabled: open,
+    enabled: open || historyOpen,
     queryFn: async () => {
       const { data, error } = await supabase
         .from("order_logs")
@@ -4410,8 +4411,17 @@ function StatusHistoryDialog({ order, canEdit, plainText = false }: { order: Ord
   };
   /** Texto de cada linha do histórico, no padrão da linha do tempo do Code. */
   const historyText = (l: ApprovalHistoryLog) => approvalHistoryText(l, { nameFor, statusName });
+  const historyContent = isLoading ? (
+    <p className="text-sm text-muted-foreground">Carregando...</p>
+  ) : !logs?.length ? (
+    <p className="text-sm text-muted-foreground">Sem histórico.</p>
+  ) : (
+    <MilestoneTimeline entries={logs.map((l) => ({ id: l.id, created_at: l.created_at, text: historyText(l) }))} />
+  );
 
   return (
+    <div className="w-full min-w-0 space-y-2 text-left">
+      <div className="flex w-full items-center justify-between gap-2">
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
         <Button cdeIgnore variant="ghost" className="!h-auto !w-auto !min-w-0 !justify-start !p-0 text-left text-xs font-normal" aria-label={`Histórico de status ${order.approval_number ?? ""}`}>
@@ -4452,15 +4462,23 @@ function StatusHistoryDialog({ order, canEdit, plainText = false }: { order: Ord
           </div>
         )}
 
-        {isLoading ? (
-          <p className="text-sm text-muted-foreground">Carregando...</p>
-        ) : !logs?.length ? (
-          <p className="text-sm text-muted-foreground">Sem histórico.</p>
-        ) : (
-          <MilestoneTimeline entries={(logs ?? []).map((l) => ({ id: l.id, created_at: l.created_at, text: historyText(l) }))} />
-        )}
+        {historyContent}
       </DialogContent>
     </Dialog>
+        <TooltipProvider><Tooltip><TooltipTrigger asChild>
+          <Button type="button" variant="ghost" size="compactIcon" className="shrink-0"
+            aria-label={`${historyOpen ? "Recolher" : "Exibir"} histórico do approval ${order.approval_number ?? ""}`}
+            aria-expanded={historyOpen} aria-controls={`approval-history-${order.id}`}
+            onClick={() => setHistoryOpen((value) => !value)}>
+            <CdeDisclosureIcon open={historyOpen} screen="routes/_authenticated/dashboard.tsx" />
+          </Button>
+        </TooltipTrigger><TooltipContent>{historyOpen ? "Recolher histórico" : "Exibir histórico"}</TooltipContent></Tooltip></TooltipProvider>
+      </div>
+      {historyOpen && <div id={`approval-history-${order.id}`} className="min-w-0 space-y-2">
+        <p className="text-xs text-muted-foreground">Histórico do approval</p>
+        {historyContent}
+      </div>}
+    </div>
   );
 }
 
