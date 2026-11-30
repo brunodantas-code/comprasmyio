@@ -3057,7 +3057,7 @@ function OrdersTable({
           <CdeDisclosureIcon open={allRequestsExpanded} screen="routes/_authenticated/dashboard.tsx" />
         </Button>
       </div>}
-      <div className={compactRequests ? "divide-y divide-border" : "space-y-3 lg:hidden"}>
+      <div className={compactRequests ? "space-y-2" : "space-y-3 lg:hidden"}>
         {visibleOrders.map((o) => {
           const part = o.request_group_id ? stockParts?.get(o.request_group_id) : undefined;
           const requestActions = (<div className="flex shrink-0 items-center gap-2">
@@ -3066,9 +3066,9 @@ function OrdersTable({
                       {canDelete && (me?.isAdmin || me?.id === o.requester_id) && <DeleteOrderDialog order={o} />}
                    </div>);
           return (
-            <div key={o.id} className={compactRequests ? "py-2" : "rounded-lg border border-border bg-card p-3"}>
-               {compactRequests && <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 bg-muted/50 px-2 py-2 sm:flex sm:justify-between"><Button cdeIgnore variant="ghost" className="!h-auto !w-auto !min-w-0 !justify-start !px-0 text-left text-sm font-normal" aria-label={`Exibir solicitação ${o.approval_number ?? ''}`} aria-expanded={expandedRequests.has(o.id)} onClick={()=>setExpandedRequests(prev=>{const next=new Set(prev);if(next.has(o.id))next.delete(o.id);else next.add(o.id);return next;})}><span className="flex flex-col items-start gap-0.5"><span>{o.approval_number ?? '—'}</span><span className="text-xs font-normal tabular-nums">{formatBRL(o.estimated_value)}</span></span></Button><div className="flex shrink-0 items-center gap-2">{requestActions}<Button variant="ghost" size="compactIcon" title={expandedRequests.has(o.id)?'Recolher solicitação':'Exibir solicitação'} aria-label={`${expandedRequests.has(o.id)?'Recolher':'Exibir'} detalhes da solicitação ${o.approval_number ?? ''}`} aria-expanded={expandedRequests.has(o.id)} onClick={()=>setExpandedRequests(prev=>{const next=new Set(prev);if(next.has(o.id))next.delete(o.id);else next.add(o.id);return next;})}><CdeDisclosureIcon open={expandedRequests.has(o.id)} screen="routes/_authenticated/dashboard.tsx" /></Button></div></div>}
-               {(!compactRequests || expandedRequests.has(o.id)) && <div className={compactRequests ? "pt-3" : ""}>
+            <div key={o.id} className={compactRequests ? "rounded-md border border-border" : "rounded-lg border border-border bg-card p-3"}>
+               {compactRequests && <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 rounded-t-md bg-muted/50 px-2 py-2 sm:flex sm:justify-between"><Button cdeIgnore variant="ghost" className="!h-auto !w-auto !min-w-0 !justify-start !px-0 text-left text-sm font-normal" aria-label={`Exibir solicitação ${o.approval_number ?? ''}`} aria-expanded={expandedRequests.has(o.id)} onClick={()=>setExpandedRequests(prev=>{const next=new Set(prev);if(next.has(o.id))next.delete(o.id);else next.add(o.id);return next;})}><span className="flex flex-col items-start gap-0.5"><span>{o.approval_number ?? '—'}</span><span className="text-xs font-normal tabular-nums">{formatBRL(o.estimated_value)}</span></span></Button><div className="flex shrink-0 items-center gap-2">{requestActions}<Button variant="ghost" size="compactIcon" title={expandedRequests.has(o.id)?'Recolher solicitação':'Exibir solicitação'} aria-label={`${expandedRequests.has(o.id)?'Recolher':'Exibir'} detalhes da solicitação ${o.approval_number ?? ''}`} aria-expanded={expandedRequests.has(o.id)} onClick={()=>setExpandedRequests(prev=>{const next=new Set(prev);if(next.has(o.id))next.delete(o.id);else next.add(o.id);return next;})}><CdeDisclosureIcon open={expandedRequests.has(o.id)} screen="routes/_authenticated/dashboard.tsx" /></Button></div></div>}
+               {(!compactRequests || expandedRequests.has(o.id)) && <div className={compactRequests ? "px-2 pb-2 pt-3" : ""}>
                {!compactRequests && <SupplyOrderDetailRow label="Approval">
                  <div className="inline-flex max-w-full flex-col items-start font-bold">
                     <div className="flex max-w-full items-center gap-1.5">

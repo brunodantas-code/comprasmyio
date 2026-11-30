@@ -217,7 +217,7 @@ function ApprovalCards({ rows, expanded, setExpanded, profiles, requestTypes, re
   details?: ((step: StepRow) => ReactNode) | undefined; showAll?: boolean;
 }) {
   const config = useDeadlineAlerts();
-  return <>{showAll && <ApprovalExpandAll ids={rows.map(step => step.order_id)} expanded={expanded} setExpanded={setExpanded} />}<div className="divide-y divide-border">{rows.map(step => {
+  return <>{showAll && <ApprovalExpandAll ids={rows.map(step => step.order_id)} expanded={expanded} setExpanded={setExpanded} />}<div className="space-y-2">{rows.map(step => {
     const order = step.purchase_orders;
     if (!order) return null;
     const open = expanded.has(step.order_id);
@@ -227,12 +227,12 @@ function ApprovalCards({ rows, expanded, setExpanded, profiles, requestTypes, re
     const allocation = order.allocation_type === "interna" ? "Interna" : order.for_stock ? "Estoque" : order.projects?.name ?? order.clients?.name ?? "—";
     const items = order.purchase_order_items?.length ? order.purchase_order_items : [{ item_name: order.item_name ?? "—", quantity: order.quantity, item_link: order.item_link }];
     const day = (value: string | null) => value ? new Date(`${value}T00:00:00`).toLocaleDateString("pt-BR") : "—";
-    return <div key={step.order_id} className="py-2">
-      <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 bg-muted/50 px-2 py-2 sm:flex sm:justify-between">
+    return <div key={step.order_id} className="rounded-md border border-border">
+      <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 rounded-t-md bg-muted/50 px-2 py-2 sm:flex sm:justify-between">
         <Button cdeIgnore variant="ghost" className="!h-auto !w-auto !min-w-0 !justify-start !px-0 text-left text-sm font-normal" aria-label={`Exibir approval ${order.approval_number ?? ""}`} aria-expanded={open} onClick={toggle}><span className="flex flex-col items-start gap-0.5"><span>{order.approval_number ?? "—"}</span><span className="text-xs font-normal tabular-nums">{order.request_model === "dispositivos" ? "Por quantidade" : BRL(Number(order.estimated_value ?? 0))}</span></span></Button>
         <div className="flex shrink-0 items-center gap-2"><PendingApprovalDetails step={step} requestTypes={requestTypes} iconOnly />{renderEditAction?.(order)}<Button variant="ghost" size="compactIcon" title={open ? "Recolher approval" : "Exibir approval"} aria-label={`${open ? "Recolher" : "Exibir"} detalhes do approval ${order.approval_number ?? ""}`} aria-expanded={open} onClick={toggle}><CdeDisclosureIcon open={open} screen="components/approval-workflow.tsx" /></Button></div>
       </div>
-      <div className={open ? "pt-3" : "hidden"}>
+      <div className={open ? "px-2 pb-2 pt-3" : "hidden"}>
         {order.request_model !== "reembolso" && order.request_type !== "reembolso" && <ApprovalDetailRow label="Itens da Solicitação"><div className="[&>div]:h-auto [&>div]:justify-start"><SupplyItemsSummary items={items} /></div></ApprovalDetailRow>}
         <ApprovalDetailRow label="Tipo">{requestTypeLabel(order, requestTypes)}</ApprovalDetailRow>
         <ApprovalDetailRow label="Alocação">{allocation}</ApprovalDetailRow>
