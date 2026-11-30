@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Link2, ListChecks, Maximize2, Minimize2, X } from "lucide-react";
+import { Link2, Maximize2, Minimize2, X } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -8,7 +8,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { BRL, formatDate, isPostingAccount } from "./shared";
 import { stageLabel, suggestMatches, type BankMovement, type SettlementPayable } from "./settlement-rules";
 import { useSettlementPayables } from "./settlement-tab";
-import { BatchClassify, ClassifyTransaction, ReconcileDialog, type Transaction } from "./cash-register-tab";
+import { BatchClassify, ClassifyTransaction, ReconcileDialog, SelectSimilarButton, type Transaction } from "./cash-register-tab";
 import { useCashFlowAccounts } from "./chart-of-accounts-tab";
 import { Checkbox } from "@/components/ui/checkbox";
 import { useTableFilters } from "@/components/use-table-filters";
@@ -86,7 +86,7 @@ export function ReconciliationTab({ userId }: { userId: string }) {
         <TableBody>{rows.map(({ movement: m, matches }) => <TableRow key={m.id}>
           <TableCell><Checkbox aria-label={`Selecionar ${m.description}`} checked={selected.has(m.id)} onCheckedChange={v => toggle(m.id, !!v)} /></TableCell>
           <TableCell>{formatDate(m.posted_at)}</TableCell>
-          <TableCell className="max-w-64 whitespace-normal">{m.description}<Button variant="ghost" size="compactIcon" title="Selecionar semelhantes" aria-label={`Selecionar semelhantes a ${m.description}`} onClick={() => setSelected(current => new Set([...current, ...visible.filter(other => other.description.trim().toLocaleLowerCase("pt-BR") === m.description.trim().toLocaleLowerCase("pt-BR")).map(other => other.id)]))}><ListChecks /></Button></TableCell>
+          <TableCell className="max-w-64 whitespace-normal">{m.description}<SelectSimilarButton description={m.description} onSelect={() => setSelected(current => new Set([...current, ...visible.filter(other => other.description.trim().toLocaleLowerCase("pt-BR") === m.description.trim().toLocaleLowerCase("pt-BR")).map(other => other.id)]))} /></TableCell>
           <TableCell>{accountName(m)}</TableCell>
           <TableCell className="text-right font-semibold">{BRL.format(Number(m.amount))}</TableCell>
           <TableCell>{matches.length ? <div className="space-y-1">{matches.slice(0, 3).map((p) => <div key={p.id} className="flex items-center gap-2"><span className="min-w-0 text-sm"><span className="font-medium">{p.approval_number ?? p.item_name}</span> <span className="text-xs text-muted-foreground">· {stageLabel(p)}</span></span><Button size="compactIcon" variant="ghost" disabled={confirm.isPending} onClick={() => confirm.mutate({ m, p })} title="Confirmar conciliação" aria-label={`Conciliar com ${p.approval_number ?? p.item_name}`}><Link2 className="h-4 w-4" /></Button></div>)}</div> : <span className="text-sm text-muted-foreground">Sem correspondência</span>}</TableCell>
