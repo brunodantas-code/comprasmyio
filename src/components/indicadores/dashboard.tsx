@@ -515,6 +515,7 @@ export function IndicadoresDashboard() {
                     aria-pressed={view === v.value}
                     title={v.label}
                     aria-label={v.label}
+                    className={view === v.value ? "erp-view-selected" : undefined}
                     onClick={() => setView(v.value)}
                   >
                     <v.icon className="size-5" />

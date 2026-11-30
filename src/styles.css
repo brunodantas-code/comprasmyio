@@ -530,6 +530,21 @@ input[data-custom-calendar="true"]::-webkit-calendar-picker-indicator {
   }
 }
 
+/* Tipo de exibição selecionado: linha de destaque sob o ícone, como o sublinhado
+   das abas de Acessos (que só funciona em texto, não em ícones). */
+@utility erp-view-selected {
+  position: relative;
+  &::after {
+    content: "";
+    position: absolute;
+    inset-inline: 4px;
+    bottom: 1px;
+    height: 2px;
+    border-radius: 2px;
+    background: currentColor;
+  }
+}
+
 /* Organograma: cartões uniformes dimensionados pela largura disponível. */
 .org-chart {
   container-type: inline-size;

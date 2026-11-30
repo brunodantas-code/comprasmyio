@@ -31,3 +31,4 @@
 - Automatic exports reserve their toolbar slot synchronously to avoid duplicate PDF/Excel controls while data loads; shared Button preserves CDE appearance and renders format-specific symbols plus visible format labels with content-sized widths.
 - DisclosureGroup propagates page-level expansion to section and table arrows; nested general toggles are suppressed while individual controls and drafts remain independent.
 - Responsive Table wrappers keep their outline desktop-only; mobile rows own each card's single border and internal dividers, avoiding doubled contours across consumers.
+- Icon-only display-type toggles mark the selected one with the shared `erp-view-selected` utility (a 2px line under the icon), since text-decoration cannot draw under SVG; text toggles keep `underline underline-offset-4` from the Acessos pattern.
