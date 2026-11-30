@@ -1,7 +1,7 @@
 import { CdeButton } from "@/components/cde/cde-button";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ChevronRight, Pencil, Save, Trash2 } from "lucide-react";
+import { ChevronRight, Maximize2, Minimize2, Pencil, Save, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -32,7 +32,21 @@ export function ChartOfAccountsTab({ userId }: { userId: string }) {
   const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState<Account | null>(null);
   const [drafts, setDrafts] = useState<Record<string, Record<string, string>>>({});
+  const [full, setFull] = useState(false);
   const qc = useQueryClient();
+  useEffect(() => {
+    if (!full) return;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const escape = (event: KeyboardEvent) => {
+      if (event.key === "Escape" && !document.querySelector('[role="dialog"], [role="listbox"], [role="menu"]')) setFull(false);
+    };
+    window.addEventListener("keydown", escape);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener("keydown", escape);
+    };
+  }, [full]);
   const { data: accounts = [], isLoading } = useCashFlowAccounts();
   const { data: budgets = [] } = useQuery({ queryKey: ["cash-flow-budgets", year], queryFn: async () => {
     const { data, error } = await supabase.from("cash_flow_budgets").select("*").eq("fiscal_year", year);
@@ -78,7 +92,7 @@ export function ChartOfAccountsTab({ userId }: { userId: string }) {
     if (error) throw error;
   }, onSuccess: () => { toast.success("Orçamento salvo"); qc.invalidateQueries({ queryKey: ["cash-flow-budgets", year] }); }, onError: (error: Error) => toast.error(error.message) });
 
-  return <div className="space-y-5">
+  return <div className={full ? "fixed inset-0 z-50 space-y-5 overflow-auto bg-background p-4" : "space-y-5"}>
     <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
       <div><h2 className="text-2xl font-bold">Plano de Contas</h2><p className="text-sm text-muted-foreground">Organize grupos, subcontas e o orçamento mensal.</p></div>
       <div className="flex gap-2">
@@ -87,6 +101,7 @@ export function ChartOfAccountsTab({ userId }: { userId: string }) {
           <DialogTrigger asChild><CdeButton group="plus" screen="components/cash-flow/chart-of-accounts-tab.tsx" className="self-end">Nova conta</CdeButton></DialogTrigger>
           <AccountDialog account={editing} accounts={accounts} pending={saveAccount.isPending} onSubmit={(value) => saveAccount.mutate(value)} />
         </Dialog>
+        <Button variant="ghost" size="icon" className="self-end" aria-label={full ? "Sair do plano de contas em tela cheia" : "Ver plano de contas em tela cheia"} title={full ? "Sair da tela cheia" : "Tela cheia"} aria-pressed={full} onClick={() => setFull((value) => !value)}>{full ? <Minimize2 /> : <Maximize2 />}</Button>
       </div>
     </div>
     <Card><CardHeader><CardTitle>Orçamento {year}</CardTitle><CardDescription>Valores em reais. Cada linha é salva individualmente.</CardDescription></CardHeader><CardContent>

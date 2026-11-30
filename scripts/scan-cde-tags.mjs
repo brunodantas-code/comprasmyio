@@ -12,7 +12,7 @@ function scan(p) {
     const body = m[2];
     if (!/[{<]/.test(body)) { add(body, variant, className, f); continue; }
     for (const lit of body.matchAll(/"([A-ZÀ-Ú][^"{}]{1,38})"/g)) add(lit[1], variant, className, f);
-    for (const id of body.matchAll(/\{\s*([A-Z_]{3,})\[/g)) for (const v of mapValues(s, id[1])) add(v, variant, className, f);
+    for (const id of body.matchAll(/\{\s*([A-Za-z_][A-Za-z0-9_]{2,})\[/g)) for (const v of mapValues(s, id[1])) add(v, variant, className, f);
   }
 }
 walk("src");
@@ -25,5 +25,8 @@ for (const [status, label] of [["concluido", "Concluído"], ["aberto", "Em abert
   if (entry) { entry.variant = "outline"; entry.className = className; }
 }
 for (const l of ["Rascunho", "Enviada", "Aceita", "Recusada"]) add(l, "outline", "", "components/crm/crm-propostas.tsx");
-fs.writeFileSync("src/components/cde/tag-inventory.json", JSON.stringify([...out.values()].sort((a, b) => a.label.localeCompare(b.label, "pt-BR")), null, 1) + "\n");
+// Labels already listed stay listed: a saved look must never lose its entry when a source site moves.
+const FILE = "src/components/cde/tag-inventory.json";
+try { for (const p of JSON.parse(fs.readFileSync(FILE, "utf8"))) if (!out.has(String(p.label).toLowerCase())) out.set(String(p.label).toLowerCase(), p); } catch {}
+fs.writeFileSync(FILE, JSON.stringify([...out.values()].sort((a, b) => a.label.localeCompare(b.label, "pt-BR")), null, 1) + "\n");
 console.log(out.size);

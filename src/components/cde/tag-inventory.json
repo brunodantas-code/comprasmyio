@@ -1,5 +1,16 @@
 [
  {
+  "label": "A pagar",
+  "variant": "status",
+  "className": "",
+  "apps": [
+   "Cash Flow"
+  ],
+  "files": [
+   "components/cash-flow/payables-tab.tsx"
+  ]
+ },
+ {
   "label": "Aberto",
   "variant": "status",
   "className": "",
@@ -31,6 +42,7 @@
   ],
   "files": [
    "components/access-profiles-tab.tsx",
+   "components/app-access-menu-tab.tsx",
    "components/site-survey-profiles-admin.tsx"
   ]
  },
@@ -190,7 +202,6 @@
    "Supply"
   ],
   "files": [
-   "components/approval-workflow.tsx",
    "components/myio-orders-tab.tsx"
   ]
  },
@@ -321,20 +332,23 @@
  },
  {
   "label": "Cancelado",
-  "variant": "default",
+  "variant": "status",
   "className": "",
   "apps": [
+   "Cash Flow",
    "Supply"
   ],
   "files": [
+   "components/cash-flow/payables-tab.tsx",
    "components/import-batches.tsx",
-   "components/opdesk/legacy-calls.tsx"
+   "components/opdesk/legacy-calls.tsx",
+   "components/projects/workspace.tsx"
   ]
  },
  {
   "label": "Classificar",
   "variant": "status",
-  "className": "cursor-pointer",
+  "className": "",
   "apps": [
    "Cash Flow"
   ],
@@ -367,6 +381,18 @@
   ]
  },
  {
+  "label": "Conciliado",
+  "variant": "status",
+  "className": "",
+  "apps": [
+   "Cash Flow"
+  ],
+  "files": [
+   "components/cash-flow/cash-register-tab.tsx",
+   "components/cash-flow/payables-tab.tsx"
+  ]
+ },
+ {
   "label": "Concluída",
   "variant": "status",
   "className": "justify-self-start",
@@ -388,6 +414,7 @@
   ],
   "files": [
    "components/opdesk/legacy-calls.tsx",
+   "components/projects/workspace.tsx",
    "components/code-status-badge.tsx"
   ]
  },
@@ -439,12 +466,14 @@
  },
  {
   "label": "Em andamento",
-  "variant": "status",
+  "variant": "outline",
   "className": "",
   "apps": [
+   "Supply",
    "Site Survey"
   ],
   "files": [
+   "components/projects/workspace.tsx",
    "routes/_authenticated/site-survey.tsx"
   ]
  },
@@ -655,6 +684,17 @@
   ]
  },
  {
+  "label": "Ignorado",
+  "variant": "status",
+  "className": "",
+  "apps": [
+   "Cash Flow"
+  ],
+  "files": [
+   "components/cash-flow/cash-register-tab.tsx"
+  ]
+ },
+ {
   "label": "Importação",
   "variant": "outline",
   "className": "",
@@ -847,6 +887,17 @@
   ]
  },
  {
+  "label": "Pago",
+  "variant": "status",
+  "className": "",
+  "apps": [
+   "Cash Flow"
+  ],
+  "files": [
+   "components/cash-flow/payables-tab.tsx"
+  ]
+ },
+ {
   "label": "Parado",
   "variant": "status",
   "className": "",
@@ -859,17 +910,62 @@
   ]
  },
  {
-  "label": "Pendente",
+  "label": "Parcial",
   "variant": "status",
+  "className": "",
+  "apps": [
+   "Cash Flow"
+  ],
+  "files": [
+   "components/cash-flow/cash-register-tab.tsx"
+  ]
+ },
+ {
+  "label": "Parcialmente conciliado",
+  "variant": "status",
+  "className": "",
+  "apps": [
+   "Cash Flow"
+  ],
+  "files": [
+   "components/cash-flow/payables-tab.tsx"
+  ]
+ },
+ {
+  "label": "Pausado",
+  "variant": "outline",
   "className": "",
   "apps": [
    "Supply"
   ],
   "files": [
-   "components/approval-workflow.tsx",
+   "components/projects/workspace.tsx"
+  ]
+ },
+ {
+  "label": "Pendente",
+  "variant": "status",
+  "className": "",
+  "apps": [
+   "Cash Flow",
+   "Supply"
+  ],
+  "files": [
+   "components/cash-flow/cash-register-tab.tsx",
    "components/import-batches.tsx",
    "components/myio-demand.tsx",
    "components/myio-orders-tab.tsx"
+  ]
+ },
+ {
+  "label": "Pendente conciliação com fatura",
+  "variant": "default",
+  "className": "",
+  "apps": [
+   "Supply"
+  ],
+  "files": [
+   "components/spend/workspace.tsx"
   ]
  },
  {
@@ -887,6 +983,17 @@
    "components/qr-check.tsx",
    "components/technician-items.tsx",
    "routes/_authenticated/dashboard.tsx"
+  ]
+ },
+ {
+  "label": "Planejamento",
+  "variant": "outline",
+  "className": "",
+  "apps": [
+   "Supply"
+  ],
+  "files": [
+   "components/projects/workspace.tsx"
   ]
  },
  {
@@ -1021,7 +1128,6 @@
    "Supply"
   ],
   "files": [
-   "components/approval-workflow.tsx",
    "components/myio-orders-tab.tsx",
    "routes/_authenticated/dashboard.tsx"
   ]

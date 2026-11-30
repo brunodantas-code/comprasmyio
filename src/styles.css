@@ -1288,3 +1288,5 @@ table[data-record-disclosure="true"] tr[data-record-row="true"] > td.record-acti
 .cde-td { font-size: var(--td-fs) !important; }
 .cde-td :where(div, p, time, a):not([data-cde-number]) { font-size: inherit; }
 .cde-td button.underline-offset-4 { font-size: var(--td-fs) !important; }
+/* A tag inside a button keeps the cell's own size: the action standard's font never paints the tag. */
+.cde-td button [data-cde-tag] { font-size: var(--td-fs); }

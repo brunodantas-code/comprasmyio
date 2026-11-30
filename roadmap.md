@@ -1,3 +1,6 @@
+- [x] Finance Plano de Contas: botão de expansão de tela no padrão Spend/Conciliação (conferido em 1280 px com tabela de 1198 px e em 390 px com 326 px; Escape restaura; sem alterações de dados).
+- [x] CDE Tags: "A pagar" e as demais situações de Contas a pagar aparecem na lista (conferido em tela com busca "a pagar"); a ausência anterior era o bundle antigo.
+- [x] Finance Contas a pagar: etiqueta "Classificar" com a mesma fonte de "A pagar" (12 px conferido em tela, antes 14 px); inventário de tags do CDE passa a listar as situações de Contas a pagar (A pagar, Pago, Conciliado, Cancelado…) sem perder entradas antigas; um teste passou.
 - [x] Finance Conciliação: expansão/restauração no padrão Spend conferida com lançamentos reais em 1133/390 px; seleção e linhas preservadas, Escape restaura, sem alterações de dados; 15 testes passaram.
 - [x] Finance De-Para: prefixo repetido retirado e Aa para Fornecedor / texto do extrato; conversão, persistência ao reabrir e texto original no editor conferidos sem salvar regras.
 - [x] ERP: Select, SearchableSelect, Command e sugestões de Input usam busca tolerante; seletores nativos substituídos, filtros específicos preservados. 67 testes passaram; seleção pelo teclado e busca real conferidas em Finance no computador/celular, demais telas não verificadas individualmente.
