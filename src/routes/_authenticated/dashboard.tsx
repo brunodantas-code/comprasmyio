@@ -3105,10 +3105,10 @@ function OrdersTable({
         <TableReportActions title={showRequester ? "Todos os approvals" : "Minhas Solicitações"} compact={reportCompact} />
         </div>
         {toolbarActions}
-        <div className={`flex max-w-full basis-full items-center justify-between gap-2 !order-3 lg:basis-auto ${compactRequests ? "lg:flex-1" : ""}`}>
+        <div className="flex max-w-full basis-full items-center gap-2 !order-3 lg:basis-auto">
           <SupplyDeadlineIndicators orders={visibleOrders} />
-          {compactRequests && <ListExpandAllToggle ids={visibleOrders.map(o => o.id)} expanded={expandedRequests} setExpanded={setExpandedRequests} ariaLabel={{ open: "Recolher todas as solicitações", close: "Exibir todas as solicitações" }} />}
         </div>
+        {compactRequests && <ListExpandAllToggle ids={visibleOrders.map(o => o.id)} expanded={expandedRequests} setExpanded={setExpandedRequests} ariaLabel={{ open: "Recolher todas as solicitações", close: "Exibir todas as solicitações" }} />}
       </div>
       <TableFilterSummary columns={colDefs.map(c => ({ key: c.key, label: c.label, kind: c.kind, value: c.raw as (o: typeof orders[number]) => string | number | null | undefined, display: c.list }))} filters={cf} onChange={(key, value) => setCf(prev => ({ ...prev, [key]: value }))} />
       {/* Mobile: cartões com rótulo à esquerda e informação à direita */}
