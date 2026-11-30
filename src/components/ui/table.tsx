@@ -100,7 +100,7 @@ const Table = React.forwardRef<HTMLTableElement, React.HTMLAttributes<HTMLTableE
       <RecordTableContext.Provider value={recordContext}>
       <TableAutoExports tableRef={innerRef} />
       {collapsibleRecords && groupOpen === null && <ListExpandAllToggle ids={[...recordIds]} expanded={expanded} setExpanded={setExpanded} ariaLabel={{ open: "Recolher todos os cadastros", close: "Exibir todos os cadastros" }} />}
-      <div className={collapsibleRecords ? "relative w-full" : "relative w-full overflow-hidden rounded-md border border-border md:max-h-[calc(100vh-14rem)] md:overflow-auto"}>
+      <div className={collapsibleRecords ? "relative w-full" : "relative w-full overflow-hidden md:rounded-md md:border md:border-border md:max-h-[calc(100vh-14rem)] md:overflow-auto"}>
         <table
           ref={(node) => {
             innerRef.current = node;

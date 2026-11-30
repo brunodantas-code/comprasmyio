@@ -29,3 +29,4 @@
 - Non-table filtered lists export authorized filter columns/rows through FilteredListExports; never export unrelated raw object properties or replace specialized report controls.
 - Automatic exports reserve their toolbar slot synchronously to avoid duplicate PDF/Excel controls while data loads; shared Button preserves CDE appearance and renders format-specific symbols plus visible format labels with content-sized widths.
 - DisclosureGroup propagates page-level expansion to section and table arrows; nested general toggles are suppressed while individual controls and drafts remain independent.
+- Responsive Table wrappers keep their outline desktop-only; mobile rows own each card's single border and internal dividers, avoiding doubled contours across consumers.
