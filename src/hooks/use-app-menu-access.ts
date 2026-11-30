@@ -21,6 +21,6 @@ export function useAppMenuAccess(appKey: string) {
   return {
     ...query,
     allowed: query.data ?? new Set<string>(),
-    canAccess: (menuKey: string) => query.data?.has(menuKey) ?? false,
+    canAccess: (menuKey: string) => (query.data?.has("*") || query.data?.has(menuKey)) ?? false,
   };
 }
