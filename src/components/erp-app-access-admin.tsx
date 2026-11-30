@@ -10,7 +10,6 @@ import { toast } from "sonner";
 import { getErpUsersAndAccess, setErpAppAccess, setErpUserActive } from "@/lib/erp-admin.functions";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Switch } from "@/components/ui/switch";
-import { Badge } from "@/components/ui/badge";
 import { useAppDisplayName } from "@/components/cde/app-order-config";
 import { AccessUserRow } from "@/components/access/access-user-row";
 import { AccessActiveToggle } from "@/components/access/access-active-toggle";
@@ -80,7 +79,6 @@ export function ErpAppAccessAdmin({ appKey }: { appKey?: string }) {
     active: filtered.filter((u) => u.is_active).length,
     inactive: filtered.filter((u) => !u.is_active).length,
   };
-  const adminSet = new Set(data?.adminIds ?? []);
 
   return (
     <Card>
@@ -118,7 +116,6 @@ export function ErpAppAccessAdmin({ appKey }: { appKey?: string }) {
                 name={user.full_name || "Sem nome"}
                 email={user.email}
                 inactive={!user.is_active}
-                badges={adminSet.has(user.id) ? <Badge variant="outline">Admin do ERP</Badge> : null}
                 {...(!appKey ? { onNameClick: () => toggle(user.id) } : {})}
                 controls={appKey ? appControls[0]?.control : (
                   <div className="flex shrink-0 items-center gap-2">

@@ -2318,6 +2318,13 @@
       "when": 1796045578421,
       "tag": "0330_mytosis_task_attachment_uploads",
       "breakpoints": true
+    },
+    {
+      "idx": 331,
+      "version": "7",
+      "when": 1796061954996,
+      "tag": "0331_app_scoped_menu_permissions",
+      "breakpoints": true
     }
   ]
 }

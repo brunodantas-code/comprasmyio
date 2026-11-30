@@ -1036,3 +1036,16 @@
 - [x] Acessos: nomes muito extensos exibem só nome + último sobrenome (partícula preservada) para não sobrepor Ativo/Inativo; nome completo no tooltip. Conferido em 393/1440 px com 18 usuários reais; 4 testes passaram, build OK.
 - [x] Acessos › Perfis cadastrados (Supply e Site Survey): Ativo/Inativo, lápis e lixeira na mesma linha; 3 perfis conferidos em 393/1440 px com os três controles no mesmo centro vertical.
 - [ ] Acessos: replicar a estrutura de menus/submenus do Supply em todos os apps; usuários Ativos de apps fora do Supply começam com todos os checkboxes marcados.
+- [ ] Acessos: editor de menus/submenus por app para todos os apps (estrutura do Supply), com todos os checkboxes marcados para quem já está Ativo; novo menu entra vazio.
+- [ ] Acessos: aba ERP myio mostrando Admins (erp_admins) e acessos ao Menu principal.
+- [ ] Demais apps: checkbox desmarcado bloqueia a tela de verdade (guarda de rota + RLS), não só esconde o item do menu.
+- [ ] Acessos: retirar a tag "Admin do ERP" das linhas de usuário.
+- [ ] Code: botão + à direita do título Tickets; Tipo (Melhoria/Bug) como texto, sem tag; tag somente em Situação.
+- [ ] Code: seta de exibir/recolher por card no celular, mostrando só a linha do número quando recolhido; cabeçalho com fundo cinza claro quando exibido.
+- [ ] Conferir o tamanho da fonte de todos os campos de preenchimento em todos os apps (ex.: "Contém" menor que "Buscar ticket").
+- [ ] Code: excluir o rótulo "Nº" do card e pôr a bolinha preta do número no lugar dele.
+- [ ] Campos: usar a fonte menor do CDE em todos os apps no celular (usuário aceitou o zoom do Safari).
+- [x] Acessos: menus e submenus do Supply replicados em Spend, Finance, CRM, Legal, OpDesk, Code, Mytosis, Projects e Indicadores com catálogo próprio; desmarcado bloqueia a tela de verdade; aba ERP myio com Admins; novo menu entra vazio. Nine apps conferidos com sessão, sem bloqueio indevido.
+- [x] Code: + à direita do título Tickets; Tipo (Melhoria/Bug) como texto e tag somente em Situação. Conferido em 393/1440 px.
+- [x] Code: seta de exibir/recolher por card no celular, mostrando só a bolinha preta do número; cabeçalho com fundo cinza claro quando exibido; rótulo Nº removido. Conferido em 393 px.
+- [x] Campos: fonte menor do CDE em todos os apps no celular, sem o piso de 16 px do Safari; "Contém" e "Buscar ticket" conferidos em 12 px.

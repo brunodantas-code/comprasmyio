@@ -56,8 +56,28 @@ export const setErpAppAccess = createServerFn({ method: "POST" })
     return { ok: true };
   });
 
-export const setErpUserActive = createServerFn({ method: "POST" })
+/** Concede ou remove o acesso de Admin do ERP. */
+export const setErpAdmin = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
+  .inputValidator((input) => z.object({ userId: z.string().uuid(), allowed: z.boolean() }).parse(input))
+  .handler(async ({ data, context }) => {
+    await assertErpAdmin(context);
+    if (data.userId === context.userId && !data.allowed) throw new Error("Você não pode remover o seu próprio acesso de Admin.");
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    if (data.allowed) {
+      const { error } = await supabaseAdmin.from("erp_admins").upsert(
+        { user_id: data.userId, created_by: context.userId },
+        { onConflict: "user_id" },
+      );
+      if (error) throw error;
+    } else {
+      const { error } = await supabaseAdmin.from("erp_admins").delete().eq("user_id", data.userId);
+      if (error) throw error;
+    }
+    return { ok: true };
+  });
+
+export const setErpUserActive = createServerFn({ method: "POST" })  .middleware([requireSupabaseAuth])
   .inputValidator((input) => z.object({ userId: z.string().uuid(), active: z.boolean() }).parse(input))
   .handler(async ({ data, context }) => {
     await assertErpAdmin(context);

@@ -2,6 +2,7 @@ import { applyMenuNames } from "@/components/cde/menu-names";
 import { useMenuNames } from "@/components/cde/use-menu-names";
 import { useAppMenuLayout } from "@/components/cde/cde-menu-type";
 import { AppNavigation } from "@/components/ui/app-navigation";
+import { useAppMenuAccess } from "@/hooks/use-app-menu-access";
 import { useMenuOrders, sortByMenuOrder } from "@/components/cde/menu-order";
 import { useEffect, useState } from "react";
 import { createFileRoute, redirect } from "@tanstack/react-router";
@@ -61,6 +62,7 @@ function MytosisPage() {
 
   const { data: menuOrders } = useMenuOrders();
   const menuNames = useMenuNames().data;
+  const menu = useAppMenuAccess("mytosis");
   if (isLoading || !data) return <div className="flex min-h-screen items-center justify-center text-muted-foreground">Carregando...</div>;
   const canEdit = data.role === "admin" || data.role === "editor";
   const currentObjective = objectiveId || data.nodes.find((n) => !n.parent_id && n.is_process)?.id || "";
@@ -69,6 +71,21 @@ function MytosisPage() {
     { value: "processes" as const, label: "Processos", icon: BookOpen },
   ];
   const orderedTabs = applyMenuNames(sortByMenuOrder(tabs, menuOrders?.["Mytosis|Barra inferior"]), menuNames, "Mytosis", "Barra inferior");
+  const visibleTabs = menu.isPending ? orderedTabs : orderedTabs.filter((item) => menu.canAccess(item.value));
+  if (!menu.isPending && !menu.canAccess(section)) {
+    const first = visibleTabs[0];
+    return (
+      <div className="min-h-screen bg-background">
+        <AppHeader manualApp="Mytosis" logo={<MyioAppLogo appName="Mytosis" className="text-xl sm:text-2xl" />} />
+        <main className={`mx-auto max-w-[1500px] px-4 pb-28 pt-6 sm:px-6 ${ml.main}`}>
+          <section className="erp-screen-block space-y-5">
+            <p className="text-sm text-muted-foreground">Você não tem acesso a esta tela. Peça a liberação ao Admin do ERP.</p>
+            {first ? <Button onClick={() => setSection(first.value)}>Ir para {first.label}</Button> : null}
+          </section>
+        </main>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-background">
@@ -83,7 +100,7 @@ function MytosisPage() {
       <NodeDialog state={dialog} onClose={() => setDialog(null)} data={data} canEdit={canEdit} />
       <AppNavigation className={ml.nav} aria-label="Navegação do Mytosis">
         <div className={`mx-auto grid max-w-lg grid-cols-2 items-stretch rounded-[1.75rem] border border-border bg-card/95 p-1.5 shadow-xl backdrop-blur supports-[backdrop-filter]:bg-card/90 ${ml.grid}`}>
-          {orderedTabs.map(({ value, label, icon: Icon }) => {
+          {visibleTabs.map(({ value, label, icon: Icon }) => {
             const active = section === value;
             return <Button key={value} type="button" variant="ghost" className={`h-auto min-w-0 rounded-[1.35rem] p-0 shadow-none ${active ? "!bg-primary/15 !text-primary hover:!bg-primary/20 hover:!text-primary" : "!bg-transparent !text-muted-foreground hover:!bg-muted hover:!text-foreground"}`} onClick={() => setSection(value)} aria-current={active ? "page" : undefined}><span className="flex min-h-14 min-w-0 flex-col items-center justify-center gap-1 px-1"><span className="menu-icon"><Icon className="h-5 w-5 shrink-0" /></span><span className="max-w-full truncate text-[10px] font-semibold leading-none">{label}</span></span></Button>;
           })}

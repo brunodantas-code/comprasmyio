@@ -133,6 +133,142 @@ export type Database = {
         }
         Relationships: []
       }
+      app_access_profile_definitions: {
+        Row: {
+          active: boolean
+          app_key: string
+          base_profile: Database["public"]["Enums"]["access_profile"]
+          code: string
+          created_at: string
+          is_system: boolean
+          name: string
+          updated_at: string
+        }
+        Insert: {
+          active?: boolean
+          app_key: string
+          base_profile?: Database["public"]["Enums"]["access_profile"]
+          code: string
+          created_at?: string
+          is_system?: boolean
+          name: string
+          updated_at?: string
+        }
+        Update: {
+          active?: boolean
+          app_key?: string
+          base_profile?: Database["public"]["Enums"]["access_profile"]
+          code?: string
+          created_at?: string
+          is_system?: boolean
+          name?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      app_access_profile_permissions: {
+        Row: {
+          allowed: boolean
+          app_key: string
+          created_at: string
+          menu_key: string
+          profile_code: string
+        }
+        Insert: {
+          allowed?: boolean
+          app_key: string
+          created_at?: string
+          menu_key: string
+          profile_code: string
+        }
+        Update: {
+          allowed?: boolean
+          app_key?: string
+          created_at?: string
+          menu_key?: string
+          profile_code?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "app_profile_permissions_profile_fk"
+            columns: ["app_key", "profile_code"]
+            isOneToOne: false
+            referencedRelation: "app_access_profile_definitions"
+            referencedColumns: ["app_key", "code"]
+          },
+        ]
+      }
+      app_user_access_profiles: {
+        Row: {
+          app_key: string
+          is_customized: boolean
+          profile_code: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          app_key: string
+          is_customized?: boolean
+          profile_code: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          app_key?: string
+          is_customized?: boolean
+          profile_code?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "app_user_access_profiles_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "app_user_profiles_profile_fk"
+            columns: ["app_key", "profile_code"]
+            isOneToOne: false
+            referencedRelation: "app_access_profile_definitions"
+            referencedColumns: ["app_key", "code"]
+          },
+        ]
+      }
+      app_user_menu_permissions: {
+        Row: {
+          allowed: boolean
+          app_key: string
+          created_at: string
+          menu_key: string
+          user_id: string
+        }
+        Insert: {
+          allowed?: boolean
+          app_key: string
+          created_at?: string
+          menu_key: string
+          user_id: string
+        }
+        Update: {
+          allowed?: boolean
+          app_key?: string
+          created_at?: string
+          menu_key?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "app_user_menu_permissions_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       approval_rules: {
         Row: {
           active: boolean
@@ -13525,6 +13661,7 @@ export type Database = {
         Args: { _changes: Json; _items: Json; _order_id: string }
         Returns: undefined
       }
+      app_menu_access_keys: { Args: { _app_key: string }; Returns: string[] }
       apply_verified_inventory_signature: {
         Args: {
           _expected_completed_at: string
@@ -13683,6 +13820,10 @@ export type Database = {
           id: string
           mobile_phone: string
         }[]
+      }
+      has_app_menu_permission: {
+        Args: { _app_key: string; _permission: string; _user_id: string }
+        Returns: boolean
       }
       has_job_title: {
         Args: { _job_title_id: string; _user_id: string }

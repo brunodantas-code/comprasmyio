@@ -1,5 +1,5 @@
 import type { ComponentType, CSSProperties } from "react";
-import { CodeXml, DollarSign, FileSignature, FolderKanban, Lightbulb, Phone, Search, Settings, UsersRound, ChartNoAxesCombined } from "lucide-react";
+import { CodeXml, DollarSign, FileSignature, FolderKanban, LayoutGrid, Lightbulb, Phone, Search, Settings, UsersRound, ChartNoAxesCombined } from "lucide-react";
 import { CrmFunnelIcon } from "@/components/crm-funnel-icon";
 import { MytosisIcon } from "@/components/mytosis-icon";
 import { CdeIcon } from "@/components/cde-icon";
@@ -12,4 +12,5 @@ export const APP_ICONS: Record<string, [ComponentType<{ className?: string; styl
   site_survey: [Search, 2.8], chamados: [Phone, 2.4], cde: [CdeIcon, 1.8],
   mytosis: [MytosisIcon, 1.8], development: [CodeXml, 2.8], wishlist: [Lightbulb, 2],
   projects: [FolderKanban, 2], indicadores: [ChartNoAxesCombined, 2],
+  erp: [LayoutGrid, 2],
 };

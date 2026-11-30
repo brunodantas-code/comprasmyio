@@ -40,6 +40,7 @@ import { filterCodeUsers } from "@/lib/code-user-search";
 import { isCodeQuestionForUser, unansweredCodeQuestions } from "@/lib/code-pending";
 import { codeQuestionResponders } from "@/lib/code-pending";
 import { CdeDisclosureIcon } from "@/components/cde/cde-button";
+import { ListExpandAllToggle } from "@/components/ui/list-expand-all";
 import { CodeTicketLifecycleActions } from "@/components/code-ticket-lifecycle-actions";
 import { UsersRound, X, Save } from "lucide-react";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
@@ -190,25 +191,29 @@ function DevelopmentPage() {
   const sortColumn = ticketColumns.find((column) => column.key === sorting?.key);
   const sortedTickets = sortColumn && sorting ? [...ticketFilters.filtered].sort((a, b) => compareColumnValues(sortColumn.kind ?? "text", sortColumn.value(a), sortColumn.value(b), sorting.direction)) : ticketFilters.filtered;
   const [showDeleted, setShowDeleted] = useState(false);
+  const [openRows, setOpenRows] = useState<Set<string>>(new Set());
   const matchingTickets = sortedTickets.filter(ticket => matchesCodeTicketSearch([
     ...ticketColumns.map(column => String(column.display?.(ticket) ?? column.value(ticket) ?? "")),
     ticket.description, ticket.expected_result, ticket.proposed_solution ?? "",
   ], { op: searchOp, value: searchText }));
   const filteredTickets = matchingTickets.filter(ticket => ticket.status !== "excluido");
   const deletedTickets = matchingTickets.filter(ticket => ticket.status === "excluido");
-  const renderRow = (ticket: (typeof sortedTickets)[number]) => (
-                  <TableRow key={ticket.id} className="md:h-12 cursor-pointer [&>td]:py-2" onClick={() => setSelectedTicketId(ticket.id)}>
-                    <TableCell className="font-semibold"><NumericMarker>{ticket.ticket_number}</NumericMarker></TableCell>
+  const renderRow = (ticket: (typeof sortedTickets)[number]) => {
+    const open = openRows.has(ticket.id);
+    return (
+                   <TableRow key={ticket.id} className="md:h-12 cursor-pointer [&>td]:py-2" data-code-open={open ? "true" : "false"} onClick={() => setSelectedTicketId(ticket.id)}>
+                    <TableCell className="font-semibold"><div className="flex min-w-0 items-center justify-between gap-2"><NumericMarker>{ticket.ticket_number}</NumericMarker><Button type="button" variant="ghost" size="compactIcon" className="code-ticket-toggle shrink-0" aria-expanded={open} aria-label={open ? `Recolher ticket ${ticket.ticket_number}` : `Exibir ticket ${ticket.ticket_number}`} title={open ? "Recolher ticket" : "Exibir ticket"} onClick={(event) => { event.stopPropagation(); setOpenRows(prev => { const next = new Set(prev); if (next.has(ticket.id)) next.delete(ticket.id); else next.add(ticket.id); return next; }); }}><CdeDisclosureIcon open={open} screen="routes/_authenticated/development.tsx" /></Button></div></TableCell>
                      <TableCell>{profileNames.get(ticket.reporter_id) ?? "Usuário"}</TableCell>
                     <TableCell>{codeAppName(ticket.app_key, nameOf)}</TableCell>
-                    <TableCell><Badge variant="outline" className="font-normal">{ticket.ticket_type === "bug" ? "Bug" : "Melhoria"}</Badge></TableCell>
+                    <TableCell className="font-normal">{ticket.ticket_type === "bug" ? "Bug" : "Melhoria"}</TableCell>
                     <TableCell className="md:max-w-[20rem] md:truncate font-medium">{ticket.title}</TableCell>
                     <TableCell>{PRIORITY_NAMES[ticket.priority]}</TableCell>
                     <TableCell><CodeStatusBadge status={ticket.status} label={STATUS_NAMES[ticket.status]} /></TableCell>
                     <TableCell>{unansweredCodeQuestions(data?.questionMessages ?? []).some(q => q.ticket_id === ticket.id) ? unansweredCodeQuestions(data?.questionMessages ?? []).some(q => q.ticket_id === ticket.id && isCodeQuestionForUser(q, ticket.reporter_id, data?.userId ?? "", Boolean(data?.isAdmin), ticket.assignee_id)) ? <span className="inline-flex shrink-0 text-destructive" title="Mensagem aguardando sua resposta" aria-label="Mensagem aguardando sua resposta"><MessageCircleQuestion className="h-5 w-5" /></span> : <span className="inline-flex shrink-0 text-muted-foreground" title="Aguardando resposta de outro usuário" aria-label="Aguardando resposta de outro usuário"><MessageCircleMore className="h-5 w-5" /></span> : <span className="text-muted-foreground">-</span>}</TableCell>
                     <TableCell className="whitespace-nowrap">{new Date(ticket.created_at).toLocaleDateString("pt-BR")}</TableCell>
-                  </TableRow>
-                 );
+                   </TableRow>
+    );
+  };
   const sortHeader = (key: string) => {
     const column = ticketColumns.find((entry) => entry.key === key);
     if (!column) return null;
@@ -225,7 +230,7 @@ function DevelopmentPage() {
       <main className="mx-auto max-w-7xl space-y-6 px-4 py-8 sm:px-6">
         <Card>
           <CardHeader>
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div className="flex items-start justify-between gap-4">
           <div>
             <h1 className="flex items-center gap-2 text-3xl font-extrabold"><CodeXml className="h-8 w-8" />Tickets</h1>
             <p className="mt-1 text-muted-foreground">Melhorias e bugs de todos os aplicativos.</p>
@@ -244,6 +249,7 @@ function DevelopmentPage() {
                 <Select value={searchOp} onValueChange={value => setSearchOp(value as FilterOp)}><SelectTrigger aria-label="Condição da busca" className="h-8 w-36 text-[length:var(--filter-fs)]"><SelectValue /></SelectTrigger><SelectContent>{OP_LABELS.text.map(option => <SelectItem key={option.op} value={option.op}>{option.label}</SelectItem>)}</SelectContent></Select>
                 {searchOp !== "empty" && searchOp !== "not_empty" ? <div className="relative w-56 max-w-full"><Input aria-label="Buscar tickets" placeholder="Buscar ticket" value={searchText} onChange={event => setSearchText(event.target.value)} className="h-8 pr-8 text-[length:var(--filter-fs)] md:text-[length:var(--filter-fs)]" />{searchText ? <Button type="button" variant="ghost" size="compactIcon" className="absolute right-0 top-1/2 -translate-y-1/2" aria-label="Limpar busca" title="Limpar busca" onClick={() => setSearchText("")}><X /></Button> : null}</div> : null}
               </div>
+              <ListExpandAllToggle ids={filteredTickets.map(ticket => ticket.id)} expanded={openRows} setExpanded={setOpenRows} ariaLabel={{ open: "Recolher todos os tickets", close: "Exibir todos os tickets" }} className="ml-auto" />
             </div>
             {ticketFilters.summary}
             {isLoading ? <p className="py-8 text-center text-sm text-muted-foreground">Carregando tickets...</p> : (

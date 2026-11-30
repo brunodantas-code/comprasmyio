@@ -39,7 +39,7 @@ export function AppTileFace({ appKey, name, tile, mobile = false }: { appKey: st
     <span className={`max-w-full whitespace-normal break-words text-center font-normal leading-none text-[color:var(--tile-inside,currentColor)] ${mobile ? "text-[length:var(--tile-fs-m)]" : "text-[length:var(--tile-fs)]"}`} style={{ ...fontFormatCss(display.format), "--tile-fs": `${display.labelPx}px`, "--tile-fs-m": `${Math.min(display.labelPx - 2, 11)}px`, ...(display.color ? { color: display.color } : {}) } as React.CSSProperties}>{display.name}</span></>;
 }
 
-const APP_NAME_KEYS: Record<string, string> = { Spend: "spend", Supply: "supply", "Finance": "cash_flow", CRM: "crm", Legal: "legal", RH: "rh", "Site Survey": "site_survey", Chamados: "chamados", OpDesk: "chamados", CDE: "cde", Mytosis: "mytosis", Code: "development", Wishlist: "wishlist", Projects: "projects", Indicadores: "indicadores" };
+const APP_NAME_KEYS: Record<string, string> = { "ERP myio": "erp", Spend: "spend", Supply: "supply", "Finance": "cash_flow", CRM: "crm", Legal: "legal", RH: "rh", "Site Survey": "site_survey", Chamados: "chamados", OpDesk: "chamados", CDE: "cde", Mytosis: "mytosis", Code: "development", Wishlist: "wishlist", Projects: "projects", Indicadores: "indicadores" };
 
 /** Small app symbol for lists (e.g. pending groups), keyed by the app display name. */
 export function AppSymbol({ name, className }: { name: string; className?: string }) {

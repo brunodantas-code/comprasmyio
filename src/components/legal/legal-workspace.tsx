@@ -1,6 +1,7 @@
 import { AlertMarker, NumericMarker } from "@/components/cde/numeric-markers";
 import { useAppMenuLayout } from "@/components/cde/cde-menu-type";
 import { AppNavigation } from "@/components/ui/app-navigation";
+import { useAppMenuAccess } from "@/hooks/use-app-menu-access";
 import { useOrderedMenu } from "@/components/cde/menu-order";
 import { CdeButton, CdeNumber, CdeNumberButton, CdeLockIcon } from "@/components/cde/cde-button";
 import { useTableFilters } from "@/components/use-table-filters";
@@ -40,6 +41,7 @@ type Draft = { id: string; title: string; date: string; content: LegalContent; m
 export function LegalWorkspace({ initialRecordId }: { initialRecordId?: string }) {
   const ml = useAppMenuLayout("Legal");
   const orderedTabs = useOrderedMenu('Legal', 'Barra inferior', tabs);
+  const menu = useAppMenuAccess("legal");
   const { data: records } = useSuspenseQuery(legalRecordsOptions); const qc=useQueryClient();
   const [category,setCategory]=useState<LegalCategory>('minutes'); const [ascending,setAscending]=useState(false);
   const [expanded,setExpanded]=useState<Set<string>>(new Set(initialRecordId ? [initialRecordId] : [])); const [draft,setDraft]=useState<Draft|null>(null); const [deleting,setDeleting]=useState<RecordRow|null>(null);
@@ -143,6 +145,18 @@ export function LegalWorkspace({ initialRecordId }: { initialRecordId?: string }
     }catch(e){if(!recordSaved && newAttachmentPaths.length)await supabase.storage.from('legal-attachments').remove(newAttachmentPaths);if(uploaded.length)await supabase.storage.from('legal-documents').remove(uploaded);toast.error(e instanceof Error?e.message:'Não foi possível salvar');}finally{setBusy(false);}
   }
   async function remove() {if(!deleting)return;setBusy(true);try{const content=parseLegalContent(deleting.content);const attachmentPaths=[...(content.attachments??[]),...content.subjects.flatMap(s=>s.attachments??[])].map(a=>a.path);if(attachmentPaths.length){const removed=await supabase.storage.from('legal-attachments').remove(attachmentPaths);if(removed.error)throw removed.error;}const {error}=await supabase.from('legal_records').delete().eq('id',deleting.id).select('id').single();if(error)throw error;const paths=[deleting.pdf_path,deleting.file_path].filter((p):p is string=>Boolean(p));if(paths.length)await supabase.storage.from('legal-documents').remove(paths);await qc.invalidateQueries({queryKey:['pending-actions']});await qc.invalidateQueries({queryKey:['legal-records']});setDeleting(null);toast.success('Excluído');}catch(e){toast.error(e instanceof Error?e.message:'Não foi possível excluir');}finally{setBusy(false);}}
+  const visibleTabs = menu.isPending ? orderedTabs : orderedTabs.filter((item) => menu.canAccess(item.value));
+  if (!menu.isPending && !menu.canAccess(category)) {
+    const first = visibleTabs[0];
+    return <>
+      <main className={`mx-auto max-w-5xl px-4 pb-28 pt-6 sm:px-6 ${ml.main}`}>
+        <section className="erp-screen-block">
+          <p className="text-sm text-muted-foreground">Você não tem acesso a esta tela. Peça a liberação ao Admin do ERP.</p>
+          {first ? <Button className="mt-3" onClick={() => setCategory(first.value as LegalCategory)}>Ir para {first.label}</Button> : null}
+        </section>
+      </main>
+    </>;
+  }
   return <>
     <main className={`mx-auto max-w-5xl px-4 pb-28 pt-6 sm:px-6 ${ml.main}`}>
       <section className="erp-screen-block">
@@ -155,7 +169,7 @@ export function LegalWorkspace({ initialRecordId }: { initialRecordId?: string }
 
       </section>
     </main>
-    <AppNavigation className={ml.nav} aria-label="Navegação do Legal"><div className={`mx-auto grid max-w-lg grid-cols-3 rounded-[1.75rem] border border-border bg-card/95 p-1.5 shadow-xl backdrop-blur ${ml.grid}`}>{orderedTabs.map(({value,label,icon:Icon})=><Button key={value} variant="ghost" className={`h-auto min-w-0 rounded-[1.35rem] p-0 ${category===value?'!bg-primary/15 !text-primary':'!text-muted-foreground'}`} aria-current={category===value?'page':undefined} onClick={()=>{setCategory(value);legalFilters.clear();}}><span className="flex min-h-14 flex-col items-center justify-center gap-1 px-1"><span className="menu-icon"><Icon className="h-5 w-5"/></span><span className="text-[10px] font-semibold">{label}</span></span></Button>)}</div></AppNavigation>
+    <AppNavigation className={ml.nav} aria-label="Navegação do Legal"><div className={`mx-auto grid max-w-lg grid-cols-3 rounded-[1.75rem] border border-border bg-card/95 p-1.5 shadow-xl backdrop-blur ${ml.grid}`}>{visibleTabs.map(({value,label,icon:Icon})=><Button key={value} variant="ghost" className={`h-auto min-w-0 rounded-[1.35rem] p-0 ${category===value?'!bg-primary/15 !text-primary':'!text-muted-foreground'}`} aria-current={category===value?'page':undefined} onClick={()=>{setCategory(value);legalFilters.clear();}}><span className="flex min-h-14 flex-col items-center justify-center gap-1 px-1"><span className="menu-icon"><Icon className="h-5 w-5"/></span><span className="text-[10px] font-semibold">{label}</span></span></Button>)}</div></AppNavigation>
     <Dialog open={Boolean(draft)} onOpenChange={open=>{if(!open&&!busy)setDraft(null);}}><DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-3xl"><DialogHeader><DialogTitle>{draft?.original?'Editar':minutes?'Nova ata':category==='contracts'?'Novo contrato':'Novo documento padrão'}</DialogTitle></DialogHeader>{draft?<div className="space-y-5">
       <div className="space-y-2"><Label htmlFor="legal-title">Título</Label><Input id="legal-title" value={draft.title} onChange={e=>setDraft({...draft,title:e.target.value,content:clearLegalSignatures(draft.content)})}/></div>
       {minutes ? <div className="flex flex-wrap items-end gap-3"><div className="space-y-2"><Label htmlFor="legal-meeting-type">Tipo de reunião</Label><Select value={draft.meetingType} onValueChange={value => { if(value === 'internal' || value === 'client') setDraft({...draft,meetingType:value,confidential:legalMinutesConfidentiality(value,draft.confidential)}); }}><SelectTrigger id="legal-meeting-type"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="internal">Interna</SelectItem><SelectItem value="client">Cliente</SelectItem></SelectContent></Select></div>{currentUser?.isAdmin && draft.meetingType==='internal' ? <div className="space-y-2"><Label htmlFor="legal-confidentiality">Visibilidade</Label><Select value={draft.confidential?'confidential':'public'} onValueChange={value=>setDraft({...draft,confidential:value==='confidential'})}><SelectTrigger id="legal-confidentiality"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="public">Pública</SelectItem><SelectItem value="confidential">Confidencial</SelectItem></SelectContent></Select></div>:null}</div> : null}
