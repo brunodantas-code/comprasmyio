@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
+import { shortPersonName } from "@/lib/person-name";
 
 type AccessUserRowProps = {
   name: string;
@@ -22,11 +23,11 @@ export function AccessUserRow({ name, email, badges, leading, controls, details,
           <div className="min-w-0">
             <div className="flex min-w-0 items-center gap-2">
               {onNameClick ? (
-                <button type="button" onClick={onNameClick} className="min-w-0 truncate text-left text-sm font-medium">
-                  {name}
+                <button type="button" onClick={onNameClick} title={name} className="w-fit min-w-0 truncate text-left text-sm font-medium">
+                  {shortPersonName(name)}
                 </button>
               ) : (
-                <p className="min-w-0 truncate text-sm font-medium">{name}</p>
+                <p className="min-w-0 truncate text-sm font-medium" title={name}>{shortPersonName(name)}</p>
               )}
               {badges ? <div className="flex min-w-0 items-center gap-2 overflow-x-auto [&>*]:shrink-0">{badges}</div> : null}
             </div>

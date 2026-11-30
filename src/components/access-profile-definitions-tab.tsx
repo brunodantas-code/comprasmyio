@@ -132,13 +132,12 @@ export function AccessProfileDefinitionsTab() {
       <CardContent>
         {isLoading ? <p className="text-sm text-muted-foreground">Carregando...</p> : (
           <Table>
-            <TableHeader><TableRow><TableHead>Nome</TableHead><TableHead>Acessos</TableHead><TableHead aria-label="Situação" /><TableHead aria-label="Ações" /></TableRow></TableHeader>
+            <TableHeader><TableRow><TableHead>Nome</TableHead><TableHead>Acessos</TableHead><TableHead aria-label="Ações" /></TableRow></TableHeader>
             <TableBody>{definitions.map((definition) => (
               <TableRow key={definition.code}>
                 <TableCell className="font-medium">{definition.name}</TableCell>
                 <TableCell>{definition.base_profile === "admin" ? "Todos" : `${definition.permissions.size} selecionados`}</TableCell>
-                <TableCell><AccessActiveToggle active={definition.active} disabled={toggle.isPending} label={`Ativo: ${definition.name}`} onCheckedChange={(active) => toggle.mutate({ code: definition.code, active })} /></TableCell>
-                <TableCell><div className="flex items-center justify-end gap-1"><ProfileDialog requestTypes={requestTypes} definition={definition} title="Editar Perfil de Acesso" saving={update.isPending} onSave={(name, permissions, allowedRequestTypes) => update.mutateAsync({ code: definition.code, name, permissions, allowedRequestTypes })} /><DeleteProfileDialog definition={definition} definitions={definitions} deleting={remove.isPending} onDelete={(reallocations) => remove.mutateAsync({ code: definition.code, reallocations })} /></div></TableCell>
+                <TableCell><div className="flex items-center justify-end gap-3"><AccessActiveToggle active={definition.active} disabled={toggle.isPending} label={`Ativo: ${definition.name}`} onCheckedChange={(active) => toggle.mutate({ code: definition.code, active })} /><ProfileDialog requestTypes={requestTypes} definition={definition} title="Editar Perfil de Acesso" saving={update.isPending} onSave={(name, permissions, allowedRequestTypes) => update.mutateAsync({ code: definition.code, name, permissions, allowedRequestTypes })} /><DeleteProfileDialog definition={definition} definitions={definitions} deleting={remove.isPending} onDelete={(reallocations) => remove.mutateAsync({ code: definition.code, reallocations })} /></div></TableCell>
               </TableRow>
             ))}</TableBody>
           </Table>

@@ -1033,3 +1033,6 @@
 - [x] Legal: Admin pode classificar ata interna como Pública/Confidencial; todos os assuntos novos herdam a confidencialidade, com proteção de acesso.
 - [x] Exibir/Recolher tudo: controle compartilhado no topo direito de Solicitações, Approvals, Comprovantes Spend, Clientes, Legal e tabelas de cadastro; Spend 10/10, Projetos 0→8 e Legal 61→355 conferidos; 3 testes do controle passaram. Falta publicar.
 - [x] Spend/Supply: observações compostas por grupo de despesas; approvals 202611250002 (seis comprovantes) e 202611250003 (três despesas sem comprovante) corrigidos e auditados, sem alterar valores/decisões/anexos. Relatórios reais conferidos, 12 testes passaram e build OK.
+- [ ] Acessos: nomes muito extensos exibem só nome + último sobrenome para não sobrepor Ativo/Inativo.
+- [ ] Acessos › Perfis cadastrados: consolidar Ativo/Inativo, lápis e lixeira na mesma linha.
+- [ ] Acessos: replicar a estrutura de menus/submenus do Supply em todos os apps; usuários Ativos de apps fora do Supply começam com todos os checkboxes marcados.
