@@ -7,6 +7,7 @@ import { GripVertical } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { CdeCategoryNameContext } from "./cde-category-name";
+import { Button } from "@/components/ui/button";
 
 /** Display order of CDE categories/subcategories; numbers are derived from position. */
 export type CdeOrder = { cats: string[]; subs: Record<string, string[]>; titles?: Record<string, string> };
@@ -67,9 +68,9 @@ export function useCdeOrder(defaults: CdeOrder) {
 }
 
 const grip = (props: Record<string, unknown>, label: string) => (
-  <button type="button" {...props} aria-label={`Arrastar ${label}`} title="Arrastar para reordenar" className="flex shrink-0 cursor-grab touch-none items-center text-primary active:cursor-grabbing">
+  <Button cdeIgnore variant="ghost" size="compactIcon" type="button" {...props} aria-label={`Arrastar ${label}`} title="Arrastar para reordenar" className="flex shrink-0 cursor-grab touch-none items-center text-primary active:cursor-grabbing">
     <GripVertical className="h-4 w-4" />
-  </button>
+  </Button>
 );
 
 function SortableItem({ id, label, children }: { id: string; label: string; children: (handle: ReactNode) => ReactNode }) {

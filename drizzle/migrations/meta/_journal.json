@@ -2367,6 +2367,13 @@
       "when": 1796079212823,
       "tag": "0337_add_transaction_allocation_fields",
       "breakpoints": true
+    },
+    {
+      "idx": 338,
+      "version": "7",
+      "when": 1796080507199,
+      "tag": "0338_cde_bank_logo_access",
+      "breakpoints": true
     }
   ]
 }

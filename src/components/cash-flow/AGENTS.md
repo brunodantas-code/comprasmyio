@@ -4,3 +4,5 @@
 - Loose transactions carry optional cost-center/project/client allocation; project selection inherits its client, and empty batch fields preserve existing values.
 - Caixa, Contas a pagar, Liquidação e Conciliação share FinanceFullscreenButton/useFinanceFullscreen at the title's upper-right; expanded tables remove the bottom cap, and Conciliação keeps its toolbar and column headers fixed during vertical scrolling.
 - Caixa groups only identical fee descriptions on the same date and bank account for display; the group shows count/total and expands to original transactions, preserving IDs, values, classification, reconciliation and batch actions.
+
+- Finance transaction rule shortcuts reuse the De-Para editor; exact amounts persist as equal inclusive bounds so existing database matching remains authoritative.

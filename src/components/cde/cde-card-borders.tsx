@@ -18,6 +18,7 @@ import { CdeCategoryHeader } from "./cde-category-header";
 import { CdeButton, useCdeStandards, useCdeSwatchStyle } from "./cde-button";
 import { CARD_BORDER_APPS, CARD_BORDER_COLORS, CARD_BORDER_EDGES, CARD_BORDER_GROUP, CARD_BORDER_MODES, DEFAULT_CARD_BORDER, parseCardBorders, type CardBorderApp, type CardBorderConfig, type CardBorderRule } from "./card-border-config";
 import { useAppDisplayName } from "./app-order-config";
+import { CdeBankLogos } from "./cde-bank-logos";
 
 export function CdeCardBorders({ number, handle }: { number: number; handle?: React.ReactNode }) {
   const nameOf = useAppDisplayName();
@@ -35,6 +36,7 @@ export function CdeCardBorders({ number, handle }: { number: number; handle?: Re
   const rule = config[app] ?? DEFAULT_CARD_BORDER;
   const change = (next: Partial<CardBorderRule>) => setDraft({ ...config, [app]: { ...rule, ...next } });
   const values = new Map<string, string>();
+  if (rule.mode === "uniform") values.set("*", "Todos os cards");
   if (app === "indicadores" && indicators.data) {
     const data = indicators.data;
     if (rule.mode === "department") data.objectives.forEach(o => { const value = indicatorDepartment(o.id, data.objectives); values.set(value, value); });
@@ -56,8 +58,8 @@ export function CdeCardBorders({ number, handle }: { number: number; handle?: Re
   const colors = rule.mode === "none" ? {} : rule.colors[rule.mode] ?? {};
   Object.keys(colors).forEach(key => { if (!values.has(key)) values.set(key, key); });
   const rows = [...values].sort((a, b) => a[1].localeCompare(b[1], "pt-BR"));
-  const loading = app === "indicadores" ? indicators.isLoading : crm.isLoading;
-  const error = app === "indicadores" ? indicators.isError : crm.isError;
+  const loading = app === "indicadores" ? indicators.isLoading : app === "crm" ? crm.isLoading : false;
+  const error = app === "indicadores" ? indicators.isError : app === "crm" ? crm.isError : false;
   async function save() {
     if (!draft) return;
     setSaving(true);
@@ -86,8 +88,8 @@ export function CdeCardBorders({ number, handle }: { number: number; handle?: Re
         
       </div>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <div><Label>Aplicativo</Label><Select value={app} onValueChange={v => { const choice = CARD_BORDER_APPS.find(a => a.key === v); if (choice) setApp(choice.key); }} disabled={saving}><SelectTrigger aria-label="Aplicativo das bordas"><SelectValue /></SelectTrigger><SelectContent>{CARD_BORDER_APPS.map(a => <SelectItem key={a.key} value={a.key}>{nameOf(a.key) || a.label}</SelectItem>)}</SelectContent></Select></div>
-        <div><Label>Classificação</Label><Select value={rule.mode} onValueChange={v => { const choice = CARD_BORDER_MODES.find(m => m.key === v); if (choice) change({ mode: choice.key }); }} disabled={saving}><SelectTrigger aria-label="Classificação das bordas"><SelectValue /></SelectTrigger><SelectContent>{CARD_BORDER_MODES.map(m => <SelectItem key={m.key} value={m.key} disabled={app === "crm" && m.key === "department"}>{m.label}</SelectItem>)}</SelectContent></Select></div>
+        <div><Label>Aplicativo</Label><Select value={app} onValueChange={v => { const choice = CARD_BORDER_APPS.find(a => a.key === v); if (choice) setApp(choice.key); }} disabled={saving}><SelectTrigger aria-label="Aplicativo das bordas"><SelectValue /></SelectTrigger><SelectContent>{CARD_BORDER_APPS.map(a => <SelectItem key={a.key} value={a.key}>{a.key === "indicadores" || a.key === "crm" ? nameOf(a.key) || a.label : a.label}</SelectItem>)}</SelectContent></Select></div>
+        <div><Label>Classificação</Label><Select value={rule.mode} onValueChange={v => { const choice = CARD_BORDER_MODES.find(m => m.key === v); if (choice) change({ mode: choice.key }); }} disabled={saving}><SelectTrigger aria-label="Classificação das bordas"><SelectValue /></SelectTrigger><SelectContent>{CARD_BORDER_MODES.map(m => <SelectItem key={m.key} value={m.key} disabled={m.key !== "none" && m.key !== "uniform" && (!(app === "crm" || app === "indicadores") || app === "crm" && m.key === "department")}>{m.label}</SelectItem>)}</SelectContent></Select></div>
         <div><Label>Posição da borda</Label><Select value={rule.edge} onValueChange={v => { const choice = CARD_BORDER_EDGES.find(e => e.key === v); if (choice) change({ edge: choice.key }); }} disabled={saving || rule.mode === "none"}><SelectTrigger aria-label="Posição da borda"><SelectValue /></SelectTrigger><SelectContent>{CARD_BORDER_EDGES.map(e => <SelectItem key={e.key} value={e.key}>{e.label}</SelectItem>)}</SelectContent></Select></div>
         <div><Label>Espessura</Label><Select value={String(rule.width)} onValueChange={v => change({ width: Number(v) })} disabled={saving || rule.mode === "none"}><SelectTrigger aria-label="Espessura da borda"><SelectValue /></SelectTrigger><SelectContent>{[1, 2, 3, 4].map(n => <SelectItem key={n} value={String(n)}>{n} px</SelectItem>)}</SelectContent></Select></div>
       </div>
@@ -103,5 +105,6 @@ export function CdeCardBorders({ number, handle }: { number: number; handle?: Re
         <div className="space-y-2"><Label>Prévia</Label><div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{rows.slice(0, 6).map(([key, label]) => <Card key={key} classification={{ app, [rule.mode]: key }} classificationPreview={config} className="h-24 min-w-0"><CardContent className="flex h-full min-w-0 items-center p-4 sm:p-4"><span className="truncate text-sm" title={label}>{label}</span></CardContent></Card>)}</div></div>
       </>}
     </CdeSection>}
+    {open && <CdeBankLogos />}
   </section>;
 }

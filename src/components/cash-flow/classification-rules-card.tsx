@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Pencil, Plus, Trash2, Wand2 } from "lucide-react";
+import { Pencil, Plus, Save, Trash2, Wand2, WandSparkles } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -10,11 +10,11 @@ import { Switch } from "@/components/ui/switch";
 import { MoneyInput } from "@/components/ui/money-input";
 import { SearchableSelect } from "@/components/ui/searchable-select";
 import { filterCodeUsers as filterAccountOptions } from "@/lib/code-user-search";
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { RegistrationCard } from "@/components/registration-card";
 import { Account, BRL, accountLabel } from "./shared";
-import type { ClassificationRule } from "./classification-rules";
+import { ruleAmountBounds, type ClassificationRule } from "./classification-rules";
 import { useTextCaseChoice } from "@/hooks/use-text-case-choice";
 import { SpendTextCaseToggle } from "@/components/spend/text-case-toggle";
 import { spendDescription } from "@/components/spend/text-case";
@@ -53,22 +53,30 @@ export function ClassificationRulesCard({ accounts, userId }: { accounts: Accoun
   </RegistrationCard>;
 }
 
-function RuleDialog({ rule, accounts, userId, onClose, onDone }: { rule: ClassificationRule | null; accounts: Account[]; userId: string; onClose: () => void; onDone: () => void }) {
-  const [text, setText] = useState(rule?.match_text ?? ""); const [accountId, setAccountId] = useState(rule?.account_id ?? "");
-  const [min, setMin] = useState(rule?.amount_min != null ? String(rule.amount_min) : ""); const [max, setMax] = useState(rule?.amount_max != null ? String(rule.amount_max) : ""); const [note, setNote] = useState(rule?.note ?? "");
+export function CreateTransactionRuleButton({ transaction, accounts, userId }: { transaction: { description: string; amount: number; account_id: string | null }; accounts: Account[]; userId: string }) {
+  const [open, setOpen] = useState(false);
+  const qc = useQueryClient();
+  return <><Button variant="ghost" size="compactIcon" title="Criar alocação De-Para" aria-label={`Criar alocação De-Para para ${transaction.description}`} onClick={() => setOpen(true)}><WandSparkles /></Button>{open ? <RuleDialog rule={null} initial={{ text: transaction.description, exact: String(Math.abs(transaction.amount)), accountId: transaction.account_id ?? "" }} accounts={accounts} userId={userId} onClose={() => setOpen(false)} onDone={() => { setOpen(false); void qc.invalidateQueries({ queryKey: ["cash-flow-rules"] }); }} /> : null}</>;
+}
+
+function RuleDialog({ rule, accounts, userId, onClose, onDone, initial }: { rule: ClassificationRule | null; accounts: Account[]; userId: string; onClose: () => void; onDone: () => void; initial?: { text: string; exact: string; accountId: string } }) {
+  const isExact = rule?.amount_min != null && rule.amount_max != null && Number(rule.amount_min) === Number(rule.amount_max);
+  const [text, setText] = useState(rule?.match_text ?? initial?.text ?? ""); const [accountId, setAccountId] = useState(rule?.account_id ?? initial?.accountId ?? "");
+  const [exact, setExact] = useState(isExact ? String(rule?.amount_min) : initial?.exact ?? "");
+  const [min, setMin] = useState(!isExact && rule?.amount_min != null ? String(rule.amount_min) : ""); const [max, setMax] = useState(!isExact && rule?.amount_max != null ? String(rule.amount_max) : ""); const [note, setNote] = useState(rule?.note ?? "");
   const save = useMutation({ mutationFn: async () => {
-    const row = { match_text: text.trim(), account_id: accountId, amount_min: min && Number(min) > 0 ? Number(min) : null, amount_max: max && Number(max) > 0 ? Number(max) : null, note: note.trim() || null };
-    if (row.amount_min != null && row.amount_max != null && row.amount_min > row.amount_max) throw new Error("O valor mínimo não pode ser maior que o máximo.");
-    const { error } = rule ? await supabase.from("cash_flow_classification_rules").update(row).eq("id", rule.id) : await supabase.from("cash_flow_classification_rules").insert({ ...row, created_by: userId });
+    const row = { match_text: text.trim(), account_id: accountId, ...ruleAmountBounds(min, exact, max), note: note.trim() || null };
+    const { error } = rule ? await supabase.from("cash_flow_classification_rules").update(row).eq("id", rule.id).select("id").single() : await supabase.from("cash_flow_classification_rules").insert({ ...row, created_by: userId }).select("id").single();
     if (error) throw error;
   }, onSuccess: () => { toast.success("Regra salva"); onDone(); }, onError: (e: Error) => toast.error(e.message) });
-  return <Dialog open onOpenChange={(o) => !o && onClose()}><DialogContent><DialogHeader><DialogTitle>{rule ? "Editar regra" : "Nova regra De-Para"}</DialogTitle><DialogDescription>Ex.: "GOL LINHAS" → Passagens Aéreas. Para o mesmo fornecedor com destinos diferentes, informe a faixa de valor.</DialogDescription></DialogHeader>
-    <div className="grid gap-3 sm:grid-cols-2">
-      <div className="space-y-1 sm:col-span-2"><Label htmlFor="rule-text">Fornecedor / texto do extrato</Label><Input id="rule-text" value={text} onChange={(e) => setText(e.target.value)} placeholder="Trecho que aparece na descrição" /></div>
-      <div className="space-y-1 sm:col-span-2"><Label>Plano de Contas</Label><SearchableSelect aria-label="Plano de Contas" value={accountId} onChange={setAccountId} options={accounts.map((a) => ({ value: a.id, label: accountLabel(a) }))} optionFilter={filterAccountOptions} placeholder="Selecionar conta" emptyText="Nenhuma conta encontrada" clearable={false} /></div>
-      <div className="space-y-1"><Label>Valor mínimo (opcional)</Label><MoneyInput value={min} onChange={setMin} /></div>
-      <div className="space-y-1"><Label>Valor máximo (opcional)</Label><MoneyInput value={max} onChange={setMax} /></div>
-      <div className="space-y-1 sm:col-span-2"><Label htmlFor="rule-note">Observação</Label><Input id="rule-note" value={note} onChange={(e) => setNote(e.target.value)} placeholder="Ex.: Honorários mensais" /></div>
+  return <Dialog open onOpenChange={(o) => !o && onClose()}><DialogContent className="max-w-3xl grid-cols-[minmax(0,1fr)]" topActions={<Button variant="ghost" size="compactIcon" title="Salvar regra De-Para" aria-label="Salvar regra De-Para" disabled={text.trim().length < 2 || !accountId || save.isPending} onClick={() => save.mutate()}><Save /></Button>}><DialogHeader><DialogTitle>{rule ? "Editar regra" : "Nova regra De-Para"}</DialogTitle><DialogDescription>Fornecedor → Plano de Contas</DialogDescription></DialogHeader>
+    <div className="grid min-w-0 gap-3 sm:grid-cols-3">
+      <div className="min-w-0 space-y-1 sm:col-span-3"><Label htmlFor="rule-text">Fornecedor / texto do extrato</Label><Input id="rule-text" value={text} onChange={(e) => setText(e.target.value)} placeholder="Trecho que aparece na descrição" /></div>
+      <div className="min-w-0 space-y-1 sm:col-span-3"><Label>Plano de Contas</Label><SearchableSelect aria-label="Plano de Contas" value={accountId} onChange={setAccountId} options={accounts.map((a) => ({ value: a.id, label: accountLabel(a) }))} optionFilter={filterAccountOptions} placeholder="Selecionar conta" emptyText="Nenhuma conta encontrada" clearable={false} /></div>
+      <div className="min-w-0 space-y-1"><Label htmlFor="rule-min">Valor mínimo (opcional)</Label><MoneyInput id="rule-min" value={min} onChange={(v) => { setMin(v); setExact(""); }} /></div>
+      <div className="min-w-0 space-y-1"><Label htmlFor="rule-exact">Valor exato</Label><MoneyInput id="rule-exact" value={exact} onChange={(v) => { setExact(v); setMin(""); setMax(""); }} /></div>
+      <div className="min-w-0 space-y-1"><Label htmlFor="rule-max">Valor máximo (opcional)</Label><MoneyInput id="rule-max" value={max} onChange={(v) => { setMax(v); setExact(""); }} /></div>
+      <div className="min-w-0 space-y-1 sm:col-span-3"><Label htmlFor="rule-note">Observação</Label><Input id="rule-note" value={note} onChange={(e) => setNote(e.target.value)} placeholder="Ex.: Honorários mensais" /></div>
     </div>
-    <DialogFooter><Button disabled={text.trim().length < 2 || !accountId || save.isPending} onClick={() => save.mutate()}>Salvar</Button></DialogFooter></DialogContent></Dialog>;
+    </DialogContent></Dialog>;
 }

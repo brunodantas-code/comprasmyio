@@ -9,6 +9,7 @@ import { BRL, formatDate, isPostingAccount } from "./shared";
 import { stageLabel, suggestMatches, type BankMovement, type SettlementPayable } from "./settlement-rules";
 import { useSettlementPayables } from "./settlement-tab";
 import { BatchClassify, ClassifyTransaction, ReconcileDialog, SelectSimilarButton, type Transaction } from "./cash-register-tab";
+import { CreateTransactionRuleButton } from "./classification-rules-card";
 import { useCashFlowAccounts } from "./chart-of-accounts-tab";
 import { Checkbox } from "@/components/ui/checkbox";
 import { useTableFilters } from "@/components/use-table-filters";
@@ -76,12 +77,12 @@ export function ReconciliationTab({ userId }: { userId: string }) {
         <TableBody>{rows.map(({ movement: m, matches }) => <TableRow key={m.id}>
           <TableCell><Checkbox aria-label={`Selecionar ${m.description}`} checked={selected.has(m.id)} onCheckedChange={v => toggle(m.id, !!v)} /></TableCell>
           <TableCell>{formatDate(m.posted_at)}</TableCell>
-          <TableCell className="max-w-64 whitespace-normal">{m.description}<SelectSimilarButton description={m.description} onSelect={() => setSelected(current => new Set([...current, ...visible.filter(other => other.description.trim().toLocaleLowerCase("pt-BR") === m.description.trim().toLocaleLowerCase("pt-BR")).map(other => other.id)]))} /></TableCell>
+          <TableCell className="max-w-64 whitespace-normal">{m.description}</TableCell>
           <TableCell>{accountName(m)}</TableCell>
           <TableCell className="min-w-40"><TransactionAllocationSummary transaction={m} options={allocation} /></TableCell>
-          <TableCell className="text-right font-semibold">{BRL.format(Number(m.amount))}</TableCell>
+          <TableCell className={`text-right font-semibold ${m.amount < 0 ? "text-destructive" : "text-primary"}`}>{BRL.format(Number(m.amount))}</TableCell>
           <TableCell>{matches.length ? <div className="space-y-1">{matches.slice(0, 3).map((p) => <div key={p.id} className="flex items-center gap-2"><span className="min-w-0 text-sm"><span className="font-medium">{p.approval_number ?? p.item_name}</span> <span className="text-xs text-muted-foreground">· {stageLabel(p)}</span></span><Button size="compactIcon" variant="ghost" disabled={confirm.isPending} onClick={() => confirm.mutate({ m, p })} title="Confirmar conciliação" aria-label={`Conciliar com ${p.approval_number ?? p.item_name}`}><Link2 className="h-4 w-4" /></Button></div>)}</div> : <span className="text-sm text-muted-foreground">Sem correspondência</span>}</TableCell>
-          <TableCell><div className="flex items-center gap-1"><ClassifyTransaction transaction={m} accounts={postingAccounts} allocation={allocation} onDone={refresh} />{m.amount < 0 && <ReconcileDialog transaction={m} payables={payables.filter(p => !["cancelado", "conciliado"].includes(p.status))} userId={userId} />}</div></TableCell>
+          <TableCell><div className="flex items-center gap-1"><SelectSimilarButton description={m.description} onSelect={() => setSelected(current => new Set([...current, ...visible.filter(other => other.description.trim().toLocaleLowerCase("pt-BR") === m.description.trim().toLocaleLowerCase("pt-BR")).map(other => other.id)]))} /><CreateTransactionRuleButton transaction={m} accounts={postingAccounts} userId={userId} /><ClassifyTransaction transaction={m} accounts={postingAccounts} allocation={allocation} onDone={refresh} />{m.amount < 0 && <ReconcileDialog transaction={m} payables={payables.filter(p => !["cancelado", "conciliado"].includes(p.status))} userId={userId} />}</div></TableCell>
         </TableRow>)}</TableBody></Table>}
       </div>
     </section>

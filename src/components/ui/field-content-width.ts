@@ -24,11 +24,13 @@ export function useFieldContentWidth<T extends HTMLElement>(ref: RefObject<T | n
       context.font = `${font.fontStyle} ${font.fontWeight} ${font.fontSize} ${font.fontFamily}`;
       const native = field instanceof HTMLInputElement;
       const values = native ? [field.value || field.placeholder || (field instanceof HTMLInputElement && field.type === 'number' ? '0' : '          ')] : texts;
-      const valueTexts = field instanceof HTMLInputElement && field.type === 'password' ? values.map(text => '•'.repeat(text.length)) : values;
+      // Native dates render locale separators and segmented padding, not the ISO value.
+      const dateTexts = native && field.type === 'date' ? [...values, '30 / 11 / 2026', '11 / 30 / 2026'] : values;
+      const valueTexts = field instanceof HTMLInputElement && field.type === 'password' ? dateTexts.map(text => '•'.repeat(text.length)) : dateTexts;
       const own = getComputedStyle(field);
       const px = (value: string) => Number.parseFloat(value) || 0;
       const padding = px(own.paddingLeft) + px(own.paddingRight) + px(own.borderLeftWidth) + px(own.borderRightWidth);
-      const controls = native ? (field instanceof HTMLInputElement && ['date', 'month', 'time', 'number'].includes(field.type) ? 28 : 2) : 48 + px(font.paddingLeft) + px(font.paddingRight);
+      const controls = native ? (field.type === 'date' ? Math.max(44, px(font.fontSize) * 2.75) : ['month', 'time', 'number'].includes(field.type) ? Math.max(28, px(font.fontSize) * 1.75) : 2) : 48 + px(font.paddingLeft) + px(font.paddingRight);
       const width = contentFieldWidth(valueTexts, text => context.measureText(text).width, padding + controls);
       field.style.setProperty('width', `${Math.max(width, controls + padding)}px`, 'important');
       field.style.setProperty('max-width', '100%', 'important');

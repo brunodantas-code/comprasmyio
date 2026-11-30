@@ -35,3 +35,5 @@
 - Select, SearchableSelect and Command share dropdown-search for tolerant matching; search never changes selected values, disabled options, callbacks or CDE appearance. Select filters keep items mounted for Radix selected-text continuity and reset only the query on close.
 - Input with a datalist uses InputSuggestions to filter the existing authorized suggestions while keeping free-text entry and original change handlers; native select sites use the shared searchable field instead.
 - A tag inside a button keeps the surrounding cell's font size (`--td-fs`): the CDE action standard's font never paints a nested tag, so tags in the same column stay the same size whether or not they open a dialog.
+
+- Native date field widths measure localized segmented text plus a font-scaled calendar slot, preserving the CDE font and preventing icon overlap.

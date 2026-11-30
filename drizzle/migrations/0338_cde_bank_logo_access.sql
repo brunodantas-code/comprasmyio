@@ -1,0 +1,3 @@
+CREATE POLICY cde_bank_logos_read ON storage.objects FOR SELECT TO authenticated USING (bucket_id = 'cde-bank-logos');
+CREATE POLICY cde_bank_logos_insert ON storage.objects FOR INSERT TO authenticated WITH CHECK (bucket_id = 'cde-bank-logos' AND owner_id = auth.uid()::text AND public.is_erp_admin(auth.uid()));
+CREATE POLICY cde_bank_logos_delete ON storage.objects FOR DELETE TO authenticated USING (bucket_id = 'cde-bank-logos' AND public.is_erp_admin(auth.uid()));

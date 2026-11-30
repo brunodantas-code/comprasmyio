@@ -1,5 +1,13 @@
 import { expect, it } from "vitest";
-import { parseCardBorders, resolveCardBorder } from "./card-border-config";
+import { cardBorderAppForPath, parseCardBorders, resolveCardBorder } from "./card-border-config";
+
+it("aplica bordas gerais ao Caixa e aos demais apps preservando escolhas específicas", () => {
+  const config = parseCardBorders(JSON.stringify({ all: { mode: "uniform", edge: "all", width: 3, colors: { uniform: { '*': "verde" } } }, 'cash-flow': { mode: "uniform", edge: "left", width: 2, colors: { uniform: { '*': "preto" } } } }));
+  expect(resolveCardBorder(config, { app: "cash-flow" })).toEqual({ color: "preto", edge: "left", width: 2 });
+  expect(resolveCardBorder(config, { app: "spend" })).toEqual({ color: "verde", edge: "all", width: 3 });
+  expect(cardBorderAppForPath("/cash-flow")).toBe("cash-flow");
+  expect(cardBorderAppForPath("/okrs-e-kpis")).toBe("indicadores");
+});
 
 const raw = JSON.stringify({ indicadores: { mode: "department", edge: "top", width: 2, colors: { department: { Comercial: "verde", Financeiro: "roxo" }, responsible: { user: "escuro" } } } });
 it("preserva o padrão quando não há escolha ou correspondência", () => {

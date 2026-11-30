@@ -1,3 +1,11 @@
+- [x] Finance Caixa: restaurar lista compacta no padrão Code, com agrupamento sem aumentar linhas nem exigir rolagem horizontal.
+- [x] Finance Conciliação: valores negativos em vermelho, no padrão Caixa.
+- [x] Site Survey: alinhar ícones, número da visita e cliente na mesma linha sem sobreposição.
+- [x] ERP: calendário sem sobreposição ao texto da data no campo do print de 20:15.
+- [x] Finance: corrigir botão indicado no print de 20:14.
+- [x] Caixa/CDE: logomarcas oficiais nos cards de saldo e envio de PNG/JPEG no CDE.
+- [x] CDE item 7: customização das bordas dos cards do Caixa e dos demais apps.
+- [x] Finance: semelhantes na coluna Ações de Caixa/Conciliação; criar De-Para com descrição e Valor exato preenchidos, mantendo faixa opcional.
 - [x] Finance Caixa: tarifas com descrição idêntica no mesmo dia e conta consolidadas visualmente com total, quantidade e seta; grupo real de 30/11 mostrou 5 lançamentos e R$ 2,50, revelou exatamente 5 originais e selecionou o grupo em lote sem alterar o extrato; 4 testes passaram.
 - [x] Finance: expansão em Caixa, Contas a pagar, Liquidação e Conciliação com o botão no canto superior direito, no padrão Plano de Contas; abrir, fechar e Escape conferidos nas quatro telas, sem erros.
 - [x] Finance: Conciliação expandida sem limite inferior, com barra de ferramentas e cabeçalho das colunas fixos e rolagem até a última linha; conferido no navegador.
