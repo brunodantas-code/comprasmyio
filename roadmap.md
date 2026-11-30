@@ -1,3 +1,4 @@
+- [x] Supply Armazém › Capacidade de produção: no celular, cards internos descem para baixo do título Dispositivo e ocupam a largura toda do card mãe com pequena margem lateral; nomes de componentes deixam de quebrar. Conferido em 393 px e desktop 1280 px; build OK.
 - [x] Supply Solicitações/Approvals: respiro de 12 px entre cards; última linha sem borda inferior duplicada, somente contorno do card. Pedido real conferido em 393/1440 px; build OK.
 - [x] Supply: alertas de prazo e previsão ao lado das datas no Desktop e Mobile; pedidos 202610210001 e 202609170001 conferidos em 1440/393 px, 15 testes passaram e build OK.
 - [x] Supply Solicitações/Approvals: texto Exibir tudo/Recolher tudo no controle geral, padrão CDE; alternância conferida nas Solicitações em mobile/desktop. Submenus pessoais de Approvals sem registros para teste; integração BS2 em espera pelo time de TI.
