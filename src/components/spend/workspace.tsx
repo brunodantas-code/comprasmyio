@@ -348,8 +348,8 @@ export function SpendWorkspace() {
       {receiptNotices.map(n=>{const request=pending?.spendItems.find(r=>r.line_id===n.line_id);return <div key={n.id} className="flex min-w-0 items-center gap-2 text-sm"><Bell className="size-4 shrink-0 text-primary" /><span className="min-w-0 break-words">{n.message}</span>{request&&canDeclareMissingReceipt(request.holder_id,data.user_id,request.receipt_id,request.status)&&<Button variant="ghost" size="icon" className="shrink-0" title="Responder sobre comprovante ausente" aria-label={`Responder sobre comprovante ausente de ${request.merchant}`} onClick={()=>setMissingRequest(request)}><MessageSquareWarning/></Button>}</div>;})}
       <SpendAdvanceAccountability data={data} holderId={card?.holder_id??data.user_id} receiptActions={receiptActions}/>
       {receiptFilters.summary}
-      <h2 className="pt-4 text-base font-medium">Lista de comprovantes</h2><section aria-label="Lista de comprovantes" className="space-y-3">{visibleReceipts.map(r=><article key={r.id} aria-label={`Comprovante de ${r.merchant}`}>
-        <header className="grid min-h-[5.25rem] grid-cols-[minmax(0,1fr)_auto] items-center gap-2 rounded-md bg-muted/50 px-2 py-2">
+      <h2 className="pt-4 text-base font-medium">Lista de comprovantes</h2><section aria-label="Lista de comprovantes" className="space-y-3">{visibleReceipts.map(r=><article key={r.id} className="overflow-hidden rounded-md border border-border" aria-label={`Comprovante de ${r.merchant}`}>
+        <header className="grid min-h-[5.25rem] grid-cols-[minmax(0,1fr)_auto] items-center gap-2 bg-muted/50 px-2 py-2">
         <div className="grid min-w-0 grid-cols-[auto_minmax(0,1fr)] items-start gap-2">
           <Badge className="shrink-0" title={isCardReceipt(r) ? 'Cartão myio' : 'Reembolso'} aria-label={isCardReceipt(r) ? 'Cartão myio' : 'Reembolso'}>{isCardReceipt(r) ? <CreditCard className="size-3.5"/> : <DollarSign className="size-3.5"/>}</Badge>
           <div className="grid min-w-0 grid-rows-[1.25rem_1rem_2rem]"><p className="truncate text-sm" title={r.merchant}>{spendDescription(r.merchant,sentenceCase)}</p>
