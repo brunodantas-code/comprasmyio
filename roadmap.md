@@ -1049,3 +1049,4 @@
 - [x] Code: + à direita do título Tickets; Tipo (Melhoria/Bug) como texto e tag somente em Situação. Conferido em 393/1440 px.
 - [x] Code: seta de exibir/recolher por card no celular, mostrando só a bolinha preta do número; cabeçalho com fundo cinza claro quando exibido; rótulo Nº removido. Conferido em 393 px.
 - [x] Campos: fonte menor do CDE em todos os apps no celular, sem o piso de 16 px do Safari; "Contém" e "Buscar ticket" conferidos em 12 px.
+- [ ] Code: remover o clipe do título "Prints e arquivos (até 10 MB por arquivo)", mantendo o de "Selecione da galeria...".

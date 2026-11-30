@@ -58,7 +58,7 @@ export function MessageAttachmentField({ id, files, onChange, label = "Prints e 
     if (valid.length) onChange([...files, ...valid]);
   }
   return <div className="space-y-2">
-    <p className="flex items-center gap-2 text-sm font-semibold"><Paperclip className="h-4 w-4" />{label}</p>
+    <p className="text-sm font-semibold">{label}</p>
     <input ref={input} id={id} type="file" multiple className="hidden" onChange={event => { add(Array.from(event.target.files ?? [])); event.target.value = ""; }} />
     <div tabIndex={0} aria-label="Campo de anexos" className="space-y-2 rounded-md border border-dashed border-border p-3 outline-none focus-visible:ring-2 focus-visible:ring-ring" onDragOver={event => event.preventDefault()} onDrop={event => { event.preventDefault(); event.stopPropagation(); add(Array.from(event.dataTransfer.files)); }} onPaste={event => { const incoming = Array.from(event.clipboardData.files); if (incoming.length) { event.preventDefault(); add(incoming); } }}>
       <Button type="button" variant="ghost" className="!h-auto !max-w-none !w-full !justify-start whitespace-normal !bg-transparent !border-0 !shadow-none text-left text-muted-foreground" title="Selecionar da galeria" onClick={() => input.current?.click()}>
