@@ -450,8 +450,8 @@ function DeadlineForecast({ order: o, canEdit, align, part }: { order: Order; ca
   const late = signals.forecastLate;
   return (
     <div className="space-y-1">
-      {part !== "forecast" && <div className="grid grid-cols-[max-content_max-content] items-center justify-start gap-1 lg:grid-cols-1 lg:grid-rows-[28px_20px] lg:justify-normal lg:gap-0"><div className="whitespace-nowrap">{requested}</div><div className="flex h-5 items-center justify-center gap-1">{signals.purchaseAlert && <SupplyDeadlineAlert warning={signals.purchaseAlert !== "critical"} message={signals.purchaseAlert === "critical" ? "Compra urgente: prazo de recebimento próximo ou vencido" : "Prazo de recebimento próximo; compra pendente"} />}{signals.overdue && <SupplyDeadlineAlert message="Atrasado: prazo de recebimento vencido" />}</div></div>}
-      {part !== "requested" && <div className="grid grid-cols-[max-content_max-content] items-center justify-start gap-1 lg:grid-cols-1 lg:grid-rows-[28px_20px] lg:justify-normal lg:gap-0">
+      {part !== "forecast" && <div className="grid grid-cols-[max-content_max-content] items-center justify-start gap-1"><div className="whitespace-nowrap">{requested}</div><div className="flex h-5 items-center justify-center gap-1">{signals.purchaseAlert && <SupplyDeadlineAlert warning={signals.purchaseAlert !== "critical"} message={signals.purchaseAlert === "critical" ? "Compra urgente: prazo de recebimento próximo ou vencido" : "Prazo de recebimento próximo; compra pendente"} />}{signals.overdue && <SupplyDeadlineAlert message="Atrasado: prazo de recebimento vencido" />}</div></div>}
+      {part !== "requested" && <div className="grid grid-cols-[max-content_max-content] items-center justify-start gap-1">
         <div className={late ? "text-destructive" : undefined} title={late ? "Previsão depois do prazo solicitado" : undefined}>
           <InlineField order={o} field="delivery_forecast" type="date" canEdit={canEdit} display={o.delivery_forecast ? fmtDay(o.delivery_forecast) : "—"} align={align} />
         </div>
