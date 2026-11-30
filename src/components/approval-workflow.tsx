@@ -163,7 +163,7 @@ function PendingApprovalDetails({ step, requestTypes, iconOnly = false }: { step
     ...(order.request_model === "dispositivos" ? [] : [["Valor", BRL(Number(order.estimated_value ?? 0))]]), ["Projeto ou Cliente", allocation], ...(showsSupplyDeliveryFields(order) ? [["Destinatário", order.recipient || "—"],
     [(order as { delivery_mode?: string }).delivery_mode === "retirada" ? "Endereço de retirada" : "Endereço de entrega", order.delivery_point || "—"], ["Prazo", order.deadline_date ? new Date(`${order.deadline_date}T00:00:00`).toLocaleDateString("pt-BR") : order.deadline_type],
     ["Previsão de entrega", order.delivery_forecast ? new Date(`${order.delivery_forecast}T00:00:00`).toLocaleDateString("pt-BR") : "—"]] : []),
-    ["Status da solicitação", order.status], ["Status da aprovação", order.approval_status], ["Código", order.passphrase || "—"], ["Criado em", dt(order.created_at)],
+    ["Status da solicitação", order.status], ["Status da aprovação", order.approval_status], ...(order.request_model !== "reembolso" && order.request_type !== "reembolso" ? [["Código", order.passphrase || "—"]] : []), ["Criado em", dt(order.created_at)],
     ["Destino da viagem", order.travel_destination || "—"], ["Ida", order.travel_departure ? new Date(`${order.travel_departure}T00:00:00`).toLocaleDateString("pt-BR") : "—"], ["Volta", order.travel_return ? new Date(`${order.travel_return}T00:00:00`).toLocaleDateString("pt-BR") : "—"],
     ["Data de pagamento", order.payment_date ? new Date(`${order.payment_date}T00:00:00`).toLocaleDateString("pt-BR") : "—"],
     ["Observações do solicitante", order.requester_notes || "—"], ["Observações de Supply", order.buyer_notes || "—"],
@@ -202,12 +202,12 @@ function ApprovalDetailRow({ label, children }: { label: string; children: React
 function ApprovalExpandAll({ ids, expanded, setExpanded, onToggle }: { ids: string[]; expanded: Set<string>; setExpanded: (next: Set<string>) => void; onToggle?: (open: boolean) => void }) {
   const allOpen = ids.length > 0 && ids.every(id => expanded.has(id));
   if (!ids.length) return null;
-  return <div className="flex justify-end"><Button variant="ghost" size="compactIcon" title={allOpen ? "Recolher tudo" : "Exibir tudo"} aria-label={allOpen ? "Recolher todos os approvals" : "Exibir todos os approvals"} aria-expanded={allOpen} onClick={() => {
+  return <div className="flex justify-end"><Button variant="ghost" size="sm" className="shrink-0 gap-1 text-xs" title={allOpen ? "Recolher tudo" : "Exibir tudo"} aria-label={allOpen ? "Recolher todos os approvals" : "Exibir todos os approvals"} aria-expanded={allOpen} onClick={() => {
     const next = new Set(expanded);
     for (const id of ids) { if (allOpen) next.delete(id); else next.add(id); }
     setExpanded(next);
     onToggle?.(!allOpen);
-  }}><CdeDisclosureIcon open={allOpen} screen="components/approval-workflow.tsx" /></Button></div>;
+  }}>{allOpen ? "Recolher tudo" : "Exibir tudo"}<CdeDisclosureIcon open={allOpen} screen="components/approval-workflow.tsx" /></Button></div>;
 }
 
 function ApprovalCards({ rows, expanded, setExpanded, profiles, requestTypes, renderEditAction, actions, details, showAll = true }: {
@@ -239,12 +239,12 @@ function ApprovalCards({ rows, expanded, setExpanded, profiles, requestTypes, re
         <ApprovalDetailRow label="Solicitante">{requester?.full_name || requester?.email || "—"}</ApprovalDetailRow>
         <ApprovalDetailRow label="Qtd">{supplyDisplayQuantity(order)}</ApprovalDetailRow>
         <ApprovalDetailRow label="Valor Total">{order.request_model === "dispositivos" ? "Por quantidade" : BRL(Number(order.estimated_value ?? 0))}</ApprovalDetailRow>
-        <ApprovalDetailRow label="Destinatário">{order.recipient || "—"}</ApprovalDetailRow>
+        {order.request_model !== "reembolso" && order.request_type !== "reembolso" && <ApprovalDetailRow label="Destinatário">{order.recipient || "—"}</ApprovalDetailRow>}
         {showsSupplyDeliveryFields(order) && <><ApprovalDetailRow label={order.delivery_mode === "retirada" ? "Endereço de Retirada" : "Endereço de Entrega"}>{order.delivery_point || "—"}</ApprovalDetailRow>
           <ApprovalDetailRow label="Prazo de recebimento"><div className="flex items-center gap-1"><span className="whitespace-nowrap">{day(signals.deadline)}</span>{signals.purchaseAlert && <SupplyDeadlineAlert warning={signals.purchaseAlert !== "critical"} message={signals.purchaseAlert === "critical" ? "Compra urgente: prazo de recebimento próximo ou vencido" : "Prazo de recebimento próximo; compra pendente"} />}{signals.overdue && <SupplyDeadlineAlert message="Atrasado: prazo de recebimento vencido" />}</div></ApprovalDetailRow>
           <ApprovalDetailRow label="Previsão de entrega"><div className="flex items-center gap-1"><span className={signals.forecastLate ? "whitespace-nowrap text-destructive" : "whitespace-nowrap"}>{day(order.delivery_forecast)}</span>{signals.forecastLate && <SupplyDeadlineAlert message="Fora do prazo: previsão de entrega depois do prazo de recebimento" />}{signals.forecastOverdue && <SupplyDeadlineAlert message="Entrega vencida: previsão ultrapassada sem status Entregue" />}</div></ApprovalDetailRow></>}
         <ApprovalDetailRow label="Status"><StatusBadge status={order.approval_status} /></ApprovalDetailRow>
-        <ApprovalDetailRow label="Código">{order.passphrase || "—"}</ApprovalDetailRow>
+        {order.request_model !== "reembolso" && order.request_type !== "reembolso" && <ApprovalDetailRow label="Código">{order.passphrase || "—"}</ApprovalDetailRow>}
         {order.budget_exceeded && <p className="py-1.5 text-xs text-destructive">Orçamento excedido · Total projetado {BRL(Number(order.projected_committed_snapshot ?? 0))} para orçamento de {BRL(Number(order.budget_snapshot ?? 0))}</p>}
         {details?.(step)}
         {actions && <div className="flex flex-wrap justify-end gap-2 pt-3">{actions(step)}</div>}

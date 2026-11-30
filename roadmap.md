@@ -1,3 +1,5 @@
+- [x] Supply Solicitações/Approvals: texto Exibir tudo/Recolher tudo no controle geral, padrão CDE; alternância conferida nas Solicitações em mobile/desktop. Submenus pessoais de Approvals sem registros para teste; integração BS2 em espera pelo time de TI.
+- [x] Supply Reembolsos: Destinatário e Código ocultos nos detalhes das Solicitações e Approvals, preservando dados; três reembolsos reais conferidos, 42 testes passaram e build OK.
 - [x] Supply Solicitações/Approvals, Cadastro Projetos, Clientes/unidades e Centro de Custo: retirar borda externa duplicada no celular, mantendo cards independentes. Conferido com sessão em 390/1098 px; dados preservados, falta publicar.
 - [x] Supply Diversos/Dados bancários: retirar borda duplicada dos cards; Lembretes: ícones na linha de Ativo; Status: arraste à esquerda, número à direita e lápis na mesma linha. Conferido com sessão em 390/1098 px; dados preservados, falta publicar.
 - [x] Supply Categorias de Clientes: remover coluna Ordem, sequência CDE junto do arraste e lápis/lixeira na linha de Ativa. Conferido com sessão em 390/1098 px; dados preservados, falta publicar.

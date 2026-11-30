@@ -3045,7 +3045,7 @@ function OrdersTable({
       <TableFilterSummary columns={colDefs.map(c => ({ key: c.key, label: c.label, kind: c.kind, value: c.raw as (o: typeof orders[number]) => string | number | null | undefined, display: c.list }))} filters={cf} onChange={(key, value) => setCf(prev => ({ ...prev, [key]: value }))} />
       {/* Mobile: cartões com rótulo à esquerda e informação à direita */}
       {compactRequests && visibleOrders.length > 0 && <div className="flex justify-end">
-        <Button variant="ghost" size="compactIcon" title={allRequestsExpanded ? "Recolher tudo" : "Exibir tudo"} aria-label={allRequestsExpanded ? "Recolher todas as solicitações" : "Exibir todas as solicitações"} aria-expanded={allRequestsExpanded} onClick={() => setExpandedRequests(prev => {
+        <Button variant="ghost" size="sm" className="shrink-0 gap-1 text-xs" title={allRequestsExpanded ? "Recolher tudo" : "Exibir tudo"} aria-label={allRequestsExpanded ? "Recolher todas as solicitações" : "Exibir todas as solicitações"} aria-expanded={allRequestsExpanded} onClick={() => setExpandedRequests(prev => {
           const next = new Set(prev);
           for (const order of visibleOrders) {
             if (allRequestsExpanded) next.delete(order.id);
@@ -3053,6 +3053,7 @@ function OrdersTable({
           }
           return next;
         })}>
+          {allRequestsExpanded ? "Recolher tudo" : "Exibir tudo"}
           <CdeDisclosureIcon open={allRequestsExpanded} screen="routes/_authenticated/dashboard.tsx" />
         </Button>
       </div>}
@@ -3104,14 +3105,14 @@ function OrdersTable({
                 )}
               </SupplyOrderDetailRow>
               <SupplyOrderDetailRow label="Valor Total">{formatBRL(o.estimated_value)}</SupplyOrderDetailRow>
-              <SupplyOrderDetailRow label="Destinatário">{o.recipient || "—"}</SupplyOrderDetailRow>
+              {o.request_model !== "reembolso" && o.request_type !== "reembolso" && <SupplyOrderDetailRow label="Destinatário">{o.recipient || "—"}</SupplyOrderDetailRow>}
               {showsSupplyDeliveryFields(o) && <><SupplyOrderDetailRow label={o.delivery_mode === "retirada" ? "Endereço de Retirada" : "Endereço de Entrega"}>{o.delivery_point}</SupplyOrderDetailRow>
               <SupplyOrderDetailRow label="Prazo de recebimento"><DeadlineForecast order={o} part="requested" /></SupplyOrderDetailRow>
               <SupplyOrderDetailRow label="Previsão de entrega"><DeadlineForecast order={o} canEdit={canEdit} part="forecast" /></SupplyOrderDetailRow></>}
               <SupplyOrderDetailRow label="Status"><div className="flex flex-col items-start gap-1"><StatusHistoryDialog order={o} canEdit={canEdit} plainText={compactRequests} />{canEditRequester && me?.id === o.requester_id && canConfirmPhysicalReceipt(o) && <ConfirmReceiptActions order={o} />}</div></SupplyOrderDetailRow>
-              <SupplyOrderDetailRow label="Código">
+              {o.request_model !== "reembolso" && o.request_type !== "reembolso" && <SupplyOrderDetailRow label="Código">
                 <InlineField order={o} field="passphrase" type="text" canEdit={canEdit} display={o.passphrase || "—"} maxLength={PASSPHRASE_MAX} collapseSpaces />
-              </SupplyOrderDetailRow>
+              </SupplyOrderDetailRow>}
               </div>}
             </div>
           );
@@ -3374,7 +3375,7 @@ function OrderReportDialog({
             <Row label="Previsão de entrega" value={order.delivery_forecast ? new Date(order.delivery_forecast + "T00:00:00").toLocaleDateString("pt-BR") : "—"} />
             </>}<Row label="Status" value={orderStatusLabel(order)} />
             {me?.id === order.requester_id && canConfirmPhysicalReceipt(order) && <Row label="Recebimento" value={<ConfirmReceiptActions order={order} />} />}
-            <Row label="Código" value={order.passphrase || "—"} />
+            {order.request_model !== "reembolso" && order.request_type !== "reembolso" && <Row label="Código" value={order.passphrase || "—"} />}
             <Row label="Criado em" value={fmtDateTime(order.created_at)} />
             {order.payment_date && <Row label="Data do pagamento" value={new Date(order.payment_date + "T00:00:00").toLocaleDateString("pt-BR")} />}
             {relatedOrders && relatedOrders.length > 1 && relatedOrders.map((related) => (
