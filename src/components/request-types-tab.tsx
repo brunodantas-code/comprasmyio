@@ -15,7 +15,7 @@ import { Label } from "@/components/ui/label";
 import { LinkedRecordDeletionDialog } from "@/components/linked-record-deletion-dialog";
 import { Switch } from "@/components/ui/switch";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Table, TableBody, TableCell, TableRow } from "@/components/ui/table";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 
 export type RequestTypeRecord = { code: string; name: string; active: boolean; position: number; model_code: string; is_system: boolean };
@@ -124,37 +124,37 @@ export function RequestTypesTab() {
       </CardHeader>
       <CollapsibleContent asChild><CardContent>
         {isLoading ? <p className="text-sm text-muted-foreground">Carregando...</p> : (
-          <Table collapsibleRecords>
-            <TableHeader><TableRow><TableHead>Nome</TableHead><TableHead>Modelo</TableHead><TableHead>Ativo</TableHead><TableHead /></TableRow></TableHeader>
+          <Table className="supply-request-types-table">
             <TableBody>
               {(types ?? []).map((type) => (
                 <Fragment key={type.code}>
                 <TableRow>
-                  <TableCell className="font-medium">{type.name}</TableCell>
-                  <TableCell>{REQUEST_TYPE_FALLBACKS[type.model_code] ?? type.model_code}</TableCell>
-                  <TableCell><Switch checked={type.active} onCheckedChange={(active) => toggle.mutate({ code: type.code, active })} /></TableCell>
-                  <TableCell className="text-right whitespace-nowrap">
-                    <div className="flex items-center justify-end gap-1">
-                      <EditRequestTypeDialog type={type} saving={update.isPending} onSave={(name) => update.mutateAsync({ code: type.code, name })} />
-                      <LinkedRecordDeletionDialog
-                        entityId={type.code}
-                        entityName={type.name}
-                        entityLabel="tipo de solicitação"
-                        linkField="request_type"
-                        registry="request_type"
-                        destinations={(types ?? []).filter((item) => item.active).map((item) => ({ id: item.code, name: item.name }))}
-                        deleteBlockedReason={type.is_system ? "Este é um tipo estrutural do sistema. Ele pode ser editado ou desativado, mas não excluído." : undefined}
-                        onDelete={() => remove.mutate(type.code)}
-                        deleting={remove.isPending}
-                      />
-                      {SUBTYPE_MODELS.includes(type.model_code) ? <Button type="button" variant="ghost" size="compactIcon" aria-expanded={Boolean(openSubs[type.code])} onClick={() => setOpenSubs((prev) => ({ ...prev, [type.code]: !prev[type.code] }))} aria-label={openSubs[type.code] ? `Recolher opções de ${type.name}` : `Exibir opções de ${type.name}`}><CdeDisclosureIcon open={Boolean(openSubs[type.code])} screen="components/request-types-tab.tsx" /></Button> : null}
+                  <TableCell className="!block p-0 py-2">
+                    <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 text-left">
+                      <span className="line-clamp-2 min-w-0 break-words text-left font-medium" title={`${type.name} — ${REQUEST_TYPE_FALLBACKS[type.model_code] ?? type.model_code}`}>{type.name}</span>
+                      <div className="grid shrink-0 grid-cols-[2.75rem_2rem_2rem_2rem] items-center justify-items-center gap-1">
+                        <Switch aria-label={`Ativar ${type.name}`} checked={type.active} onCheckedChange={(active) => toggle.mutate({ code: type.code, active })} />
+                        <EditRequestTypeDialog type={type} saving={update.isPending} onSave={(name) => update.mutateAsync({ code: type.code, name })} />
+                        <LinkedRecordDeletionDialog
+                          entityId={type.code}
+                          entityName={type.name}
+                          entityLabel="tipo de solicitação"
+                          linkField="request_type"
+                          registry="request_type"
+                          destinations={(types ?? []).filter((item) => item.active).map((item) => ({ id: item.code, name: item.name }))}
+                          deleteBlockedReason={type.is_system ? "Este é um tipo estrutural do sistema. Ele pode ser editado ou desativado, mas não excluído." : undefined}
+                          onDelete={() => remove.mutate(type.code)}
+                          deleting={remove.isPending}
+                        />
+                        {SUBTYPE_MODELS.includes(type.model_code) ? <Button type="button" variant="ghost" size="compactIcon" aria-expanded={Boolean(openSubs[type.code])} onClick={() => setOpenSubs((prev) => ({ ...prev, [type.code]: !prev[type.code] }))} aria-label={openSubs[type.code] ? `Recolher opções de ${type.name}` : `Exibir opções de ${type.name}`}><CdeDisclosureIcon open={Boolean(openSubs[type.code])} screen="components/request-types-tab.tsx" /></Button> : <span aria-hidden="true" className="h-8 w-8" />}
+                      </div>
                     </div>
                   </TableCell>
                 </TableRow>
                 {openSubs[type.code] && SUBTYPE_MODELS.includes(type.model_code) && <RequestSubtypesRows type={type} canManage={Boolean(canManageSubs)} />}
                 </Fragment>
               ))}
-              {!types?.length && <TableRow><TableCell colSpan={4} className="text-center text-muted-foreground">Nenhum tipo cadastrado.</TableCell></TableRow>}
+              {!types?.length && <TableRow><TableCell className="text-center text-muted-foreground">Nenhum tipo cadastrado.</TableCell></TableRow>}
             </TableBody>
           </Table>
         )}
@@ -268,19 +268,21 @@ function RequestSubtypesRows({ type, canManage }: { type: RequestTypeRecord; can
   return <>
     {items.map((s) => (
       <TableRow key={s.id} className="bg-muted/30">
-        <TableCell className="pl-10 text-sm">{s.name}</TableCell>
-        <TableCell className="text-sm text-muted-foreground">{s.form_kind === "trip" ? "Destino e datas" : s.form_kind === "rental" ? "Retirada e devolução" : s.form_kind === "expense" ? "Descrição, valor e data" : "Categoria"}</TableCell>
-        <TableCell><Switch checked={s.active} disabled={!canManage} onCheckedChange={(active) => update.mutate({ id: s.id, patch: { active } })} /></TableCell>
-        <TableCell className="text-right whitespace-nowrap">
-          {canManage && <div className="flex items-center justify-end gap-1">
-            <SubtypeNameDialog title="Editar opção" initial={s.name} trigger={<Button size="compactIcon" variant="ghost" title="Editar" aria-label={`Editar ${s.name}`}><Pencil className="h-3.5 w-3.5" /></Button>} onSave={(name) => update.mutateAsync({ id: s.id, patch: { name } })} />
-            {!s.is_system && <ConfirmDeleteButton title="Excluir opção?" description={`Confirma a exclusão de "${s.name}"? Solicitações já enviadas mantêm o registro.`} ariaLabel={`Excluir ${s.name}`} onConfirm={() => remove.mutate(s.id)} />}
-          </div>}
+        <TableCell className="!block p-0 py-2 pl-6">
+          <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 text-left">
+            <span className="min-w-0 text-left text-sm"><span className="block break-words">{s.name}</span><span className="block text-xs text-muted-foreground">{s.form_kind === "trip" ? "Destino e datas" : s.form_kind === "rental" ? "Retirada e devolução" : s.form_kind === "expense" ? "Descrição, valor e data" : "Categoria"}</span></span>
+            <div className="grid shrink-0 grid-cols-[2.75rem_2rem_2rem_2rem] items-center justify-items-center gap-1">
+              <Switch aria-label={`Ativar ${s.name}`} checked={s.active} disabled={!canManage} onCheckedChange={(active) => update.mutate({ id: s.id, patch: { active } })} />
+              {canManage ? <SubtypeNameDialog title="Editar opção" initial={s.name} trigger={<Button size="compactIcon" variant="ghost" title="Editar" aria-label={`Editar ${s.name}`}><Pencil className="h-3.5 w-3.5" /></Button>} onSave={(name) => update.mutateAsync({ id: s.id, patch: { name } })} /> : <span aria-hidden="true" />}
+              {canManage && !s.is_system ? <ConfirmDeleteButton title="Excluir opção?" description={`Confirma a exclusão de "${s.name}"? Solicitações já enviadas mantêm o registro.`} ariaLabel={`Excluir ${s.name}`} onConfirm={() => remove.mutate(s.id)} /> : <span aria-hidden="true" />}
+              <span aria-hidden="true" className="h-8 w-8" />
+            </div>
+          </div>
         </TableCell>
       </TableRow>
     ))}
-    {!items.length && <TableRow className="bg-muted/30"><TableCell colSpan={4} className="pl-10 text-sm text-muted-foreground">Nenhuma opção cadastrada.</TableCell></TableRow>}
-    {canManage && <TableRow className="bg-muted/30"><TableCell colSpan={4} className="pl-10">
+    {!items.length && <TableRow className="bg-muted/30"><TableCell className="pl-6 text-sm text-muted-foreground">Nenhuma opção cadastrada.</TableCell></TableRow>}
+    {canManage && <TableRow className="bg-muted/30"><TableCell className="pl-6">
       <SubtypeNameDialog title={`Nova opção em ${type.name}`} initial="" trigger={<CdeButton group="plus" screen="components/request-types-tab.tsx">Nova opção</CdeButton>} onSave={(name) => create.mutateAsync(name)} />
     </TableCell></TableRow>}
   </>;
