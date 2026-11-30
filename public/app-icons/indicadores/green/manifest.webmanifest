@@ -1,8 +1,8 @@
 {
-  "name": "myio Indicadores",
-  "short_name": "Indicadores",
+  "name": "myio OKRs e KPIs",
+  "short_name": "OKRs e KPIs",
   "id": "/indicadores",
-  "start_url": "/indicadores",
+  "start_url": "/okrs-e-kpis",
   "scope": "/",
   "display": "standalone",
   "lang": "pt-BR",

@@ -40,3 +40,13 @@ it("trata conteúdo inválido sem quebrar os cards", () => {
   expect(parseCardBorders("null")).toEqual({});
   expect(parseCardBorders('{"indicadores":{"mode":"invalid","width":999}}').indicadores?.width).toBe(4);
 });
+it("aceita a lateral esquerda e a combinação com a superior", () => {
+  const left = parseCardBorders('{"indicadores":{"mode":"department","edge":"left","colors":{"department":{"Comercial":"roxo"}}}}');
+  expect(resolveCardBorder(left, { app: "indicadores", department: "Comercial" })).toEqual({ color: "roxo", edge: "left", width: 2 });
+  const both = parseCardBorders('{"indicadores":{"mode":"department","edge":"left_top","colors":{"department":{"Comercial":"roxo"}}}}');
+  expect(resolveCardBorder(both, { app: "indicadores", department: "Comercial" })?.edge).toBe("left_top");
+});
+it("volta para a borda superior quando a posição escolhida não existe", () => {
+  const config = parseCardBorders('{"indicadores":{"mode":"department","edge":"diagonal","colors":{"department":{"Comercial":"roxo"}}}}');
+  expect(resolveCardBorder(config, { app: "indicadores", department: "Comercial" })?.edge).toBe("top");
+});

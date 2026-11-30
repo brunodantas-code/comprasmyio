@@ -6,6 +6,7 @@ import { cn } from "@/lib/utils";
 import addTextUsage from "./add-text-usage.json";
 import { ICONS, styleOf, type CdeStyle } from "./cde-render";
 import { COMMON_ACTION_GROUPS, isSpecificAction } from "./action-standard";
+import { cardBorderInk, type CardBorderColor } from "./card-border-config";
 import { sequentialNumberIsPlain } from "./number-display";
 
 /** Grupos do CDE que já trocam ao vivo nas telas. */
@@ -168,10 +169,10 @@ export function useCdeNumberStyle(screen?: string, subcategory = false) {
   return { css, className: cn("inline-flex h-7 min-w-7 shrink-0 items-center justify-center px-1 text-sm font-bold tabular-nums", subcategory && "text-xs", m.className, cls, circular && "!size-7 !min-w-7 !p-0") };
 }
 
-export function CdeNumber({ children, subcategory = false, unframed = false, screen = "components/cde/cde-workspace.tsx", className, ...props }: React.ComponentProps<"span"> & { subcategory?: boolean; unframed?: boolean; screen?: string }) {
+export function CdeNumber({ children, subcategory = false, unframed = false, screen = "components/cde/cde-workspace.tsx", className, classificationColor, ...props }: React.ComponentProps<"span"> & { subcategory?: boolean; unframed?: boolean; screen?: string; classificationColor?: CardBorderColor }) {
   const look = useCdeNumberStyle(screen, subcategory);
   if (unframed || sequentialNumberIsPlain(children)) return <span {...props} data-cde-number-plain="" className={cn("inline-flex shrink-0 items-center whitespace-nowrap text-sm font-normal text-foreground tabular-nums", className)}>{children}</span>;
-  return <span {...props} data-cde-number="" style={look.css} className={cn(look.className, className)}>{children}</span>;
+  return <span {...props} data-cde-number="" {...(classificationColor ? { "data-card-border-color": classificationColor, "data-card-border-ink": cardBorderInk(classificationColor) } : {})} style={look.css} className={cn(look.className, className)}>{children}</span>;
 }
 
 /** Numeric drag/edit controls keep their behavior but use the same look as passive numbers. */

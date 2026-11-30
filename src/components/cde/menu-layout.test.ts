@@ -11,5 +11,5 @@ it("separa escolhas Mobile e Desktop", () => {
 it("padrão global e exceções por app preservam Finance", () => {
   const config = { "*": { mobile: "bottom", desktop: "left" }, "Cash Flow": { desktop: "right" } };
   expect(resolveMenus(config, "Finance")).toEqual({ mobile: "bottom", desktop: "right" });
-  expect(resolveMenus(config, "Indicadores")).toEqual({ mobile: "bottom", desktop: "left" });
+  expect(resolveMenus(config, "OKRs e KPIs")).toEqual({ mobile: "bottom", desktop: "left" });
 });

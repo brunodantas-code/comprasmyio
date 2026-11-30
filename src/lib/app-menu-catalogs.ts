@@ -26,6 +26,7 @@ export const APP_MENU_CATALOGS: Record<string, MenuPermissionGroup[]> = {
     { key: "release", label: "Liberação para liquidação", children: [] },
     { key: "reconciliation", label: "Conciliação bancária", children: [] },
     { key: "accounts", label: "Plano de Contas", children: [] },
+    { key: "classification", label: "Alocação De-Para", children: [] },
     { key: "cash", label: "Caixa", children: [] },
   ],
   crm: [

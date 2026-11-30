@@ -14,15 +14,29 @@
    vencem as utilitários do Tailwind (ex.: !border-0 do padrão de box do CDE),
    então a borda de classificação continua visível. */
 @layer components {
-  [data-card-border-edge="top"][data-card-border-edge] {
+  /* A linha do topo vale para "Superior" e para a combinação com a lateral esquerda. */
+  [data-card-border-edge="top"][data-card-border-edge],
+  [data-card-border-edge="left_top"][data-card-border-edge] {
     border-top-color: var(--classification-border-color) !important;
     border-top-width: var(--classification-border-width) !important;
     border-top-style: solid !important;
+  }
+  /* A lateral esquerda vale sozinha e combinada com a superior. */
+  [data-card-border-edge="left"][data-card-border-edge],
+  [data-card-border-edge="left_top"][data-card-border-edge] {
+    border-left-color: var(--classification-border-color) !important;
+    border-left-width: var(--classification-border-width) !important;
+    border-left-style: solid !important;
   }
   [data-card-border-edge="all"][data-card-border-edge] {
     border-color: var(--classification-border-color) !important;
     border-width: var(--classification-border-width) !important;
     border-style: solid !important;
   }
+  /* Bolinha numerada do card acompanha a cor de classificação da borda.
+     Dentro de @layer components para vencer as utilitários !important do CDE. */
+  [data-cde-number][data-card-border-color] { background-color: var(--classification-border-color) !important; }
+  [data-cde-number][data-card-border-ink="light"] { color: var(--myio-white) !important; }
+  [data-cde-number][data-card-border-ink="dark"] { color: var(--myio-dark) !important; }
 }
 .card-border-swatch { background: var(--classification-border-color); }

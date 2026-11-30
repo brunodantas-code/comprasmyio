@@ -2339,6 +2339,20 @@
       "when": 1796065169555,
       "tag": "0333_finance_classification_rules",
       "breakpoints": true
+    },
+    {
+      "idx": 334,
+      "version": "7",
+      "when": 1796069634061,
+      "tag": "0334_migration",
+      "breakpoints": true
+    },
+    {
+      "idx": 335,
+      "version": "7",
+      "when": 1796069700578,
+      "tag": "0335_supply_resend_approval",
+      "breakpoints": true
     }
   ]
 }

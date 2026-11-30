@@ -3,7 +3,7 @@ import { ExternalLink } from "lucide-react";
 import { cdeHighlightHash } from "./cde-highlight";
 import { useAppDisplayName } from "./app-order-config";
 
-type UsageTarget = { to: "/spend" | "/acessos" | "/dashboard" | "/cash-flow" | "/legal" | "/mytosis" | "/indicadores" | "/cde" | "/site-survey" | "/portal" | "/development" | "/chamados" | "/" | "/reset-password"; label: string; search?: { section: string; subsection?: string; app?: string } };
+type UsageTarget = { to: "/spend" | "/acessos" | "/dashboard" | "/cash-flow" | "/legal" | "/mytosis" | "/okrs-e-kpis" | "/cde" | "/site-survey" | "/portal" | "/development" | "/chamados" | "/" | "/reset-password"; label: string; search?: { section: string; subsection?: string; app?: string } };
 const supply = (section: string, subsection: string): UsageTarget => ({ to: "/dashboard", label: "Supply", search: { section, subsection } });
 const supplyFiles: Record<string, UsageTarget> = {
   "access-profile-definitions-tab": supply("admin", "acesso-restrito"),
@@ -39,7 +39,7 @@ export function usageTargets(file: string): UsageTarget[] {
   if (file.includes("/cash-flow/")) return [{ to: "/cash-flow", label: "Finance" }];
   if (file.includes("/legal/")) return [{ to: "/legal", label: "Legal" }];
   if (file.includes("/mytosis/")) return [{ to: "/mytosis", label: "Mytosis" }];
-  if (file.includes("/indicadores/")) return [{ to: "/indicadores", label: "Indicadores" }];
+  if (file.includes("/indicadores/")) return [{ to: "/okrs-e-kpis", label: "OKRs e KPIs" }];
   if (name.startsWith("site-survey")) return [{ to: "/site-survey", label: "Site Survey" }];
   if (supplyFiles[name]) return [supplyFiles[name]];
   if (various.has(name)) return [supply("projects", "diversos")];

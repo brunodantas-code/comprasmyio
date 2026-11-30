@@ -14394,6 +14394,10 @@ export type Database = {
         }
         Returns: Json
       }
+      supply_resend_approval: {
+        Args: { _order_id: string }
+        Returns: undefined
+      }
       survey_point_edit_lease: {
         Args: {
           _acquire?: boolean

@@ -11,7 +11,7 @@ export const APP_SHORTCUTS = [
   { key: "chamados", name: "OpDesk", path: "/chamados" },
   { key: "development", name: "Code", path: "/development" },
   { key: "mytosis", name: "Mytosis", path: "/mytosis" },
-  { key: "indicadores", name: "Indicadores", path: "/indicadores" },
+  { key: "indicadores", name: "OKRs e KPIs", path: "/okrs-e-kpis", installId: "/indicadores" },
   { key: "wishlist", name: "Wishlist", path: "/wishlist" },
   { key: "projects", name: "Projects", path: "/projects" },
   { key: "cde", name: "CDE", path: "/cde" },

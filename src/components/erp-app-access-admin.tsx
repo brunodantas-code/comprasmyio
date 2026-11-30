@@ -26,7 +26,7 @@ const APPS = [
   { key: "chamados", label: "OpDesk" },
   { key: "development", label: "Code" },
   { key: "mytosis", label: "Mytosis" },
-  { key: "indicadores", label: "Indicadores" },
+  { key: "indicadores", label: "OKRs e KPIs" },
   { key: "wishlist", label: "Wishlist" },
   { key: "projects", label: "Projects" },
   { key: "cde", label: "CDE" },

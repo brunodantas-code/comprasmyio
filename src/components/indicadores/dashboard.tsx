@@ -29,7 +29,8 @@ import { AppNavigation } from "@/components/ui/app-navigation";
 import { useAppMenuAccess } from "@/hooks/use-app-menu-access";
 import { useAppMenuLayout } from "@/components/cde/cde-menu-type";
 import { useMenuOrders, sortByMenuOrder } from "@/components/cde/menu-order";
-import { CdeButton, CdeNumber } from "@/components/cde/cde-button";
+import { CdeButton, CdeNumber, useCdeStandards } from "@/components/cde/cde-button";
+import { CARD_BORDER_GROUP, parseCardBorders, resolveCardBorder, type CardClassification } from "@/components/cde/card-border-config";
 import { Tooltip as TextTooltip, TooltipTrigger, TooltipContent, TooltipProvider } from "@/components/ui/tooltip";
 import { useTableFilters, type FilterColumn } from "@/components/use-table-filters";
 import { TableSortMenu } from "@/components/table-sort-menu";
@@ -61,6 +62,9 @@ function TruncatedText({ text }: { text: string }) {
   return <TooltipProvider><TextTooltip><TooltipTrigger asChild><span className="block w-full min-w-0 truncate" title={text}>{text}</span></TooltipTrigger><TooltipContent className="max-w-sm whitespace-normal">{text}</TooltipContent></TextTooltip></TooltipProvider>;
 }
 const confidenceName = (s: string | null) => CONFIDENCES.find((c) => c.value === s)?.label ?? (s || "Não informada na origem");
+const cyclePeriod = (c: { starts_on: string; ends_on: string }) =>
+  `${new Date(`${c.starts_on}T12:00:00`).toLocaleDateString("pt-BR")} — ${new Date(`${c.ends_on}T12:00:00`).toLocaleDateString("pt-BR")}`;
+const cycleLabel = (c: { name: string; starts_on: string; ends_on: string }) => `${c.name} · ${cyclePeriod(c)}`;
 function Advance({ value }: { value: number }) {
   return (
     <div className="space-y-1">
@@ -74,7 +78,7 @@ export function IndicadoresDashboard() {
   const nameOf = useAppDisplayName();
   const appName = nameOf("indicadores");
   useEffect(() => { document.title = `myio ${appName}`; }, [appName]);
-  const ml = useAppMenuLayout("Indicadores");
+  const ml = useAppMenuLayout("OKRs e KPIs");
   const { data: menuOrders } = useMenuOrders();
   const menuNames = useMenuNames().data;
   const [tab, setTab] = useState("okrs");
@@ -146,6 +150,22 @@ export function IndicadoresDashboard() {
     (!mine || m.responsible_id === data.userId));
   const chartObjectives = availableObjectives.filter(o => !mine || o.responsible_id === data.userId || chartMetrics.some(m => m.objective_id === o.id));
   const userBars = indicadoresUserBars(chartObjectives, chartMetrics, data.users);
+  // Calendário aplicado: o ciclo em exibição ganha destaque no título da tela.
+  const cycleById = (id: string | null) => data.cycles.find((c) => c.id === id);
+  const appliedCycle = cycleById(cycleId);
+  const calendarCycleLabels =
+    view === "calendar" && tab === "okrs"
+      ? [...new Set(objectives.map((o) => o.cycle_id))]
+          .map((id) => cycleById(id ?? null))
+          .filter((c): c is NonNullable<typeof c> => Boolean(c))
+          .map(cycleLabel)
+      : [];
+  const cycleHighlight =
+    tab === "okrs" || tab === "kpis"
+      ? appliedCycle
+        ? cycleLabel(appliedCycle)
+        : calendarCycleLabels.join("  ·  ")
+      : "";
   const mutation = useMutation({
     mutationFn: async (action: {
       type: "metric" | "objective" | "archive";
@@ -186,6 +206,19 @@ export function IndicadoresDashboard() {
     </Button>
   );
   const latest = (id: string) => data.checkins.find((c) => c.metric_id === id);
+  // A cor de classificação salva no CDE para a borda do card também colore a bolinha numerada.
+  const { data: cdeStandards } = useCdeStandards();
+  const cardBorders = useMemo(
+    () => parseCardBorders(cdeStandards?.selected.find(s => s.group_key === CARD_BORDER_GROUP && s.is_primary)?.variant_key),
+    [cdeStandards],
+  );
+  const objectiveClassification = (o: Objective): CardClassification => ({
+    app: "indicadores",
+    department: indicatorDepartment(o.id, data.objectives),
+    status: data.metrics.some(m => m.objective_id === o.id && checkinPending(m)) ? "Check-in pendente" : "Atualizado",
+    responsible: o.responsible_id ?? (joinPeople(importedField(o.source_metadata, "responsible_name")) || "Sem responsável"),
+  });
+  const objectiveDotColor = (o: Objective) => resolveCardBorder(cardBorders, objectiveClassification(o))?.color;
   const historyEntries = (m: Metric) =>
     data.checkins
       .filter((c) => c.metric_id === m.id)
@@ -279,10 +312,10 @@ export function IndicadoresDashboard() {
   function objectiveCard(o: Objective, index: number, visibleMetrics = metrics) {
     return (
       <div key={o.id} className="min-w-0 space-y-3">
-        <Card classification={{ app: "indicadores", department: indicatorDepartment(o.id, data.objectives), status: data.metrics.some(m => m.objective_id === o.id && checkinPending(m)) ? "Check-in pendente" : "Atualizado", responsible: o.responsible_id ?? (joinPeople(importedField(o.source_metadata,'responsible_name')) || "Sem responsável") }} className="flex h-48 min-w-0 flex-col">
+        <Card classification={objectiveClassification(o)} className="flex h-48 min-w-0 flex-col">
           <CardHeader className="space-y-1 p-3 sm:p-3">
             <div className="flex items-center gap-2">
-              <CdeNumber screen={screen}>{index + 1}</CdeNumber>
+              <CdeNumber screen={screen} classificationColor={objectiveDotColor(o)}>{index + 1}</CdeNumber>
               <CardTitle className="indicadores-compact-title min-w-0 flex-1 text-xs font-normal leading-snug">
                 <TruncatedText text={o.title} />
               </CardTitle>
@@ -361,8 +394,8 @@ export function IndicadoresDashboard() {
       { value: "cycles", label: "Ciclos", icon: CalendarDays },
       { value: "areas", label: "Áreas, equipe e reuniões", icon: Users },
     ],
-    menuOrders?.["Indicadores|Barra inferior"],
-  ), menuNames, "Indicadores", "Barra inferior");
+    menuOrders?.["OKRs e KPIs|Barra inferior"],
+  ), menuNames, "OKRs e KPIs", "Barra inferior");
   const visibleTabs = menu.isPending ? tabs : tabs.filter((item) => menu.canAccess(item.value));
   if (!menu.isPending && !menu.canAccess(tab)) {
     const first = visibleTabs[0];
@@ -396,6 +429,11 @@ export function IndicadoresDashboard() {
                       ? "Áreas, equipe e reuniões"
                       : "Ciclos e períodos"}
             </CardTitle>
+            {cycleHighlight ? (
+              <p className="cde-title truncate pt-1" title={cycleHighlight}>
+                {cycleHighlight}
+              </p>
+            ) : null}
             <CardDescription>
               {tab === "okrs"
                 ? "Acompanhe os objetivos e os resultados-chave do ciclo selecionado."
@@ -526,8 +564,8 @@ export function IndicadoresDashboard() {
               </div>
             </div>
             {filters.summary}
-            <section className="w-full overflow-hidden rounded-md border border-border bg-card shadow-sm" aria-label="Resumo dos indicadores"><header className="flex items-center justify-between gap-3 border-b border-border px-4 py-3"><h2 className="truncate text-xs font-bold uppercase text-muted-foreground">Indicadores</h2><Badge>Atualizado</Badge></header><div className="divide-y divide-border p-2 lg:grid lg:grid-cols-4 lg:divide-x lg:divide-y-0">{[
-                { label: "Indicadores", value: metrics.length },
+            <section className="w-full overflow-hidden rounded-md border border-border bg-card shadow-sm" aria-label="Resumo dos KPIs"><header className="flex items-center justify-between gap-3 border-b border-border px-4 py-3"><h2 className="truncate text-xs font-bold uppercase text-muted-foreground">KPIs</h2><Badge>Atualizado</Badge></header><div className="divide-y divide-border p-2 lg:grid lg:grid-cols-4 lg:divide-x lg:divide-y-0">{[
+                { label: "KPIs", value: metrics.length },
                 {
                   label: "Avanço médio",
                   value: `${Math.round(metrics.reduce((s, m) => s + metricProgress(m.initial_value, m.target_value, m.current_value), 0) / (metrics.length || 1))}%`,
@@ -563,7 +601,7 @@ export function IndicadoresDashboard() {
               <div className="space-y-4">
                 {tab === "okrs" ? [...new Set(objectives.map(o => o.cycle_id))].map(id => {
                   const cycle = data.cycles.find(c => c.id === id);
-                  return <section key={id} className="space-y-2"><h2 className="text-sm font-medium">{cycle ? `${cycle.name} · ${new Date(`${cycle.starts_on}T12:00:00`).toLocaleDateString("pt-BR")} — ${new Date(`${cycle.ends_on}T12:00:00`).toLocaleDateString("pt-BR")}` : "Sem ciclo"}</h2><div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,16rem),16rem))] items-start gap-3">{objectives.filter(o => o.cycle_id === id).map((o,i) => objectiveCard(o,i))}</div></section>;
+                  return <section key={id} className="space-y-2"><h2 className="cde-title flex items-center gap-2"><CalendarDays className="size-5 shrink-0" aria-hidden="true" />{cycle ? cycleLabel(cycle) : "Sem ciclo"}</h2><div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,16rem),16rem))] items-start gap-3">{objectives.filter(o => o.cycle_id === id).map((o,i) => objectiveCard(o,i))}</div></section>;
                 }) : [...new Set(metrics.map(m => m.due_on ?? "Sem prazo"))].sort().map(date => (
                   <section key={date} className="space-y-2"><h2 className="text-sm font-medium">{date === "Sem prazo" ? date : new Date(`${date}T12:00:00`).toLocaleDateString("pt-BR")}</h2>
                     <div className={tab === "kpis" ? "grid grid-cols-[repeat(auto-fill,minmax(min(100%,16rem),16rem))] items-start gap-3" : "divide-y divide-border"}>

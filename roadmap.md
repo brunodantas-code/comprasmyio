@@ -1059,3 +1059,14 @@
 
 - [x] OKRs: ordenar grupos alfabeticamente pelo primeiro responsável, individuais antes dos compartilhados; testes e tela autenticada conferidos.
 - [x] Explicar a função da árvore de alinhamento dos OKRs: hierarquia dos objetivos por vínculos cadastrados, independente dos responsáveis.
+- [ ] Indicadores: padronizar as bolinhas numeradas dos cards na mesma cor especificada para as bordas dos cards (CDE). Conferir em mobile e desktop.
+- [ ] Banco: alterar o nome do app Indicadores para OKRs e KPIs (ou o nome que o usuário confirmar), sem quebrar as demais telas.
+- [x] Banco: nome do app Indicadores -> OKRs e KPIs (erp_apps + cde_selected) e código.
+- [x] Rota: /indicadores -> /okrs-e-kpis, com redirecionamento do endereço antigo.
+- [ ] CDE: incluir opções de borda "lateral esquerda" e "esquerda + superior" na classificação dos cards.
+- [ ] Approval rejeitado pelo João: Bruno não recebeu notificação/pendência no Supply e Central; explicar causa e como reenviar sem criar novo approval.
+- [ ] Finance: transformar a Alocação De-Para em item de menu abaixo de Plano de Contas.
+  - Repetir o modelo de menu usado no Spend.
+- [ ] Supply: approval rejeitado gera pendência para o solicitante (app + Central) com ação "Reenviar para aprovação".
+- [ ] Supply: registrar e exibir o motivo da rejeição informado pelo aprovador.
+- [ ] Publicar as últimas alterações (pedido do usuário em 30/11).

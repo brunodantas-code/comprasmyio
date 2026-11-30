@@ -1,6 +1,13 @@
 export const CARD_BORDER_GROUP = "card_classification_border";
-export const CARD_BORDER_APPS = [{ key: "indicadores", label: "Indicadores" }, { key: "crm", label: "CRM" }] as const;
+export const CARD_BORDER_APPS = [{ key: "indicadores", label: "OKRs e KPIs" }, { key: "crm", label: "CRM" }] as const;
 export const CARD_BORDER_MODES = [{ key: "none", label: "Sem classificação" }, { key: "department", label: "Departamento/Setor" }, { key: "status", label: "Status" }, { key: "responsible", label: "Responsável" }] as const;
+export const CARD_BORDER_EDGES = [
+  { key: "top", label: "Superior" },
+  { key: "left", label: "Lateral esquerda" },
+  { key: "left_top", label: "Lateral esquerda + superior" },
+  { key: "all", label: "Contorno completo" },
+] as const;
+export type CardBorderEdge = typeof CARD_BORDER_EDGES[number]["key"];
 export const CARD_BORDER_COLORS = [
   { key: "verde", label: "Verde myio" }, { key: "verde_claro", label: "Verde claro myio" },
   { key: "roxo", label: "Roxo myio" }, { key: "lilas", label: "Lilás myio" },
@@ -12,7 +19,7 @@ export const CARD_BORDER_COLORS = [
 export type CardBorderApp = typeof CARD_BORDER_APPS[number]["key"];
 export type CardBorderMode = typeof CARD_BORDER_MODES[number]["key"];
 export type CardBorderColor = typeof CARD_BORDER_COLORS[number]["key"];
-export type CardBorderRule = { mode: CardBorderMode; edge: "top" | "all"; width: number; colors: Partial<Record<Exclude<CardBorderMode, "none">, Record<string, CardBorderColor>>> };
+export type CardBorderRule = { mode: CardBorderMode; edge: CardBorderEdge; width: number; colors: Partial<Record<Exclude<CardBorderMode, "none">, Record<string, CardBorderColor>>> };
 export type CardBorderConfig = Partial<Record<CardBorderApp, CardBorderRule>>;
 export type CardClassification = { app: CardBorderApp; department?: string; status?: string; responsible?: string };
 export const DEFAULT_CARD_BORDER: CardBorderRule = { mode: "none", edge: "top", width: 2, colors: {} };
@@ -37,7 +44,8 @@ export function parseCardBorders(raw?: string | null): CardBorderConfig {
         }));
       }
       const width = typeof rule['width'] === "number" && Number.isFinite(rule['width']) ? Math.min(4, Math.max(1, Math.round(rule['width']))) : 2;
-      config[app.key] = { mode, edge: rule['edge'] === "all" ? "all" : "top", width, colors };
+      const edge = CARD_BORDER_EDGES.some(item => item.key === rule['edge']) ? rule['edge'] as CardBorderEdge : "top";
+      config[app.key] = { mode, edge, width, colors };
     }
     return config;
   } catch { return {}; }
@@ -51,4 +59,10 @@ export function resolveCardBorder(config: CardBorderConfig, classification?: Car
   const color = value ? rule.colors[rule.mode]?.[value] : undefined;
   if (!color) return null;
   return { color, edge: rule.edge, width: rule.width };
+}
+
+/** Cores claras de classificação pedem texto escuro; as demais, texto claro. */
+const LIGHT_CLASSIFICATION_BACKGROUNDS: CardBorderColor[] = ["verde_claro", "lilas", "cinza", "cinza_claro", "cinza_muito_claro", "branco"];
+export function cardBorderInk(color: CardBorderColor): "light" | "dark" {
+  return LIGHT_CLASSIFICATION_BACKGROUNDS.includes(color) ? "dark" : "light";
 }

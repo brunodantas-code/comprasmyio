@@ -52,7 +52,7 @@ export const Route = createFileRoute("/")({
 
 const MODULES = [
   { icon: SpendIcon, title: "Spend", body: "Gestão de cartões e despesas", available: true },
-  { icon: ChartNoAxesCombined, title: "Indicadores", body: "OKRs, KPIs e resultados", available: true },
+  { icon: ChartNoAxesCombined, title: "OKRs e KPIs", body: "OKRs, KPIs e resultados", available: true },
   { icon: FolderKanban, title: "Projects", body: "Planejamento e controle de projetos", available: true },
   { icon: Lightbulb, title: "Wishlist", body: "Desejos e inovação", available: true },
   { icon: CdeIcon, title: "CDE", body: "Padrões de interface", available: true },

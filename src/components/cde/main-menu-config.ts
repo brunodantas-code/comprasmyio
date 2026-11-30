@@ -24,7 +24,7 @@ export const MENU_ITEMS = [
   { id: "app_site_survey", label: "Site Survey", icon: Search, to: "/site-survey", optional: true },
   { id: "app_opdesk", label: "OpDesk", icon: Phone, to: "/chamados", optional: true },
   { id: "app_mytosis", label: "Mytosis", icon: MytosisIcon, to: "/mytosis", optional: true },
-  { id: "app_indicadores", label: "Indicadores", icon: ChartNoAxesCombined, to: "/indicadores", optional: true },
+  { id: "app_indicadores", label: "OKRs e KPIs", icon: ChartNoAxesCombined, to: "/okrs-e-kpis", optional: true },
   { id: "app_cde", label: "CDE", icon: CdeIcon, to: "/cde", optional: true },
   { id: "favorites", label: "Meus favoritos", icon: Star },
 ] as const;

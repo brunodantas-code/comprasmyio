@@ -25,6 +25,7 @@ import { Route as AuthenticatedIndicadoresRouteImport } from './routes/_authenti
 import { Route as AuthenticatedInventorySignaturesRouteImport } from './routes/_authenticated/inventory-signatures'
 import { Route as AuthenticatedLegalRouteImport } from './routes/_authenticated/legal'
 import { Route as AuthenticatedMytosisRouteImport } from './routes/_authenticated/mytosis'
+import { Route as AuthenticatedOkrsEKpisRouteImport } from './routes/_authenticated/okrs-e-kpis'
 import { Route as AuthenticatedPendentesRouteImport } from './routes/_authenticated/pendentes'
 import { Route as AuthenticatedPortalRouteImport } from './routes/_authenticated/portal'
 import { Route as AuthenticatedProjectsRouteImport } from './routes/_authenticated/projects'
@@ -117,6 +118,11 @@ const AuthenticatedMytosisRoute = AuthenticatedMytosisRouteImport.update({
   path: '/mytosis',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedOkrsEKpisRoute = AuthenticatedOkrsEKpisRouteImport.update({
+  id: '/okrs-e-kpis',
+  path: '/okrs-e-kpis',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedPendentesRoute = AuthenticatedPendentesRouteImport.update({
   id: '/pendentes',
   path: '/pendentes',
@@ -181,6 +187,7 @@ export interface FileRoutesByFullPath {
   '/inventory-signatures': typeof AuthenticatedInventorySignaturesRoute
   '/legal': typeof AuthenticatedLegalRoute
   '/mytosis': typeof AuthenticatedMytosisRoute
+  '/okrs-e-kpis': typeof AuthenticatedOkrsEKpisRoute
   '/pendentes': typeof AuthenticatedPendentesRoute
   '/portal': typeof AuthenticatedPortalRoute
   '/projects': typeof AuthenticatedProjectsRoute
@@ -207,6 +214,7 @@ export interface FileRoutesByTo {
   '/inventory-signatures': typeof AuthenticatedInventorySignaturesRoute
   '/legal': typeof AuthenticatedLegalRoute
   '/mytosis': typeof AuthenticatedMytosisRoute
+  '/okrs-e-kpis': typeof AuthenticatedOkrsEKpisRoute
   '/pendentes': typeof AuthenticatedPendentesRoute
   '/portal': typeof AuthenticatedPortalRoute
   '/projects': typeof AuthenticatedProjectsRoute
@@ -235,6 +243,7 @@ export interface FileRoutesById {
   '/_authenticated/inventory-signatures': typeof AuthenticatedInventorySignaturesRoute
   '/_authenticated/legal': typeof AuthenticatedLegalRoute
   '/_authenticated/mytosis': typeof AuthenticatedMytosisRoute
+  '/_authenticated/okrs-e-kpis': typeof AuthenticatedOkrsEKpisRoute
   '/_authenticated/pendentes': typeof AuthenticatedPendentesRoute
   '/_authenticated/portal': typeof AuthenticatedPortalRoute
   '/_authenticated/projects': typeof AuthenticatedProjectsRoute
@@ -263,6 +272,7 @@ export interface FileRouteTypes {
     | '/inventory-signatures'
     | '/legal'
     | '/mytosis'
+    | '/okrs-e-kpis'
     | '/pendentes'
     | '/portal'
     | '/projects'
@@ -289,6 +299,7 @@ export interface FileRouteTypes {
     | '/inventory-signatures'
     | '/legal'
     | '/mytosis'
+    | '/okrs-e-kpis'
     | '/pendentes'
     | '/portal'
     | '/projects'
@@ -316,6 +327,7 @@ export interface FileRouteTypes {
     | '/_authenticated/inventory-signatures'
     | '/_authenticated/legal'
     | '/_authenticated/mytosis'
+    | '/_authenticated/okrs-e-kpis'
     | '/_authenticated/pendentes'
     | '/_authenticated/portal'
     | '/_authenticated/projects'
@@ -449,6 +461,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedMytosisRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/okrs-e-kpis': {
+      id: '/_authenticated/okrs-e-kpis'
+      path: '/okrs-e-kpis'
+      fullPath: '/okrs-e-kpis'
+      preLoaderRoute: typeof AuthenticatedOkrsEKpisRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/pendentes': {
       id: '/_authenticated/pendentes'
       path: '/pendentes'
@@ -528,6 +547,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedInventorySignaturesRoute: typeof AuthenticatedInventorySignaturesRoute
   AuthenticatedLegalRoute: typeof AuthenticatedLegalRoute
   AuthenticatedMytosisRoute: typeof AuthenticatedMytosisRoute
+  AuthenticatedOkrsEKpisRoute: typeof AuthenticatedOkrsEKpisRoute
   AuthenticatedPendentesRoute: typeof AuthenticatedPendentesRoute
   AuthenticatedPortalRoute: typeof AuthenticatedPortalRoute
   AuthenticatedProjectsRoute: typeof AuthenticatedProjectsRoute
@@ -551,6 +571,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedInventorySignaturesRoute: AuthenticatedInventorySignaturesRoute,
   AuthenticatedLegalRoute: AuthenticatedLegalRoute,
   AuthenticatedMytosisRoute: AuthenticatedMytosisRoute,
+  AuthenticatedOkrsEKpisRoute: AuthenticatedOkrsEKpisRoute,
   AuthenticatedPendentesRoute: AuthenticatedPendentesRoute,
   AuthenticatedPortalRoute: AuthenticatedPortalRoute,
   AuthenticatedProjectsRoute: AuthenticatedProjectsRoute,

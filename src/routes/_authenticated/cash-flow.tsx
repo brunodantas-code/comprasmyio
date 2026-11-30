@@ -5,7 +5,7 @@ import { AppNavigation } from "@/components/ui/app-navigation";
 import { useAppMenuAccess } from "@/hooks/use-app-menu-access";
 import { useMenuOrders, sortByMenuOrder } from "@/components/cde/menu-order";
 import { createFileRoute, redirect } from "@tanstack/react-router";
-import { CalendarClock, GitCompareArrows, ListTree, ReceiptText, WalletCards } from "lucide-react";
+import { CalendarClock, GitCompareArrows, ListTree, ReceiptText, WalletCards, WandSparkles } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { SettlementTab } from "@/components/cash-flow/settlement-tab";
 import { ReconciliationTab } from "@/components/cash-flow/reconciliation-tab";
@@ -16,6 +16,7 @@ import { MyioCashFlowLogo } from "@/components/myio-cash-flow-logo";
 import { PayablesTab } from "@/components/cash-flow/payables-tab";
 import { ChartOfAccountsTab } from "@/components/cash-flow/chart-of-accounts-tab";
 import { CashRegisterTab } from "@/components/cash-flow/cash-register-tab";
+import { ClassificationTab } from "@/components/cash-flow/classification-tab";
 import { AppHeader } from "@/components/app-header";
 import { useState } from "react";
 
@@ -49,6 +50,7 @@ function CashFlowPage() {
     { value: "settlement", label: "Liquidação", icon: CalendarClock },
     { value: "reconciliation", label: "Conciliação", icon: GitCompareArrows },
     { value: "accounts", label: "Plano de Contas", icon: ListTree },
+    { value: "classification", label: "Alocação De-Para", icon: WandSparkles },
     { value: "cash", label: "Caixa", icon: WalletCards },
   ];
   const [settlementMode, setSettlementMode] = useState<"schedule" | "release">("schedule");
@@ -89,15 +91,16 @@ function CashFlowPage() {
           </TabsContent>
           <TabsContent value="reconciliation"><ReconciliationTab userId={user.id} /></TabsContent>
           <TabsContent value="accounts"><ChartOfAccountsTab userId={user.id} /></TabsContent>
+          <TabsContent value="classification"><ClassificationTab userId={user.id} /></TabsContent>
           <TabsContent value="cash"><CashRegisterTab userId={user.id} /></TabsContent>
         </Tabs>
         </section>
       </main>
       <AppNavigation className={ml.nav} aria-label="Navegação do Finance">
-        <div className={`mx-auto grid max-w-lg grid-cols-5 items-stretch rounded-[1.75rem] border border-border bg-card/95 p-1.5 shadow-xl backdrop-blur supports-[backdrop-filter]:bg-card/90 ${ml.grid}`}>
+        <div className={`mx-auto grid max-w-2xl grid-flow-col auto-cols-fr items-stretch rounded-[1.75rem] border border-border bg-card/95 p-1.5 shadow-xl backdrop-blur supports-[backdrop-filter]:bg-card/90 ${ml.grid}`}>
           {visibleTabs.map(({ value, label, icon: Icon }) => {
             const active = section === value;
-            return <Button key={value} type="button" variant="ghost" className={`h-auto min-w-0 rounded-[1.35rem] p-0 shadow-none ${active ? "!bg-primary/15 !text-primary hover:!bg-primary/20 hover:!text-primary" : "!bg-transparent !text-muted-foreground hover:!bg-muted hover:!text-foreground"}`} onClick={() => setSection(value)} aria-current={active ? "page" : undefined}><span className="flex min-h-14 min-w-0 flex-col items-center justify-center gap-1 px-1"><span className="menu-icon"><Icon className="h-5 w-5 shrink-0" /></span><span className="max-w-full truncate text-[10px] font-semibold leading-none">{label}</span></span></Button>;
+            return <Button key={value} type="button" variant="ghost" className={`h-auto min-w-0 rounded-[1.35rem] p-0 shadow-none ${active ? "!bg-primary/15 !text-primary hover:!bg-primary/20 hover:!text-primary" : "!bg-transparent !text-muted-foreground hover:!bg-muted hover:!text-foreground"}`} onClick={() => setSection(value)} aria-current={active ? "page" : undefined}><span className="flex min-h-14 min-w-0 flex-col items-center justify-center gap-1 px-1"><span className="menu-icon"><Icon className="h-5 w-5 shrink-0" /></span><span className="max-w-full whitespace-normal text-[10px] font-semibold leading-tight">{label}</span></span></Button>;
           })}
         </div>
       </AppNavigation>

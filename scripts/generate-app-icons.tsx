@@ -22,8 +22,9 @@ for (const app of APP_SHORTCUTS) {
   const symbol = renderToStaticMarkup(<Icon style={{ strokeWidth }} />)
     .replace(/currentColor/g, model === "green" ? dark : green).replace(/<svg /, '<svg x="96" y="96" width="320" height="320" ');
   writeFileSync(`${dir}/icon.svg`, `<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512"><rect width="512" height="512" fill="${model === "green" ? green : white}"/>${symbol}</svg>`);
+  const installId = (app as { installId?: string }).installId ?? app.path;
   writeFileSync(`${dir}/manifest.webmanifest`, JSON.stringify({
-    name: `myio ${app.name}`, short_name: app.name, id: app.path, start_url: app.path,
+    name: `myio ${app.name}`, short_name: app.name, id: installId, start_url: app.path,
     scope: "/", display: "standalone", lang: "pt-BR", background_color: model === "green" ? green : white, theme_color: green,
     icons: [
       { src: `${base}/icon-192.png`, sizes: "192x192", type: "image/png", purpose: "any" },

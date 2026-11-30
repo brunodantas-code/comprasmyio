@@ -15,7 +15,7 @@ export const PORTAL_APPS = [
   { key: "chamados", name: "OpDesk" },
   { key: "development", name: "Code" },
   { key: "mytosis", name: "Mytosis" },
-  { key: "indicadores", name: "Indicadores" },
+  { key: "indicadores", name: "OKRs e KPIs" },
   { key: "wishlist", name: "Wishlist" },
   { key: "projects", name: "Projects" },
   { key: "cde", name: "CDE" },

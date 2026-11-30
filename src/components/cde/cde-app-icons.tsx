@@ -57,7 +57,7 @@ const APPS: App[] = [
   { name: "Mytosis", icon: MytosisIcon, iconName: "MytosisIcon", groups: [
     { title: "Barra inferior", items: [i("Fluxogramas", Workflow, "Workflow"), i("Processos", BookOpen, "BookOpen")] },
   ] },
-  { name: "Indicadores", icon: Gauge, iconName: "Gauge", groups: [{ title: "Barra inferior", items: [i("OKRs", Target, "Target"), i("KPIs", Gauge, "Gauge"), i("Check-ins", CheckCircle2, "CheckCircle2"), i("Ciclos", CalendarDays, "CalendarDays")] }] },
+  { name: "OKRs e KPIs", icon: Gauge, iconName: "Gauge", groups: [{ title: "Barra inferior", items: [i("OKRs", Target, "Target"), i("KPIs", Gauge, "Gauge"), i("Check-ins", CheckCircle2, "CheckCircle2"), i("Ciclos", CalendarDays, "CalendarDays")] }] },
   { name: "CDE", icon: CdeIcon, iconName: "CdeIcon", groups: [{ title: STD, items: [i("Criar modelo", Plus, "Plus")] }] },
   { name: "Projects", icon: FolderKanban, iconName: "FolderKanban", groups: [
     { title: "Seções do projeto", items: [

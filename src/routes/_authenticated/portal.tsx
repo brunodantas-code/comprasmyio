@@ -118,7 +118,7 @@ function PortalPage() {
     { key: "chamados", name: "OpDesk", description: ["Suporte ao cliente", "e operação"], to: "/chamados" as const },
     { key: "development", name: "Code", description: ["Melhorias e Bugs"], to: "/development" as const },
     { key: "mytosis", name: "Mytosis", description: ["Fluxogramas", "e processos"], to: "/mytosis" as const },
-    { key: "indicadores", name: "Indicadores", description: ["OKRs e KPIs", "Resultados e metas"], to: "/indicadores" as const },
+    { key: "indicadores", name: "OKRs e KPIs", description: ["Resultados", "e metas"], to: "/okrs-e-kpis" as const },
     { key: "wishlist", name: "Wishlist", description: ["Desejos e", "inovação"], to: "/wishlist" as const },
     { key: "projects", name: "Projects", description: ["Planejamento e", "controle de projetos"], to: "/projects" as const },
     { key: "cde", name: "CDE", description: ["Padrões de", "interface"], to: "/cde" as const },

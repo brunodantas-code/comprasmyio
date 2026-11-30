@@ -113,8 +113,8 @@ describe("app display names saved in the CDE", () => {
     expect(appKeyForName("OKRs e KPIs", tile)).toBe("indicadores");
   });
   it("keeps the original name when nothing was saved", () => {
-    expect(appDisplay(parseAppTile(""), "indicadores").name).toBe("Indicadores");
-    expect(appKeyForName("Indicadores")).toBe("indicadores");
+    expect(appDisplay(parseAppTile(""), "indicadores").name).toBe("OKRs e KPIs");
+    expect(appKeyForName("OKRs e KPIs")).toBe("indicadores");
   });
   it("leaves labels that are not apps untouched", () => {
     expect(appKeyForName("Acessos", tile)).toBe("Acessos");

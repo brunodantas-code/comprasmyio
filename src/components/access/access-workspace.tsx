@@ -21,7 +21,7 @@ import { appMenuCatalog } from "@/lib/app-menu-catalogs";
 import { ProjectsAccess } from "@/components/projects/access";
 import { IndicadoresAccess } from "@/components/indicadores/access";
 
-const APP_NAMES: Record<string, string> = { supply: "Supply", cash_flow: "Finance", crm: "CRM", legal: "Legal", rh: "RH", site_survey: "Site Survey", chamados: "OpDesk", development: "Code", mytosis: "Mytosis", wishlist: "Wishlist", cde: "CDE", projects: "Projects", indicadores: "Indicadores" };
+const APP_NAMES: Record<string, string> = { supply: "Supply", cash_flow: "Finance", crm: "CRM", legal: "Legal", rh: "RH", site_survey: "Site Survey", chamados: "OpDesk", development: "Code", mytosis: "Mytosis", wishlist: "Wishlist", cde: "CDE", projects: "Projects", indicadores: "OKRs e KPIs" };
 export type AccessSection = "usuarios" | "cadastro" | "perfis";
 
 function MytosisAccess() {

@@ -657,7 +657,7 @@ export function MyApprovalFlows({ renderEditAction }: { renderEditAction?: EditA
       .filter(([, list]) => {
         const order = list[0]?.purchase_orders;
         return order?.requester_id === me?.id &&
-          order.approval_status === "aguardando_aprovacao";
+          (order.approval_status === "aguardando_aprovacao" || order.approval_status === "rejeitado");
       })
       .sort((a, b) => {
       if (numberDirection) return compareColumnValues("text", a[1][0]?.purchase_orders?.approval_number, b[1][0]?.purchase_orders?.approval_number, numberDirection);
@@ -678,7 +678,7 @@ export function MyApprovalFlows({ renderEditAction }: { renderEditAction?: EditA
       <CardHeader>
         <div>
           <CardTitle className="flex flex-wrap items-center gap-2">Meus em aprovação<TableReportActions title="Meus em aprovação" report={{ columns: ["Approval", "Tipo", "Itens da Solicitação", "Quantidade", "Valor Total"], rows: flowFilters.filtered.map(([, list]) => { const o = list[0]?.purchase_orders; return [o?.approval_number ?? "—", requestTypeLabel(o, requestTypes), o?.purchase_order_items?.map(item => `${item.item_name} × ${item.quantity}`).join("; ") || o?.item_name || "—", supplyDisplayQuantity(o), o?.estimated_value ?? 0]; }) }} /></CardTitle>
-          <CardDescription>Approvals criados por você que ainda aguardam a conclusão da aprovação.</CardDescription>
+          <CardDescription>Approvals criados por você que aguardam aprovação ou foram rejeitados — corrija e reenvie.</CardDescription>
         </div>
       </CardHeader>
       <CardContent className="space-y-4">
@@ -694,7 +694,9 @@ export function MyApprovalFlows({ renderEditAction }: { renderEditAction?: EditA
         ) : (
           <ApprovalCards rows={flowFilters.filtered.flatMap(([, list]) => list[0] ? [list[0]] : [])} expanded={expanded} setExpanded={setExpanded} profiles={profiles} requestTypes={requestTypes} renderEditAction={renderEditAction} details={step => {
             const list = orders.find(([id]) => id === step.order_id)?.[1] ?? [];
-            return <div className="border-t border-border/60 pt-2"><div className="flex justify-end"><AuditTrailDialog orderId={step.order_id} title={step.purchase_orders?.item_name ?? ""} /></div><div className="divide-y divide-border">{[...list].sort((a,b) => a.step_index-b.step_index).map(s => {
+            const rejected = step.purchase_orders?.approval_status === "rejeitado";
+            const motivo = list.find(s => s.status === "rejeitado" && s.comment)?.comment;
+            return <div className="border-t border-border/60 pt-2"><div className="flex justify-end"><AuditTrailDialog orderId={step.order_id} title={step.purchase_orders?.item_name ?? ""} /></div>{rejected ? <div className="mb-2 space-y-1 rounded-md bg-muted/50 p-3 text-sm"><p className="font-medium">Approval rejeitado</p><p className="text-muted-foreground">{motivo ? `Motivo informado: ${motivo}` : "O aprovador não informou o motivo."} Corrija a solicitação e reenvie para aprovação.</p><div className="flex justify-end pt-1"><ResendApprovalButton orderId={step.order_id} /></div></div> : null}<div className="divide-y divide-border">{[...list].sort((a,b) => a.step_index-b.step_index).map(s => {
               const approver = s.approver_id ? profiles?.get(s.approver_id) : undefined;
               return <ApprovalDetailRow key={s.id} label={s.role_label}><span>{approver?.full_name || approver?.email || "sem responsável"} · {s.status === "cancelado" ? "Cancelada" : s.status === "aprovado" ? "Aprovado" : s.status === "rejeitado" ? "Rejeitado" : "Pendente"}</span></ApprovalDetailRow>;
             })}</div></div>;
@@ -703,6 +705,21 @@ export function MyApprovalFlows({ renderEditAction }: { renderEditAction?: EditA
       </CardContent>
     </Card>
   );
+}
+
+/** Reabre a cadeia de um approval rejeitado, mantendo o mesmo número da solicitação. */
+function ResendApprovalButton({ orderId }: { orderId: string }) {
+  const qc = useQueryClient();
+  const [busy, setBusy] = useState(false);
+  const resend = async () => {
+    setBusy(true);
+    const { error } = await supabase.rpc("supply_resend_approval", { _order_id: orderId });
+    setBusy(false);
+    if (error) { toast.error(error.message); return; }
+    toast.success("Solicitação reenviada para aprovação");
+    for (const key of ["approval-steps", "orders", "pending-actions", "central-admin", "order-logs"]) void qc.invalidateQueries({ queryKey: [key] });
+  };
+  return <Button size="sm" variant="outline" disabled={busy} onClick={resend}>Reenviar para aprovação</Button>;
 }
 
 function DualApprovalSettings() {
