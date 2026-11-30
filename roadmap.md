@@ -1,4 +1,4 @@
-- [ ] Finance BS2: API Key/Secret salvos pelo formulário seguro; IP informado 44.220.107.88. Aguardando endereço/estado da ponte HTTPS e grant type/scopes para configurar e testar a conexão, sem executar pagamentos.
+- [ ] Finance BS2: API Key/Secret salvos pelo formulário seguro; IP 44.220.107.88 somente reservado, sem ponte configurada. Bloqueado pela instalação de ponte HTTPS autenticada com saída nesse IP e confirmação de grant type/scopes; não executar pagamentos.
 - [x] OKRs e KPIs: tipo de exibição selecionado fica sublinhado com destaque, padrão Acessos; linha de 2 px sob o ícone conferida em 1133/390 px e acompanha a seleção.
 - [x] Finance Conciliação: classificação individual/lote, filtros/ordenação/semelhantes e conciliação manual na mesma tela; entradas e saídas com leitura paginada. Dois registros temporários classificados e relidos sem conciliar, removidos; desktop/mobile conferidos, dez testes e build OK.
 - [x] OKRs e KPIs: acesso de Leonardo conferido como Admin, consulta retorna todos os menus e tela abre com dados; versão publicada já reconhece o acesso Admin. Bloqueio do print não reproduzido.
