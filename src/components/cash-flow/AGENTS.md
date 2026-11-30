@@ -1,0 +1,1 @@
+- Finance payment_stage is separate from reconciliation status; transitions only via cash_flow_* RPCs so schedulers never release their own payments.
