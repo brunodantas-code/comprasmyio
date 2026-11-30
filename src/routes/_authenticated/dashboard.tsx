@@ -12,6 +12,7 @@ import { AppNavigation } from "@/components/ui/app-navigation";
 import { useMenuOrders, sortByMenuOrder } from "@/components/cde/menu-order";
 import { CdeButton, CdeDisclosureIcon } from "@/components/cde/cde-button";
 import { ListExpandAllToggle } from "@/components/ui/list-expand-all";
+import { DisclosureGroup } from "@/components/ui/disclosure-group";
 import { TableFilterMenu, TableFilterSummary } from "@/components/use-table-filters";
 import { TableReportActions, TableReportProvider, useRegisterTableReport } from "@/components/table-report-actions";
 import { ProjectTypeFields, useProjectTypes } from "@/components/project-type-fields";
@@ -85,7 +86,7 @@ import { SupplyAllocationSelector, InheritedProjectClient } from "@/components/s
 import { ReimbursementAllocationFields } from "@/components/reimbursement-allocation-fields";
 import { emptyReimbursementAllocation, resolveReimbursementOrderAllocations, type ReimbursementAllocation } from "@/lib/reimbursement-allocation";
 import { resolveRhSupplyAllocation, resolveSupplyAllocation, type SupplyAllocationType } from "@/lib/supply-allocation";
-import { emptyTravelRequest, resolveTravelRequests, type TravelRequest } from "@/lib/travel-request";
+import { emptyTravelRequest, resolveTravelRequests, supplyRequestNature, type TravelRequest } from "@/lib/travel-request";
 import { invalidSupplyRequestValueIndex } from "@/lib/supply-request-value";
 import { SupplyConsolidation } from "@/components/supply-consolidation";
 import { SupplyEditPurchase } from "@/components/supply-edit-purchase";
@@ -630,6 +631,7 @@ function DeliveredFilter({
 }
 
 function Dashboard() {
+  const [diversosExpanded, setDiversosExpanded] = useState<Set<string>>(new Set());
   const ml = useAppMenuLayout("Supply");
   useStatusCatalog();
   const qc = useQueryClient();
@@ -755,7 +757,8 @@ function Dashboard() {
                 {me.canAccess("cadastro_lembretes") && <TabsContent value="lembretes"><RemindersTab /></TabsContent>}
                 {me.canAccess("cadastro_diversos") && <TabsContent value="diversos">
                   <Card className="p-4 sm:p-6">
-                  <CardTitle className="mb-4">Diversos</CardTitle>
+                  <div className="mb-4 flex items-center justify-between gap-2"><CardTitle>Diversos</CardTitle><ListExpandAllToggle ids={["diversos"]} expanded={diversosExpanded} setExpanded={setDiversosExpanded} ariaLabel={{ open: "Recolher todos os cadastros de Diversos", close: "Exibir todos os cadastros de Diversos" }} /></div>
+                  <DisclosureGroup open={diversosExpanded.has("diversos")}>
                   <div className="diversos-list">
                     <ReimbursementAccounts userId={me.id} collapsibleRecords />
                     <UserManualsTab />
@@ -770,6 +773,7 @@ function Dashboard() {
                     <DamageReasonsTab />
                     <MaterialStockTypesTab />
                   </div>
+                  </DisclosureGroup>
                   </Card>
                 </TabsContent>}
               </Tabs>
@@ -1276,8 +1280,8 @@ function NewOrder({ userId, spendReceipts = '', canImport = false, canManageProd
   const { data: allSubtypes } = useRequestSubtypes();
   const subtypeOptions = (allSubtypes ?? []).filter((item) => item.active && (item.request_type_code === requestType || (baseRequestModel === "viagens" && item.request_type_code === "viagens" && !(allSubtypes ?? []).some((other) => other.request_type_code === requestType))));
   const selectedTravelSubtype = baseRequestModel === "viagens" ? subtypeOptions.find((item) => item.code === travelType) : undefined;
-  // Opções de Viagens do tipo "despesa" usam o formulário de descrição, valor e data.
-  const requestModel = selectedTravelSubtype?.form_kind === "expense" ? "reembolso" : baseRequestModel;
+  const { model: requestModel, requiresReimbursementAccount } = supplyRequestNature(baseRequestModel, selectedTravelSubtype?.form_kind);
+  const isTravelExpense = baseRequestModel === "viagens" && selectedTravelSubtype?.form_kind === "expense";
   const isMaterialsRequest = requestModel === "materiais";
   const [rhCargo, setRhCargo] = useState("");
   const [rhGestor, setRhGestor] = useState("");
@@ -1530,7 +1534,7 @@ function NewOrder({ userId, spendReceipts = '', canImport = false, canManageProd
 
       const requestGroupId = crypto.randomUUID();
       if (requestModel === "viagens") {
-        const rows = resolveTravelRequests(travelLegs, projects ?? [], allocationOptions.filter(value => value !== "estoque"), !restrictedCc, travelType);
+        const rows = resolveTravelRequests(travelLegs, projects ?? [], allocationOptions.filter(value => value !== "estoque"), !restrictedCc, travelType, isTravelExpense);
         const operacaoCc = restrictedCc ? await resolveOperacaoCostCenterId() : null;
         for (const row of rows) {
           const { data, error } = await supabase.from("purchase_orders").insert({
@@ -1782,11 +1786,15 @@ function NewOrder({ userId, spendReceipts = '', canImport = false, canManageProd
       }
       if (requestModel === "viagens") {
         if (!travelType) return toast.error("Selecione o tipo de viagem");
-        try { resolveTravelRequests(travelLegs, projects ?? [], allocationOptions.filter(value => value !== "estoque"), !restrictedCc, travelType); }
+        try { resolveTravelRequests(travelLegs, projects ?? [], allocationOptions.filter(value => value !== "estoque"), !restrictedCc, travelType, isTravelExpense); }
         catch (error) { return toast.error(error instanceof Error ? error.message : "Classificação inválida."); }
         for (let i = 0; i < travelLegs.length; i++) {
           const leg = travelLegs[i];
           const n = i + 1;
+          if (isTravelExpense) {
+            if (!leg.departure) return toast.error(`Solicitação ${n}: informe a data do serviço.`);
+            continue;
+          }
           const isRental = travelType === "aluguel_veiculos";
           const destLabel = isRental ? "a cidade e a UF de retirada" : "a cidade e o estado de destino";
           const depLabel = isRental ? "a data de retirada" : "a data de ida";
@@ -1800,7 +1808,7 @@ function NewOrder({ userId, spendReceipts = '', canImport = false, canManageProd
         }
       }
       if (isReembolso) {
-        if (!reimbursementAccountId) return toast.error("Escolha a conta bancária ou PIX para o reembolso.");
+        if (requiresReimbursementAccount && !reimbursementAccountId) return toast.error("Escolha a conta bancária ou PIX para o reembolso.");
         for (let i = 0; i < reembolsoLegs.length; i++) {
           const leg = reembolsoLegs[i];
           const n = i + 1;
@@ -2039,6 +2047,7 @@ function NewOrder({ userId, spendReceipts = '', canImport = false, canManageProd
                       </div>
                     )}
                     <div className="space-y-4">
+                      {!isTravelExpense && <>
                       <div className="space-y-2">
                         <Label htmlFor={`travel_destination_${i}`}>{travelType === "aluguel_veiculos" ? "Cidade e UF de retirada" : "Cidade e UF de destino"}</Label>
                         <BrCityPicker id={`travel_destination_${i}`} value={leg.destination} onChange={(destination) => updateLeg(i, { destination })} />
@@ -2053,9 +2062,11 @@ function NewOrder({ userId, spendReceipts = '', canImport = false, canManageProd
                           <Input id={`travel_return_${i}`} type="date" value={leg.return} min={leg.departure || undefined} onChange={(e) => updateLeg(i, { return: e.target.value })} />
                         </div>}
                       </div>
+                      </>}
+                      {isTravelExpense && <div className="space-y-2"><Label htmlFor={`travel_departure_${i}`}>Data do serviço</Label><Input id={`travel_departure_${i}`} type="date" value={leg.departure} onChange={event => updateLeg(i, { departure: event.target.value })} /></div>}
                     </div>
                     <div className="space-y-2">
-                      <Label htmlFor={`travel_description_${i}`}>Descrição da viagem</Label>
+                      <Label htmlFor={`travel_description_${i}`}>{isTravelExpense ? "Descrição do serviço" : "Descrição da viagem"}</Label>
                       <Input id={`travel_description_${i}`} value={leg.description} onChange={event => updateLeg(i, { description: event.target.value })} placeholder="Inserir o motivo ou objetivo" />
                     </div>
                     <div className="flex flex-wrap items-end gap-4">
@@ -2077,7 +2088,7 @@ function NewOrder({ userId, spendReceipts = '', canImport = false, canManageProd
 
             {requestModel === "reembolso" && (
               <div className="mt-2 space-y-3">
-                <ReimbursementAccounts userId={userId} value={reimbursementAccountId} onChange={setReimbursementAccountId} />
+                {requiresReimbursementAccount && <ReimbursementAccounts userId={userId} value={reimbursementAccountId} onChange={setReimbursementAccountId} />}
                 {reembolsoLegs.map((leg, i) => (
                   <div key={i} className="overflow-hidden rounded-md border">
                     <div className="flex items-center justify-between border-b bg-muted/50 px-3 py-2">

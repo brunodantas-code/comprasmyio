@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Pencil, Trash2, ChevronDown, ChevronUp } from 'lucide-react';
 import { toast } from 'sonner';
@@ -13,6 +13,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { SearchableSelect } from '@/components/ui/searchable-select';
 import { confirmAction } from '@/components/confirm-dialog';
 import { emptyReimbursementAccount, reimbursementAccountSchema, reimbursementAccountOptions, filterReimbursementAccounts, type ReimbursementDetails } from '@/lib/reimbursement-account';
+import { useDisclosureGroup } from '@/components/ui/disclosure-group';
 
 const pixTypeLabels: Record<string, string> = {
   cpf: 'CPF',
@@ -32,7 +33,10 @@ export function useReimbursementAccounts(userId: string) {
 export function ReimbursementAccounts({ userId, value, onChange, collapsibleRecords = false }: { userId: string; value?: string; onChange?: (id: string) => void; collapsibleRecords?: boolean }) {
   const { data: accounts = [] } = useReimbursementAccounts(userId);
   const qc = useQueryClient();
-  const [expanded, setExpanded] = useState(false);
+  const [locallyExpanded, setExpanded] = useState(false);
+  const groupOpen = useDisclosureGroup();
+  const expanded = locallyExpanded;
+  useEffect(() => { if (groupOpen !== null) setExpanded(groupOpen); }, [groupOpen]);
   const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState<string | null>(null);
   const [draft, setDraft] = useState(emptyReimbursementAccount);

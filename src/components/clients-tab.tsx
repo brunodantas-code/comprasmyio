@@ -5,6 +5,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { ListExpandAllToggle } from "@/components/ui/list-expand-all";
+import { DisclosureGroup } from "@/components/ui/disclosure-group";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -76,6 +77,7 @@ export function ClientsTab({ userId }: { userId: string }) {
   const { data: categories } = useClientCategories(true);
   const [newUnits, setNewUnits] = useState<NewClientUnit[]>([]);
   const [expandedClients, setExpandedClients] = useState<Set<string>>(new Set());
+  const [allClientDetails, setAllClientDetails] = useState(false);
   const clientFilters = useTableFilters(clients ?? [], [
     { key: "name", label: "Nome fantasia", value: (c) => c.name },
     { key: "legal", label: "Razão social", value: (c) => c.legal_name },
@@ -275,7 +277,7 @@ export function ClientsTab({ userId }: { userId: string }) {
                 <SelectItem value="state">Ordenar por UF</SelectItem>
                 <SelectItem value="city">Ordenar por cidade</SelectItem>
               </SelectContent>
-            </Select></div><ListExpandAllToggle ids={filteredClients.map(c => c.id)} expanded={expandedClients} setExpanded={setExpandedClients} ariaLabel={{ open: "Recolher todos os clientes", close: "Exibir todos os clientes" }} /><Table data-record-disclosure="true">
+            </Select></div><ListExpandAllToggle ids={filteredClients.map(c => c.id)} expanded={expandedClients} setExpanded={setExpandedClients} onToggle={setAllClientDetails} ariaLabel={{ open: "Recolher todos os clientes", close: "Exibir todos os clientes" }} /><Table data-record-disclosure="true">
               <TableHeader>
                  <TableRow>{["name", "legal", "category", "city", "state", "cnpj"].map(key => <TableHead key={key}>{clientFilters.header(key)}</TableHead>)}<TableHead className="w-20" /></TableRow>
               </TableHeader>
@@ -329,7 +331,7 @@ export function ClientsTab({ userId }: { userId: string }) {
 
                       </TableCell>
                     </TableRow>
-                     {hasUnits && expanded && <TableRow key={`${c.id}-units`} className="hover:bg-transparent max-md:!border-0 max-md:!p-0"><TableCell colSpan={7} className="client-units-cell px-3 py-4 max-md:px-0 sm:px-6"><ClientUnitsList client={c} userId={userId} /></TableCell></TableRow>}
+                     {hasUnits && expanded && <TableRow key={`${c.id}-units`} className="hover:bg-transparent max-md:!border-0 max-md:!p-0"><TableCell colSpan={7} className="client-units-cell px-3 py-4 max-md:px-0 sm:px-6"><DisclosureGroup open={allClientDetails}><ClientUnitsList client={c} userId={userId} /></DisclosureGroup></TableCell></TableRow>}
                   </Fragment>
                 );})}
               </TableBody>

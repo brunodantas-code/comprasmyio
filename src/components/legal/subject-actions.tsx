@@ -1,5 +1,6 @@
 import { DependencyEditor } from "@/components/central/dependency-editor";
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { useDisclosureGroup } from '@/components/ui/disclosure-group';
 import { useSuspenseQuery, useQueryClient } from '@tanstack/react-query';
 import { History, Pencil, Save, ChevronDown, ChevronUp, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
@@ -29,6 +30,9 @@ export function SubjectActions({ recordId, subjectId, userId, pendingUserId = us
   const [editor, setEditor] = useState<{ id?: string; title: string; responsible_id: string; due_date: string } | null>(null);
   const [note, setNote] = useState<{ actionId: string; id?: string; message: string } | null>(null);
   const [busy, setBusy] = useState(false); const [openActions, setOpenActions] = useState<Set<string>>(new Set()); const [historyOpen, setHistoryOpen] = useState(false);
+  const groupOpen = useDisclosureGroup();
+  const actionIds = actions.map(action => action.id).join('|');
+  useEffect(() => { if (groupOpen !== null) setOpenActions(groupOpen ? new Set(actionIds.split('|').filter(Boolean)) : new Set()); }, [groupOpen, actionIds]);
   const logs = data.logs.filter(l => l.record_id === recordId && l.subject_id === subjectId);
   async function reorderActions(ids: string[]) {
     if (busy) return;

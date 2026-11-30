@@ -11,7 +11,7 @@ import { useMinutesAlerts } from '@/components/cde/cde-deadline-alerts';
 import { SubjectActions } from './subject-actions';
 import { MinutesAttachments } from './minutes-attachments';
 import { Paperclip } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Input } from '@/components/ui/input';
 import { X } from 'lucide-react';
 import { OP_LABELS, matchesColumnFilter, isFilterActive, type FilterOp } from '@/lib/column-filters';
@@ -26,6 +26,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import type { LegalContent } from '@/lib/legal';
 import { groupLegalMinutes } from '@/lib/legal';
 import { CardTitle } from '@/components/ui/card';
+import { DisclosureGroup } from '@/components/ui/disclosure-group';
 import './minutes-list.css';
 
 async function exportMinutesPdf(title: string, date: string | null, content: LegalContent) {
@@ -43,13 +44,19 @@ function PendingDot({ label }: { label: string }) {
   return <NumericMarker kind="alert_marker" scale={0.43} role="img" aria-label={label} title={label} />;
 }
 
-export function MinutesList({ rows, expanded, toggle, edit, remove, openPdf, user, sign }: {
+export function MinutesList({ rows, expanded, toggle, edit, remove, openPdf, user, sign, disclosure }: {
+  disclosure?: { open: boolean; revision: number } | null;
   rows: RecordRow[]; expanded: Set<string>; toggle: (id: string) => void;
   edit: (row: RecordRow) => void; remove: (row: RecordRow) => void; openPdf: (path: string) => void;
   user: { id: string; full_name: string } | null | undefined; sign: (row: RecordRow, participantId: string, name: string) => void;
 }) {
   const [openedSubjects,setOpenedSubjects]=useState<Set<string>>(new Set());
   const [closedGroups,setClosedGroups]=useState<Set<string>>(new Set());
+  useEffect(() => {
+    if (!disclosure) return;
+    setClosedGroups(disclosure.open ? new Set() : new Set(groupLegalMinutes(rows).map(group => group.type)));
+    setOpenedSubjects(disclosure.open ? new Set(rows.flatMap(row => parseLegalContent(row.content).subjects.map(subject => subject.id))) : new Set());
+  }, [disclosure, rows]);
   const toggleGroup=(key:string)=>setClosedGroups(prev=>{const n=new Set(prev);if(n.has(key))n.delete(key);else n.add(key);return n;});
   const { data: tracking } = useSuspenseQuery(legalTrackingOptions);
   const queryClient = useQueryClient();
@@ -125,7 +132,7 @@ export function MinutesList({ rows, expanded, toggle, edit, remove, openPdf, use
                 {subject.completionDate ? <p><span className="text-muted-foreground">Data de conclusão: </span>{legalDate(subject.completionDate)}</p> : null}
               </div> : null}
               <MinutesAttachments id={`anexos-assunto-${index+1}`} attachments={subject.attachments??[]} />
-              <SubjectActions hideWhenEmpty recordId={row.id} subjectId={subject.id} userId={user?.id} pendingUserId={badgeUser?.id} />
+              {disclosure ? <DisclosureGroup open={disclosure.open}><SubjectActions hideWhenEmpty recordId={row.id} subjectId={subject.id} userId={user?.id} pendingUserId={badgeUser?.id} /></DisclosureGroup> : <SubjectActions hideWhenEmpty recordId={row.id} subjectId={subject.id} userId={user?.id} pendingUserId={badgeUser?.id} />}
             </div>}
           </section>)}
           <div className="px-4 sm:px-6"><MinutesAttachments id="anexos-ata" attachments={[...(content.attachments??[]),...(row.file_path?[{id:"legacy",path:row.file_path,name:row.file_name??"Documento",contentType:"",bucket:"legal-documents"}]:[])]} /></div>

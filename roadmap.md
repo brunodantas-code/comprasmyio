@@ -1,3 +1,10 @@
+- [x] Destinos de Estoque: compartilhado omite setas quando só há nome/Ativo/ações; zero setas vazias conferidas também em Tipos de Etapa Adicional e Categorias de Clientes.
+- [x] Diversos: setas sem conteúdo removidas também de Tipos de Etapa Adicional pelo compartilhado; ações preservadas.
+- [x] Tipos de Solicitação: seta somente com subcategorias cadastradas; listas vazias usam + para cadastro, sem painel vazio. + Opção explicado como subcategoria, não produto.
+- [x] Categorias de Clientes: setas vazias retiradas; nomes quebram dentro do espaço disponível sem sobrepor Ativo; conferido no celular.
+- [x] Revisão do controle geral adicionado em dd8a722c: Supply/Approvals/Spend mantêm um por lista; tabelas aninhadas em Diversos e unidades de Clientes omitem gerais internos. Legal alinhado à direita e controla grupos/atas/assuntos/ações sem remontar filtros; 72 assuntos abertos e grupos recolhidos conferidos. 18 testes passaram; build OK.
+- [x] Supply Diversos: um geral na linha do título à direita, comandando seções/tabelas/opções; somente um geral aberto/fechado, zero tabelas visíveis ao recolher; desktop/mobile conferidos.
+- [x] Supply Viagens: oito subtipos sem dados bancários; Reembolsos mantém conta/PIX; Uber salvo e relido como viagens sem conta, temporários removidos; tipo Pagamento não alterado por iniciativa do agente; históricos preservados.
 - [x] Supply Viagens: Projeto/Centro de Custo e bloco completo independentes por solicitação, + após classificações; cabeçalhos cinza também nos reembolsos. Duas solicitações salvas e relidas com projetos/centros distintos e R$10/R$20; temporárias removidas; mobile/desktop conferidos, 16 testes passaram, build OK.
 - [x] Supply destinatários: conta teste já excluída e sem acessos; seletor agora omite perfis excluídos, mantendo nomes históricos; fonte das opções segue o campo CDE (14px), sem herdar mínimo anti-zoom mobile (16px); ausência e fonte verificadas em tela.
 - [x] Supply formulário de materiais: lixeira no canto superior direito do card, na linha Material 1, visível dentro da largura mobile; conferido em 393/1440px.

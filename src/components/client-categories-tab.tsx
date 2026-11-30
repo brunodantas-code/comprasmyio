@@ -34,7 +34,7 @@ function CategoryName({ name }: { name: string }) {
   const match = name.match(/^(.+?)\s*\((.+)\)\s*$/);
   const title = match?.[1]?.trim() || name;
   const description = match?.[2]?.trim() || "";
-  return <span className="flex min-h-8 min-w-0 flex-1 flex-col justify-center !items-start text-left" title={name}><span className="line-clamp-2 break-words text-left text-xs">{title}</span>{description && <span className="w-full truncate text-left text-xs leading-tight text-muted-foreground" title={description}>{description}</span>}</span>;
+  return <span className="flex min-h-8 min-w-0 max-w-full flex-1 flex-col justify-center !items-start text-left" title={name}><span className="w-full whitespace-normal break-words text-left text-xs">{title}</span>{description && <span className="w-full truncate text-left text-xs leading-tight text-muted-foreground" title={description}>{description}</span>}</span>;
 }
 
 export function ClientCategoriesTab() {

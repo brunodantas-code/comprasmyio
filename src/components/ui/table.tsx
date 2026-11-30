@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import { CdeDisclosureIcon } from '@/components/cde/cde-button';
 import { ListExpandAllToggle } from '@/components/ui/list-expand-all';
 import { Switch } from '@/components/ui/switch';
+import { useDisclosureGroup } from './disclosure-group';
 
 type RecordTableState = { expanded: Set<string>; summaryColumn: number; register: (id: string) => () => void; toggle: (id: string) => void };
 const RecordTableContext = React.createContext<RecordTableState | null>(null);
@@ -37,6 +38,8 @@ const Table = React.forwardRef<HTMLTableElement, React.HTMLAttributes<HTMLTableE
   ({ className, cdeTableId, collapsibleRecords = false, summaryColumn = 0, ...props }, ref) => {
     const [recordIds, setRecordIds] = React.useState<Set<string>>(new Set());
     const [expanded, setExpanded] = React.useState<Set<string>>(new Set());
+    const groupOpen = useDisclosureGroup();
+    React.useEffect(() => { if (groupOpen !== null) setExpanded(groupOpen ? new Set(recordIds) : new Set()); }, [groupOpen, recordIds]);
     const register = React.useCallback((id: string) => {
       setRecordIds(prev => new Set(prev).add(id));
       return () => setRecordIds(prev => { const next = new Set(prev); next.delete(id); return next; });
@@ -96,7 +99,7 @@ const Table = React.forwardRef<HTMLTableElement, React.HTMLAttributes<HTMLTableE
       <TableOrderContext.Provider value={orderCtx}>
       <RecordTableContext.Provider value={recordContext}>
       <TableAutoExports tableRef={innerRef} />
-      {collapsibleRecords && <ListExpandAllToggle ids={[...recordIds]} expanded={expanded} setExpanded={setExpanded} ariaLabel={{ open: "Recolher todos os cadastros", close: "Exibir todos os cadastros" }} />}
+      {collapsibleRecords && groupOpen === null && <ListExpandAllToggle ids={[...recordIds]} expanded={expanded} setExpanded={setExpanded} ariaLabel={{ open: "Recolher todos os cadastros", close: "Exibir todos os cadastros" }} />}
       <div className={collapsibleRecords ? "relative w-full" : "relative w-full overflow-hidden rounded-md border border-border md:max-h-[calc(100vh-14rem)] md:overflow-auto"}>
         <table
           ref={(node) => {
@@ -163,8 +166,9 @@ const TableRow = React.forwardRef<HTMLTableRowElement, React.HTMLAttributes<HTML
     const recordId = React.useId();
     const cells = recordCells(children);
     const isRecord = Boolean(records && !inHeader && cells.length > 1 && cells.every(cell => React.isValidElement(cell) && !((cell.props as Record<string, unknown>)['colSpan'])));
+    const hasDetails = cells.some((cell, index) => index !== records?.summaryColumn && index !== cells.length - 1 && React.isValidElement<{ children?: React.ReactNode }>(cell) && !(React.isValidElement(cell.props.children) && cell.props.children.type === Switch));
     const registerRecord = records?.register;
-    React.useEffect(() => { if (isRecord && registerRecord) return registerRecord(recordId); }, [isRecord, registerRecord, recordId]);
+    React.useEffect(() => { if (isRecord && hasDetails && registerRecord) return registerRecord(recordId); }, [isRecord, hasDetails, registerRecord, recordId]);
     const open = Boolean(records?.expanded.has(recordId));
     let renderedChildren = children;
     if (isRecord && records) {
@@ -178,7 +182,7 @@ const TableRow = React.forwardRef<HTMLTableRowElement, React.HTMLAttributes<HTML
       });
       renderedChildren = cells.map((cell, index) => {
         if (!React.isValidElement<{ children?: React.ReactNode; className?: string }>(cell)) return cell;
-        if (cell === summary) return React.cloneElement(cell, { className: cn(cell.props.className, 'record-summary-cell'), children: <div className="flex min-w-0 items-start justify-between gap-2"><div className="min-w-0 flex-1">{cell.props.children}</div><div className="flex shrink-0 items-center gap-2">{activeCells.map(({ index, control }) => <React.Fragment key={index}>{control}</React.Fragment>)}<div className="record-header-actions flex min-w-12 items-center justify-end gap-2 [&>div]:flex [&>div]:items-center [&>div]:justify-end [&>div]:gap-2">{actionChildren}</div><Button variant="ghost" size="compactIcon" title={open ? "Recolher cadastro" : "Exibir cadastro"} aria-label={open ? "Recolher detalhes do cadastro" : "Exibir detalhes do cadastro"} aria-expanded={open} onClick={() => records.toggle(recordId)}><CdeDisclosureIcon open={open} screen="components/ui/table.tsx" /></Button></div></div> });
+        if (cell === summary) return React.cloneElement(cell, { className: cn(cell.props.className, 'record-summary-cell'), children: <div className="flex min-w-0 items-start justify-between gap-2"><div className="min-w-0 flex-1">{cell.props.children}</div><div className="flex shrink-0 items-center gap-2">{activeCells.map(({ index, control }) => <React.Fragment key={index}>{control}</React.Fragment>)}<div className="record-header-actions flex min-w-12 items-center justify-end gap-2 [&>div]:flex [&>div]:items-center [&>div]:justify-end [&>div]:gap-2">{actionChildren}</div>{hasDetails && <Button variant="ghost" size="compactIcon" title={open ? "Recolher cadastro" : "Exibir cadastro"} aria-label={open ? "Recolher detalhes do cadastro" : "Exibir detalhes do cadastro"} aria-expanded={open} onClick={() => records.toggle(recordId)}><CdeDisclosureIcon open={open} screen="components/ui/table.tsx" /></Button>}</div></div> });
         if (index === cells.length - 1) return React.cloneElement(cell, { className: cn(cell.props.className, 'record-actions-cell'), children: null });
         const active = activeCells.find(item => item.index === index);
         if (active) return React.cloneElement(cell, { className: cn(cell.props.className, 'record-actions-cell'), children: null });
