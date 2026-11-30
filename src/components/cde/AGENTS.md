@@ -51,5 +51,5 @@
 - CDE colour pickers name every brand colour in the theme the user is seeing (themedColorOptions in appearance-names.ts): under Roxo the theme token reads "Roxo myio (do tema)" and under P&B the brand colours read as greys, so a swatch never shows a colour the name denies.
 - Home app_tile profiles store full independent theme/device customizations; resolveAppTile and scopedAppTileVars serve portal/previews, while missing profiles preserve legacy appearance; saves capture the active theme/viewport and merge only that profile into the freshly read row, preserving other devices/themes and concurrent saves.
 
-- Shared cards resolve uniform app/global borders through card_classification_border without replacing existing classification modes; bank_logos stores private file references with authenticated reads and ERP-admin writes.
+- Shared cards resolve uniform app/global borders through card_classification_border without replacing existing classification modes; bank_logos stores private file references readable only by ERP admins or authorized Finance bank-account readers, with ERP-admin writes, so shared logos do not become available to every signed-in account.
 - Sortable drag handles use cdeIgnore so object titles cannot substitute action/export models for the grip.
