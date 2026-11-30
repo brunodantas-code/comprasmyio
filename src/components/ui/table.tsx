@@ -34,8 +34,8 @@ function permuteChildren(children: React.ReactNode, ctx: TableOrderCtx | null, i
   return perm.map((i) => items[i]);
 }
 
-const Table = React.forwardRef<HTMLTableElement, React.HTMLAttributes<HTMLTableElement> & { cdeTableId?: string; collapsibleRecords?: boolean; summaryColumn?: number }>(
-  ({ className, cdeTableId, collapsibleRecords = false, summaryColumn = 0, ...props }, ref) => {
+const Table = React.forwardRef<HTMLTableElement, React.HTMLAttributes<HTMLTableElement> & { cdeTableId?: string; collapsibleRecords?: boolean; summaryColumn?: number; containerClassName?: string }>(
+  ({ className, cdeTableId, collapsibleRecords = false, summaryColumn = 0, containerClassName, ...props }, ref) => {
     const [recordIds, setRecordIds] = React.useState<Set<string>>(new Set());
     const [expanded, setExpanded] = React.useState<Set<string>>(new Set());
     const groupOpen = useDisclosureGroup();
@@ -100,7 +100,7 @@ const Table = React.forwardRef<HTMLTableElement, React.HTMLAttributes<HTMLTableE
       <RecordTableContext.Provider value={recordContext}>
       <TableAutoExports tableRef={innerRef} />
       {collapsibleRecords && groupOpen === null && <ListExpandAllToggle ids={[...recordIds]} expanded={expanded} setExpanded={setExpanded} ariaLabel={{ open: "Recolher todos os cadastros", close: "Exibir todos os cadastros" }} />}
-      <div className={collapsibleRecords ? "relative w-full" : "relative w-full overflow-hidden md:rounded-md md:border md:border-border md:max-h-[calc(100vh-14rem)] md:overflow-auto"}>
+      <div className={cn(collapsibleRecords ? "relative w-full" : "relative w-full overflow-hidden md:rounded-md md:border md:border-border md:max-h-[calc(100vh-14rem)] md:overflow-auto", containerClassName)}>
         <table
           ref={(node) => {
             innerRef.current = node;

@@ -14,6 +14,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { useTableFilters } from "@/components/use-table-filters";
 import { BRL, BankAccount, formatDate } from "./shared";
 import { stageLabel, type SettlementPayable } from "./settlement-rules";
+import { FinanceFullscreenButton, useFinanceFullscreen } from "./fullscreen-tab";
 
 const SELECT = "id,approval_number,item_name,amount,due_date,status,payment_stage,scheduled_date,scheduled_bank_account_id,scheduled_by,schedule_note,release_comment,released_at,paid_at";
 
@@ -59,8 +60,9 @@ export function SettlementTab({ userId, mode, canSchedule, canRelease }: { userI
     ? [["A agendar", scoped.filter((r) => ["aberto", "rejeitado"].includes(r.payment_stage))], ["Aguardando liberação", scoped.filter((r) => r.payment_stage === "aguardando_liberacao")], ["Liberados para pagar", scoped.filter((r) => r.payment_stage === "liberado")]] as const
     : [["Aguardando liberação", scoped]] as const;
 
-  return <div className="space-y-5">
-    <div><h2 className="text-2xl font-bold">{mode === "schedule" ? "Agendamento de pagamentos" : "Liberação para liquidação"}</h2><p className="text-sm text-muted-foreground">{mode === "schedule" ? "Agende as contas a pagar, envie para liberação e registre o pagamento efetuado." : "Libere ou recuse os pagamentos agendados. Quem agendou não pode liberar."}</p></div>
+  const { full, setFull } = useFinanceFullscreen();
+  return <div className={full ? "fixed inset-0 z-50 space-y-5 overflow-auto bg-background p-4" : "space-y-5"}>
+    <div className="flex items-end justify-between gap-3"><div><h2 className="text-2xl font-bold">{mode === "schedule" ? "Agendamento de pagamentos" : "Liberação para liquidação"}</h2><p className="text-sm text-muted-foreground">{mode === "schedule" ? "Agende as contas a pagar, envie para liberação e registre o pagamento efetuado." : "Libere ou recuse os pagamentos agendados. Quem agendou não pode liberar."}</p></div><FinanceFullscreenButton full={full} onToggle={() => setFull(value => !value)} label="a liquidação" /></div>
     <div className="grid gap-3 sm:grid-cols-3">{sums.map(([label, list]) => <div key={label} className="rounded-lg border p-4"><p className="text-sm text-muted-foreground">{label}</p><p className="text-xl font-bold">{BRL.format(list.reduce((s, r) => s + Number(r.amount), 0))}</p><p className="text-xs text-muted-foreground">{list.length} pagamento(s)</p></div>)}</div>
     <section className="rounded-lg border p-4">
       {filters.summary}
@@ -77,7 +79,7 @@ export function SettlementTab({ userId, mode, canSchedule, canRelease }: { userI
       </div>
       {mode === "release" && !canRelease ? <p className="mb-2 text-sm text-muted-foreground">Somente CFO, CEO ou Admin do ERP liberam pagamentos.</p> : null}
       {isLoading ? <p className="text-sm text-muted-foreground">Carregando...</p> : !visible.length ? <p className="text-sm text-muted-foreground">{mode === "schedule" ? "Nenhuma conta classificada para agendar." : "Nenhum pagamento aguardando liberação."}</p> :
-      <Table><TableHeader><TableRow><TableHead className="w-8"><Checkbox aria-label="Selecionar todos" checked={visible.length > 0 && visible.every((r) => selected.has(r.id))} onCheckedChange={(v) => setSelected(v ? new Set(visible.map((r) => r.id)) : new Set())} /></TableHead>{["approval", "item", "due", "scheduled", "bank", "amount", "stage"].map((k) => <TableHead key={k}>{filters.header(k)}</TableHead>)}</TableRow></TableHeader>
+      <Table containerClassName={full ? "md:max-h-none md:overflow-visible" : ""}><TableHeader><TableRow><TableHead className="w-8"><Checkbox aria-label="Selecionar todos" checked={visible.length > 0 && visible.every((r) => selected.has(r.id))} onCheckedChange={(v) => setSelected(v ? new Set(visible.map((r) => r.id)) : new Set())} /></TableHead>{["approval", "item", "due", "scheduled", "bank", "amount", "stage"].map((k) => <TableHead key={k}>{filters.header(k)}</TableHead>)}</TableRow></TableHeader>
         <TableBody>{visible.map((r) => <TableRow key={r.id}>
           <TableCell><Checkbox aria-label={`Selecionar ${r.approval_number ?? r.item_name}`} checked={selected.has(r.id)} onCheckedChange={(v) => toggle(r.id, !!v)} /></TableCell>
           <TableCell>{r.approval_number ?? "—"}</TableCell>

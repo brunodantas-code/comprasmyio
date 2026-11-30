@@ -1115,7 +1115,9 @@ export type Database = {
           amount: number
           bank_account_id: string
           cash_period: string
+          client_id: string | null
           competence_period: string
+          cost_center_id: string | null
           created_at: string
           created_by: string | null
           dedupe_key: string
@@ -1125,6 +1127,7 @@ export type Database = {
           id: string
           import_id: string | null
           posted_at: string
+          project_id: string | null
           reconciliation_status: string
         }
         Insert: {
@@ -1132,7 +1135,9 @@ export type Database = {
           amount: number
           bank_account_id: string
           cash_period: string
+          client_id?: string | null
           competence_period: string
+          cost_center_id?: string | null
           created_at?: string
           created_by?: string | null
           dedupe_key: string
@@ -1142,6 +1147,7 @@ export type Database = {
           id?: string
           import_id?: string | null
           posted_at: string
+          project_id?: string | null
           reconciliation_status?: string
         }
         Update: {
@@ -1149,7 +1155,9 @@ export type Database = {
           amount?: number
           bank_account_id?: string
           cash_period?: string
+          client_id?: string | null
           competence_period?: string
+          cost_center_id?: string | null
           created_at?: string
           created_by?: string | null
           dedupe_key?: string
@@ -1159,6 +1167,7 @@ export type Database = {
           id?: string
           import_id?: string | null
           posted_at?: string
+          project_id?: string | null
           reconciliation_status?: string
         }
         Relationships: [
@@ -1177,6 +1186,20 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "cash_flow_transactions_client_id_fkey"
+            columns: ["client_id"]
+            isOneToOne: false
+            referencedRelation: "clients"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "cash_flow_transactions_cost_center_id_fkey"
+            columns: ["cost_center_id"]
+            isOneToOne: false
+            referencedRelation: "cost_centers"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "cash_flow_transactions_created_by_fkey"
             columns: ["created_by"]
             isOneToOne: false
@@ -1188,6 +1211,13 @@ export type Database = {
             columns: ["import_id"]
             isOneToOne: false
             referencedRelation: "cash_flow_statement_imports"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "cash_flow_transactions_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
             referencedColumns: ["id"]
           },
         ]

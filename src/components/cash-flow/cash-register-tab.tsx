@@ -3,9 +3,9 @@ import { TableSortMenu, type TableSorting } from "@/components/table-sort-menu";
 import { compareColumnValues } from "@/lib/column-sort";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Tags } from "lucide-react";
-import { useMemo, useState } from "react";
+import { Fragment, useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Building2, Link2, ListChecks, Pencil, Upload } from "lucide-react";
+import { Building2, ChevronDown, ChevronRight, Link2, ListChecks, Pencil, Upload } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { Badge } from "@/components/ui/badge";
@@ -23,9 +23,15 @@ import { Account, BankAccount, BRL, accountLabel, formatDate, formatPeriod, isPo
 import { useCashFlowAccounts } from "./chart-of-accounts-tab";
 import { useClassificationRules } from "./classification-rules-card";
 import { matchingRules } from "./classification-rules";
+import { emptyTransactionAllocation, TransactionAllocationFields, TransactionAllocationSummary, transactionAllocationText, useTransactionAllocationOptions, type TransactionAllocationOptions } from "./transaction-allocation";
+import { bulkTransactionClassificationPatch, transactionAllocationPatch } from "./transaction-classification";
+import { FinanceFullscreenButton, useFinanceFullscreen } from "./fullscreen-tab";
+import { groupCashFees } from "./cash-fee-groups";
 
 type PreviewRow = { posted_at: string; description: string; amount: number; external_id: string | null };
-export type Transaction = PreviewRow & { id: string; bank_account_id: string; reconciliation_status: string; account_id: string | null; fiscal_period: string; competence_period: string; cash_period: string };
+export type Transaction = PreviewRow & { id: string; bank_account_id: string; reconciliation_status: string; account_id: string | null; cost_center_id: string | null; project_id: string | null; client_id: string | null; fiscal_period: string; competence_period: string; cash_period: string };
+
+function allSame<T>(values: T[]) { return new Set(values).size === 1; }
 type PayableOption = { id: string; approval_number: string | null; item_name: string; amount: number; status: string };
 const reconciliationLabel: Record<string, string> = { pendente: "Pendente", parcial: "Parcial", conciliado: "Conciliado", ignorado: "Ignorado" };
 
@@ -78,14 +84,16 @@ export function CashRegisterTab({ userId }: { userId: string }) {
   const qc = useQueryClient();
   const { data: chartAccounts = [] } = useCashFlowAccounts();
   const postingAccounts = useMemo(() => chartAccounts.filter((item) => isPostingAccount(item, chartAccounts)), [chartAccounts]);
+  const { data: allocation = emptyTransactionAllocation } = useTransactionAllocationOptions();
   const { data: accounts = [] } = useQuery({ queryKey: ["cash-flow-bank-accounts"], queryFn: async () => { const { data, error } = await supabase.from("cash_flow_bank_accounts").select("*").order("name"); if (error) throw error; return data as BankAccount[]; } });
-  const { data: transactions = [], isLoading } = useQuery({ queryKey: ["cash-flow-transactions"], queryFn: async () => { const { data, error } = await supabase.from("cash_flow_transactions").select("id,bank_account_id,external_id,posted_at,amount,description,reconciliation_status,account_id,fiscal_period,competence_period,cash_period").order("posted_at", { ascending: false }); if (error) throw error; return data as Transaction[]; } });
+  const { data: transactions = [], isLoading } = useQuery({ queryKey: ["cash-flow-transactions"], queryFn: async () => { const { data, error } = await supabase.from("cash_flow_transactions").select("id,bank_account_id,external_id,posted_at,amount,description,reconciliation_status,account_id,cost_center_id,project_id,client_id,fiscal_period,competence_period,cash_period").order("posted_at", { ascending: false }); if (error) throw error; return data as Transaction[]; } });
   const { data: payables = [] } = useQuery({ queryKey: ["cash-flow-payables-reconcile"], queryFn: async () => { const { data, error } = await supabase.from("cash_flow_payables").select("id,approval_number,item_name,amount,status").in("status", ["a_pagar", "pago", "parcialmente_conciliado"]); if (error) throw error; return data as PayableOption[]; } });
   const tableFilters = useTableFilters(transactions, [
     { key: "date", label: "Data", kind: "date", value: t => t.posted_at, display: t => formatDate(t.posted_at) },
     { key: "description", label: "Descrição", value: t => t.description },
     { key: "bank", label: "Conta bancária", value: t => accounts.find(a => a.id === t.bank_account_id)?.name },
     { key: "account", label: "Plano de Contas", value: t => chartAccounts.find(a => a.id === t.account_id)?.name ?? "A classificar" },
+    { key: "allocation", label: "Alocação", value: t => transactionAllocationText(t, allocation) },
     { key: "references", label: "Referências", value: t => [formatPeriod(t.fiscal_period), formatPeriod(t.competence_period), formatPeriod(t.cash_period)].join(" ") },
     { key: "amount", label: "Valor", kind: "number", value: t => t.amount, display: t => BRL.format(t.amount) },
     { key: "status", label: "Situação", value: t => reconciliationLabel[t.reconciliation_status] ?? t.reconciliation_status },
@@ -96,17 +104,37 @@ export function CashRegisterTab({ userId }: { userId: string }) {
   const sortColumns = [{ key: "description", label: "Fornecedor / descrição do extrato" }, { key: "date", label: "Data" }, { key: "amount", label: "Valor" }, { key: "account", label: "Plano de Contas" }];
   const sortValue = (t: Transaction, key: string): string | number => key === "date" ? t.posted_at : key === "amount" ? Number(t.amount) : key === "account" ? chartAccounts.find(a => a.id === t.account_id)?.name ?? "" : t.description.toLocaleLowerCase("pt-BR");
   const visible = sorting ? [...tableFilters.filtered].sort((a, b) => compareColumnValues(sorting.key === "amount" ? "number" : "text", sortValue(a, sorting.key), sortValue(b, sorting.key), sorting.direction)) : tableFilters.filtered;
+  const displayRows = groupCashFees(visible);
+  const [expandedFees, setExpandedFees] = useState<Set<string>>(new Set());
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const toggleOne = (id: string, on: boolean) => setSelected(cur => { const next = new Set(cur); if (on) next.add(id); else next.delete(id); return next; });
   const selectSimilar = (t: Transaction) => { const key = t.description.trim().toLocaleLowerCase("pt-BR"); setSelected(cur => new Set([...cur, ...transactions.filter(x => x.description.trim().toLocaleLowerCase("pt-BR") === key).map(x => x.id)])); };
   const balances = useMemo(() => accounts.map((account) => ({ account, balance: Number(account.opening_balance) + transactions.filter((item) => item.bank_account_id === account.id && item.posted_at >= account.opening_balance_date).reduce((sum, item) => sum + Number(item.amount), 0) })), [accounts, transactions]);
   const totalBalance = balances.reduce((sum, item) => sum + item.balance, 0);
+  const { full, setFull } = useFinanceFullscreen();
+  const renderTransactionRow = (transaction: Transaction, nested = false) => {
+    const bank = accounts.find((item) => item.id === transaction.bank_account_id);
+    return <TableRow key={transaction.id}><TableCell><Checkbox aria-label={`Selecionar ${transaction.description}`} checked={selected.has(transaction.id)} onCheckedChange={(v) => toggleOne(transaction.id, !!v)} /></TableCell><TableCell>{formatDate(transaction.posted_at)}</TableCell><TableCell className={`max-w-64 whitespace-normal ${nested ? "pl-8" : ""}`}>{transaction.description}<SelectSimilarButton description={transaction.description} onSelect={() => selectSimilar(transaction)} /></TableCell><TableCell>{bank?.name ?? "—"}</TableCell><TableCell>{transaction.account_id ? chartAccounts.find((item) => item.id === transaction.account_id)?.name ?? "—" : (() => { const options = [...new Map(matchingRules(transaction.description, transaction.amount, rules).map((r) => [r.account_id, r])).values()]; return options.length > 1 ? <div className="space-y-1"><p className="text-xs text-muted-foreground">De-Para: escolha</p>{options.map((r) => <button key={r.id} type="button" className="block text-left text-sm underline-offset-2 hover:text-primary hover:underline" onClick={() => pick.mutate({ id: transaction.id, accountId: r.account_id })}>{chartAccounts.find((a) => a.id === r.account_id)?.name ?? "—"}{r.note ? ` · ${r.note}` : ""}</button>)}</div> : "A classificar"; })()}</TableCell><TableCell className="min-w-40"><TransactionAllocationSummary transaction={transaction} options={allocation} /></TableCell><TableCell className="min-w-32 text-xs"><p>Emissão: {formatPeriod(transaction.fiscal_period)}</p><p>Competência: {formatPeriod(transaction.competence_period)}</p><p>Caixa: {formatPeriod(transaction.cash_period)}</p></TableCell><TableCell className={`text-right font-semibold ${transaction.amount < 0 ? "text-destructive" : "text-primary"}`}>{BRL.format(Number(transaction.amount))}</TableCell><TableCell><Badge variant="status">{reconciliationLabel[transaction.reconciliation_status] ?? transaction.reconciliation_status}</Badge></TableCell><TableCell><div className="flex items-center gap-1"><ClassifyTransaction transaction={transaction} accounts={postingAccounts} allocation={allocation} onDone={() => qc.invalidateQueries({ queryKey: ["cash-flow-transactions"] })} />{transaction.amount < 0 && transaction.reconciliation_status !== "conciliado" ? <ReconcileDialog transaction={transaction} payables={payables} userId={userId} /> : null}</div></TableCell></TableRow>;
+  };
 
-  return <div className="space-y-5">
-    <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between"><div><h2 className="text-2xl font-bold">Caixa</h2><p className="text-sm text-muted-foreground">Extratos bancários, conciliação e saldo disponível.</p></div><div className="flex flex-wrap gap-2"><BankAccountDialog userId={userId} onDone={() => qc.invalidateQueries({ queryKey: ["cash-flow-bank-accounts"] })} /><ImportDialog userId={userId} accounts={accounts} onDone={() => { qc.invalidateQueries({ queryKey: ["cash-flow-transactions"] }); qc.invalidateQueries({ queryKey: ["cash-flow-bank-accounts"] }); }} /></div></div>
+  return <div className={full ? "fixed inset-0 z-50 space-y-5 overflow-auto bg-background p-4" : "space-y-5"}>
+    <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between"><div><h2 className="text-2xl font-bold">Caixa</h2><p className="text-sm text-muted-foreground">Extratos bancários, conciliação e saldo disponível.</p></div><div className="flex flex-wrap items-end gap-2"><BankAccountDialog userId={userId} onDone={() => qc.invalidateQueries({ queryKey: ["cash-flow-bank-accounts"] })} /><ImportDialog userId={userId} accounts={accounts} onDone={() => { qc.invalidateQueries({ queryKey: ["cash-flow-transactions"] }); qc.invalidateQueries({ queryKey: ["cash-flow-bank-accounts"] }); }} /><FinanceFullscreenButton full={full} onToggle={() => setFull(value => !value)} label="o caixa" /></div></div>
     <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4"><Card><CardContent className="pt-5"><p className="text-sm text-muted-foreground">Saldo disponível</p><p className="mt-1 text-2xl font-bold text-foreground">{BRL.format(totalBalance)}</p></CardContent></Card>{balances.map(({ account, balance }) => <Card key={account.id}><CardContent className="pt-5"><p className="truncate text-sm text-muted-foreground">{account.name}</p><p className="mt-1 text-xl font-bold text-foreground">{BRL.format(balance)}</p><p className="text-xs text-muted-foreground">{account.bank_name}</p></CardContent></Card>)}</div>
     <Card><CardHeader className="gap-3 sm:flex-row sm:items-end sm:justify-between"><div><CardTitle>Movimentações bancárias</CardTitle><CardDescription>Entradas e saídas importadas de OFX ou CSV.</CardDescription></div></CardHeader><CardContent>
-      {isLoading ? <p className="text-sm text-muted-foreground">Carregando...</p> : !transactions.length ? <p className="text-sm text-muted-foreground">Nenhuma movimentação importada.</p> : <>{tableFilters.summary}<><div className="mb-2 flex flex-wrap items-center gap-2 erp-list-toolbar">{tableFilters.menu}<TableSortMenu columns={sortColumns} {...(sorting ? { value: sorting } : {})} onChange={setSorting} iconOnly /><BatchClassify ids={[...selected]} accounts={postingAccounts} onDone={() => { setSelected(new Set()); qc.invalidateQueries({ queryKey: ["cash-flow-transactions"] }); }} />{selected.size ? <><span className="text-sm text-muted-foreground">{selected.size} selecionado(s)</span><Button size="sm" variant="ghost" onClick={() => setSelected(new Set())}>Limpar seleção</Button></> : null}</div><Table><TableHeader><TableRow><TableHead className="w-8"><Checkbox aria-label="Selecionar todos os exibidos" checked={visible.length > 0 && visible.every(t => selected.has(t.id))} onCheckedChange={(v) => setSelected(v ? new Set(visible.map(t => t.id)) : new Set())} /></TableHead>{["date", "description", "bank", "account", "references", "amount", "status"].map(key => <TableHead key={key}>{tableFilters.header(key)}</TableHead>)}<TableHead aria-label="Ações" /></TableRow></TableHeader><TableBody>{visible.map((transaction) => { const bank = accounts.find((item) => item.id === transaction.bank_account_id); return <TableRow key={transaction.id}><TableCell><Checkbox aria-label={`Selecionar ${transaction.description}`} checked={selected.has(transaction.id)} onCheckedChange={(v) => toggleOne(transaction.id, !!v)} /></TableCell><TableCell>{formatDate(transaction.posted_at)}</TableCell><TableCell className="max-w-64 whitespace-normal">{transaction.description}<SelectSimilarButton description={transaction.description} onSelect={() => selectSimilar(transaction)} /></TableCell><TableCell>{bank?.name ?? "—"}</TableCell><TableCell>{transaction.account_id ? chartAccounts.find((item) => item.id === transaction.account_id)?.name ?? "—" : (() => { const options = [...new Map(matchingRules(transaction.description, transaction.amount, rules).map((r) => [r.account_id, r])).values()]; return options.length > 1 ? <div className="space-y-1"><p className="text-xs text-muted-foreground">De-Para: escolha</p>{options.map((r) => <button key={r.id} type="button" className="block text-left text-sm underline-offset-2 hover:text-primary hover:underline" onClick={() => pick.mutate({ id: transaction.id, accountId: r.account_id })}>{chartAccounts.find((a) => a.id === r.account_id)?.name ?? "—"}{r.note ? ` · ${r.note}` : ""}</button>)}</div> : "A classificar"; })()}</TableCell><TableCell className="min-w-32 text-xs"><p>Emissão: {formatPeriod(transaction.fiscal_period)}</p><p>Competência: {formatPeriod(transaction.competence_period)}</p><p>Caixa: {formatPeriod(transaction.cash_period)}</p></TableCell><TableCell className={`text-right font-semibold ${transaction.amount < 0 ? "text-destructive" : "text-primary"}`}>{BRL.format(Number(transaction.amount))}</TableCell><TableCell><Badge variant="status">{reconciliationLabel[transaction.reconciliation_status] ?? transaction.reconciliation_status}</Badge></TableCell><TableCell><div className="flex items-center gap-1"><ClassifyTransaction transaction={transaction} accounts={postingAccounts} onDone={() => qc.invalidateQueries({ queryKey: ["cash-flow-transactions"] })} />{transaction.amount < 0 && transaction.reconciliation_status !== "conciliado" ? <ReconcileDialog transaction={transaction} payables={payables} userId={userId} /> : null}</div></TableCell></TableRow>; })}</TableBody></Table></></>}
+      {isLoading ? <p className="text-sm text-muted-foreground">Carregando...</p> : !transactions.length ? <p className="text-sm text-muted-foreground">Nenhuma movimentação importada.</p> : <>{tableFilters.summary}<><div className="mb-2 flex flex-wrap items-center gap-2 erp-list-toolbar">{tableFilters.menu}<TableSortMenu columns={sortColumns} {...(sorting ? { value: sorting } : {})} onChange={setSorting} iconOnly /><BatchClassify ids={[...selected]} accounts={postingAccounts} allocation={allocation} onDone={() => { setSelected(new Set()); qc.invalidateQueries({ queryKey: ["cash-flow-transactions"] }); }} />{selected.size ? <><span className="text-sm text-muted-foreground">{selected.size} selecionado(s)</span><Button size="sm" variant="ghost" onClick={() => setSelected(new Set())}>Limpar seleção</Button></> : null}</div><Table containerClassName={full ? "md:max-h-none md:overflow-visible" : ""}><TableHeader><TableRow><TableHead className="w-8"><Checkbox aria-label="Selecionar todos os exibidos" checked={visible.length > 0 && visible.every(t => selected.has(t.id))} onCheckedChange={(v) => setSelected(v ? new Set(visible.map(t => t.id)) : new Set())} /></TableHead>{["date", "description", "bank", "account", "allocation", "references", "amount", "status"].map(key => <TableHead key={key}>{tableFilters.header(key)}</TableHead>)}<TableHead aria-label="Ações" /></TableRow></TableHeader><TableBody>{displayRows.map((row) => {
+        if (row.kind === "transaction") return renderTransactionRow(row.transaction);
+        const first = row.transactions[0];
+        if (!first) return null;
+        const expanded = expandedFees.has(row.id);
+        const ids = row.transactions.map(item => item.id);
+        const bank = accounts.find(item => item.id === row.bank_account_id);
+        const sameAccount = allSame(row.transactions.map(item => item.account_id));
+        const sameAllocation = allSame(row.transactions.map(item => `${item.cost_center_id ?? ""}|${item.project_id ?? ""}|${item.client_id ?? ""}`));
+        const sameReferences = allSame(row.transactions.map(item => `${item.fiscal_period}|${item.competence_period}|${item.cash_period}`));
+        const sameStatus = allSame(row.transactions.map(item => item.reconciliation_status));
+        const accountText = sameAccount ? first.account_id ? chartAccounts.find(item => item.id === first.account_id)?.name ?? "—" : "A classificar" : "Diversos";
+        return <Fragment key={row.id}><TableRow><TableCell><Checkbox aria-label={`Selecionar tarifas agrupadas de ${formatDate(row.posted_at)}`} checked={ids.every(id => selected.has(id))} onCheckedChange={(value) => setSelected(current => { const next = new Set(current); ids.forEach(id => value === true ? next.add(id) : next.delete(id)); return next; })} /></TableCell><TableCell>{formatDate(row.posted_at)}</TableCell><TableCell className="max-w-64 whitespace-normal"><div className="flex items-center gap-2"><Button variant="ghost" size="compactIcon" aria-label={expanded ? `Recolher tarifas de ${formatDate(row.posted_at)}` : `Exibir tarifas de ${formatDate(row.posted_at)}`} title={expanded ? "Recolher tarifas" : "Exibir tarifas"} aria-expanded={expanded} onClick={() => setExpandedFees(current => { const next = new Set(current); if (next.has(row.id)) next.delete(row.id); else next.add(row.id); return next; })}>{expanded ? <ChevronDown /> : <ChevronRight />}</Button><div><p className="font-medium">{first.description}</p><p className="text-xs text-muted-foreground">{row.transactions.length} lançamentos</p></div></div></TableCell><TableCell>{bank?.name ?? "—"}</TableCell><TableCell>{accountText}</TableCell><TableCell className="min-w-40">{sameAllocation ? <TransactionAllocationSummary transaction={first} options={allocation} /> : "Diversas"}</TableCell><TableCell className="min-w-32 text-xs">{sameReferences ? <><p>Emissão: {formatPeriod(first.fiscal_period)}</p><p>Competência: {formatPeriod(first.competence_period)}</p><p>Caixa: {formatPeriod(first.cash_period)}</p></> : "Diversas"}</TableCell><TableCell className={`text-right font-semibold ${row.total < 0 ? "text-destructive" : "text-primary"}`}>{BRL.format(row.total)}</TableCell><TableCell>{sameStatus ? <Badge variant="status">{reconciliationLabel[first.reconciliation_status] ?? first.reconciliation_status}</Badge> : "Diversas"}</TableCell><TableCell aria-label="Ações das tarifas na seta de exibição" /></TableRow>{expanded ? row.transactions.map(transaction => renderTransactionRow(transaction, true)) : null}</Fragment>;
+      })}</TableBody></Table></></>}
     </CardContent></Card>
   </div>;
 }
@@ -152,10 +180,33 @@ function ImportDialog({ userId, accounts, onDone }: { userId: string; accounts: 
   </Dialog>;
 }
 
-export function ClassifyTransaction({ transaction, accounts, onDone }: { transaction: Transaction; accounts: Account[]; onDone: () => void }) {
-  const [open, setOpen] = useState(false); const [accountId, setAccountId] = useState(transaction.account_id ?? ""); const [fiscal, setFiscal] = useState(monthValue(transaction.fiscal_period)); const [competence, setCompetence] = useState(monthValue(transaction.competence_period));
-  const save = useMutation({ mutationFn: async () => { if (!accountId || !fiscal || !competence) throw new Error("Preencha o Plano de Contas, Emissão e Competência."); const { error } = await supabase.from("cash_flow_transactions").update({ account_id: accountId, fiscal_period: periodDate(fiscal), competence_period: periodDate(competence) }).eq("id", transaction.id); if (error) throw error; }, onSuccess: () => { toast.success("Movimentação classificada"); setOpen(false); onDone(); }, onError: (error: Error) => toast.error(error.message) });
-  return <Dialog open={open} onOpenChange={setOpen}><DialogTrigger asChild><Button size="compactIcon" variant="ghost" title="Classificar movimentação" aria-label="Classificar movimentação"><Pencil className="h-3.5 w-3.5" /></Button></DialogTrigger><DialogContent><DialogHeader><DialogTitle>Classificar movimentação</DialogTitle><DialogDescription>A referência de Caixa é definida pelo mês real do extrato.</DialogDescription></DialogHeader><div className="grid gap-4 sm:grid-cols-2"><div className="space-y-2 sm:col-span-2"><Label>Plano de Contas</Label><Select value={accountId} onValueChange={setAccountId}><SelectTrigger><SelectValue placeholder="Selecionar conta" /></SelectTrigger><SelectContent>{accounts.map((account) => <SelectItem key={account.id} value={account.id}>{accountLabel(account)}</SelectItem>)}</SelectContent></Select></div><div className="space-y-2"><Label>Emissão fiscal</Label><Input type="month" value={fiscal} onChange={(event) => setFiscal(event.target.value)} required /></div><div className="space-y-2"><Label>Competência</Label><Input type="month" value={competence} onChange={(event) => setCompetence(event.target.value)} required /></div><div className="space-y-2"><Label>Caixa</Label><Input type="month" value={monthValue(transaction.cash_period)} disabled /></div></div><DialogFooter><Button onClick={() => save.mutate()} disabled={save.isPending}>Salvar classificação</Button></DialogFooter></DialogContent></Dialog>;
+export function ClassifyTransaction({ transaction, accounts, allocation, onDone }: { transaction: Transaction; accounts: Account[]; allocation: TransactionAllocationOptions; onDone: () => void }) {
+  const [open, setOpen] = useState(false);
+  const [accountId, setAccountId] = useState(transaction.account_id ?? "");
+  const [fiscal, setFiscal] = useState(monthValue(transaction.fiscal_period));
+  const [competence, setCompetence] = useState(monthValue(transaction.competence_period));
+  const [costCenterId, setCostCenterId] = useState(transaction.cost_center_id ?? "");
+  const [projectId, setProjectId] = useState(transaction.project_id ?? "");
+  const [clientId, setClientId] = useState(transaction.client_id ?? "");
+  const save = useMutation({ mutationFn: async () => {
+    if (!accountId || !fiscal || !competence) throw new Error("Preencha o Plano de Contas, Emissão e Competência.");
+    const { error } = await supabase.from("cash_flow_transactions").update({ account_id: accountId, fiscal_period: periodDate(fiscal), competence_period: periodDate(competence), ...transactionAllocationPatch({ costCenterId, projectId, clientId }) }).eq("id", transaction.id);
+    if (error) throw error;
+  }, onSuccess: () => { toast.success("Movimentação classificada"); setOpen(false); onDone(); }, onError: (error: Error) => toast.error(error.message) });
+  return <Dialog open={open} onOpenChange={setOpen}>
+    <DialogTrigger asChild><Button size="compactIcon" variant="ghost" title="Classificar movimentação" aria-label="Classificar movimentação"><Pencil className="h-3.5 w-3.5" /></Button></DialogTrigger>
+    <DialogContent className="max-w-4xl grid-cols-[minmax(0,1fr)]">
+      <DialogHeader><DialogTitle>Classificar movimentação</DialogTitle><DialogDescription>A referência de Caixa é definida pelo mês real do extrato.</DialogDescription></DialogHeader>
+      <div className="grid min-w-0 gap-4 sm:grid-cols-2">
+        <div className="min-w-0 space-y-2 sm:col-span-2"><Label>Plano de Contas</Label><SearchableSelect aria-label="Plano de Contas da movimentação" value={accountId} onChange={setAccountId} options={accounts.map(account => ({ value: account.id, label: accountLabel(account) }))} optionFilter={filterAccountOptions} placeholder="Selecionar conta" clearable={false} /></div>
+        <div className="space-y-2"><Label>Emissão fiscal</Label><Input type="month" value={fiscal} onChange={(event) => setFiscal(event.target.value)} required /></div>
+        <div className="space-y-2"><Label>Competência</Label><Input type="month" value={competence} onChange={(event) => setCompetence(event.target.value)} required /></div>
+        <div className="space-y-2"><Label>Caixa</Label><Input type="month" value={monthValue(transaction.cash_period)} disabled /></div>
+        <TransactionAllocationFields options={allocation} costCenterId={costCenterId} projectId={projectId} clientId={clientId} onCostCenterChange={setCostCenterId} onProjectChange={setProjectId} onClientChange={setClientId} disabled={save.isPending} />
+      </div>
+      <DialogFooter><Button onClick={() => save.mutate()} disabled={save.isPending}>Salvar classificação</Button></DialogFooter>
+    </DialogContent>
+  </Dialog>;
 }
 
 export function ReconcileDialog({ transaction, payables, userId }: { transaction: Transaction; payables: PayableOption[]; userId: string }) {
@@ -163,32 +214,27 @@ export function ReconcileDialog({ transaction, payables, userId }: { transaction
   const save = useMutation({ mutationFn: async () => { const { error } = await supabase.from("cash_flow_reconciliations").insert({ transaction_id: transaction.id, payable_id: payableId, matched_amount: Number(amount), matched_by: userId }); if (error) throw error; }, onSuccess: () => { toast.success("Movimentação conciliada"); setOpen(false); qc.invalidateQueries({ queryKey: ["cash-flow-transactions"] }); qc.invalidateQueries({ queryKey: ["cash-flow-payables"] }); qc.invalidateQueries({ queryKey: ["cash-flow-payables-reconcile"] }); }, onError: (error: Error) => toast.error(error.message) });
   return <Dialog open={open} onOpenChange={setOpen}><DialogTrigger asChild><Button size="compactIcon" variant="ghost" title="Conciliar" aria-label="Conciliar"><Link2 className="h-4 w-4" /></Button></DialogTrigger><DialogContent><DialogHeader><DialogTitle>Conciliar saída</DialogTitle><DialogDescription>{transaction.description} · {BRL.format(Math.abs(transaction.amount))}</DialogDescription></DialogHeader><div className="space-y-4"><div className="space-y-2"><Label>Pagamento</Label><Select value={payableId} onValueChange={setPayableId}><SelectTrigger><SelectValue placeholder="Selecionar pagamento" /></SelectTrigger><SelectContent>{payables.map((payable) => <SelectItem key={payable.id} value={payable.id}>{payable.approval_number ?? "Sem número"} · {payable.item_name} · {BRL.format(payable.amount)}</SelectItem>)}</SelectContent></Select></div><div className="space-y-2"><Label>Valor conciliado</Label><MoneyInput value={amount} onChange={setAmount} /></div></div><DialogFooter><Button onClick={() => save.mutate()} disabled={!payableId || Number(amount) <= 0 || save.isPending}>Conciliar</Button></DialogFooter></DialogContent></Dialog>;
 }
-export function BatchClassify({ ids, accounts, onDone }: { ids: string[]; accounts: Account[]; onDone: () => void }) {
-  const [open, setOpen] = useState(false); const [accountId, setAccountId] = useState("");
+export function BatchClassify({ ids, accounts, allocation, onDone }: { ids: string[]; accounts: Account[]; allocation: TransactionAllocationOptions; onDone: () => void }) {
+  const [open, setOpen] = useState(false);
+  const [accountId, setAccountId] = useState("");
+  const [costCenterId, setCostCenterId] = useState("");
+  const [projectId, setProjectId] = useState("");
+  const [clientId, setClientId] = useState("");
+  const patch = bulkTransactionClassificationPatch(accountId, { costCenterId, projectId, clientId });
   const save = useMutation({ mutationFn: async () => {
-    if (!accountId) throw new Error("Selecione a conta do Plano de Contas.");
-    for (let i = 0; i < ids.length; i += 300) { const { error } = await supabase.from("cash_flow_transactions").update({ account_id: accountId }).in("id", ids.slice(i, i + 300)); if (error) throw error; }
-  }, onSuccess: () => { toast.success(`${ids.length} lançamento(s) classificados`); setOpen(false); setAccountId(""); onDone(); }, onError: (error: Error) => toast.error(error.message) });
+    if (!Object.keys(patch).length) throw new Error("Selecione ao menos um campo para classificar.");
+    for (let i = 0; i < ids.length; i += 300) { const { error } = await supabase.from("cash_flow_transactions").update(patch).in("id", ids.slice(i, i + 300)); if (error) throw error; }
+  }, onSuccess: () => { toast.success(`${ids.length} lançamento(s) classificados`); setOpen(false); setAccountId(""); setCostCenterId(""); setProjectId(""); setClientId(""); onDone(); }, onError: (error: Error) => toast.error(error.message) });
   return <Dialog open={open} onOpenChange={setOpen}>
     <DialogTrigger asChild><Button size="sm" variant="outline" disabled={!ids.length} title="Classificar os lançamentos selecionados"><Tags className="h-4 w-4" />Classificar em lote</Button></DialogTrigger>
     <DialogContent className="max-w-4xl grid-cols-[minmax(0,1fr)]">
-      <DialogHeader className="min-w-0"><DialogTitle>Classificar em lote</DialogTitle><DialogDescription>{ids.length} lançamento(s) receberão a mesma conta. Emissão e Competência de cada um são mantidas.</DialogDescription></DialogHeader>
+      <DialogHeader className="min-w-0"><DialogTitle>Classificar em lote</DialogTitle><DialogDescription>{ids.length} lançamento(s) selecionados. Campos em branco mantêm a classificação atual; Emissão e Competência de cada um são preservadas.</DialogDescription></DialogHeader>
       <div className="min-w-0 space-y-2">
         <Label>Plano de Contas</Label>
-        <SearchableSelect
-          aria-label="Plano de Contas"
-          value={accountId}
-          onChange={setAccountId}
-          options={accounts.map((account) => ({ value: account.id, label: accountLabel(account) }))}
-          optionFilter={filterAccountOptions}
-          placeholder="Selecionar conta"
-          emptyText="Nenhuma conta encontrada"
-          clearable={false}
-          className="min-w-0 max-w-full"
-          renderOption={(option) => <div className="whitespace-normal break-words">{option.label}</div>}
-        />
+        <SearchableSelect aria-label="Plano de Contas" value={accountId} onChange={setAccountId} options={accounts.map((account) => ({ value: account.id, label: accountLabel(account) }))} optionFilter={filterAccountOptions} placeholder="Manter Plano de Contas atual" emptyText="Nenhuma conta encontrada" className="min-w-0 max-w-full" renderOption={(option) => <div className="whitespace-normal break-words">{option.label}</div>} />
       </div>
-      <DialogFooter className="min-w-0"><Button onClick={() => save.mutate()} disabled={!accountId || save.isPending}>Confirmar</Button></DialogFooter>
+      <TransactionAllocationFields options={allocation} costCenterId={costCenterId} projectId={projectId} clientId={clientId} onCostCenterChange={setCostCenterId} onProjectChange={setProjectId} onClientChange={setClientId} disabled={save.isPending} bulk />
+      <DialogFooter className="min-w-0"><Button onClick={() => save.mutate()} disabled={!Object.keys(patch).length || save.isPending}>Confirmar</Button></DialogFooter>
     </DialogContent>
   </Dialog>;
 }
