@@ -7,7 +7,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { DndContext, KeyboardSensor, PointerSensor, closestCenter, useSensor, useSensors, type DragEndEvent } from "@dnd-kit/core";
 import { SortableContext, arrayMove, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import { GripVertical, Minus, Plus, Save, Menu } from "lucide-react";
+import { GripVertical, Minus, Plus, Save, Menu, Monitor, Smartphone } from "lucide-react";
 import { MyioPlatformLogo } from "@/components/myio-platform-logo";
 import { MyioAppLogo } from "@/components/myio-app-logo";
 import { appDescription, AppTileDescription, AppSymbol, AppTileFace } from "./app-tile";
@@ -145,7 +145,7 @@ export function CdeAppOrder({ number, handle }: { number: number; handle?: impor
   }
   return <section className="cde-category-sections">
     <CdeCategoryHeader handle={handle} number={number} title="Home Page" hint="Faixa superior, apps, espaçamento e cores" open={open} onToggle={() => setOpen(!open)} />
-    {open && <div><div className="py-3 text-sm text-muted-foreground" aria-label="Versão da Home em edição">{appearance === 'purple' ? 'Roxo' : appearance === 'green' ? 'Verde' : 'P&B'} — {onMobile ? 'Mobile' : 'Desktop'}</div><CdeSection title="Ordenação dos Apps na Home Page" open={orderOpen} actions={<><Button variant="ghost" size="icon" title="Salvar ordem dos apps" aria-label="Salvar ordem dos apps" onClick={save} disabled={saving || !draft}><Save /></Button><CdeButton group="toggle" screen="components/cde/cde-app-order.tsx" aria-label={`${orderOpen ? "Recolher" : "Exibir"} ordenação dos apps`} title={`${orderOpen ? "Recolher" : "Exibir"} ordenação dos apps`} aria-expanded={orderOpen} onClick={() => setOrderOpen(!orderOpen)} /></>}><DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={move}><SortableContext items={order} strategy={verticalListSortingStrategy}>{order.map((id, i) => <Row key={id} id={id} index={i} displayName={appDisplay(tile, id).name} />)}</SortableContext></DndContext></CdeSection>
+    {open && <div><div className="flex items-center gap-2 px-3 pb-3 text-sm text-muted-foreground" aria-label="Versão da Home em edição">{onMobile ? <Smartphone aria-hidden="true" className="size-4 shrink-0" /> : <Monitor aria-hidden="true" className="size-4 shrink-0" />}<span>Editando a Home Page: <span className="font-medium">{appearance === 'purple' ? 'Roxo' : appearance === 'green' ? 'Verde' : 'P&B'} — {onMobile ? 'Mobile' : 'Desktop'}</span></span></div><CdeSection title="Ordenação dos Apps na Home Page" open={orderOpen} actions={<><Button variant="ghost" size="icon" title="Salvar ordem dos apps" aria-label="Salvar ordem dos apps" onClick={save} disabled={saving || !draft}><Save /></Button><CdeButton group="toggle" screen="components/cde/cde-app-order.tsx" aria-label={`${orderOpen ? "Recolher" : "Exibir"} ordenação dos apps`} title={`${orderOpen ? "Recolher" : "Exibir"} ordenação dos apps`} aria-expanded={orderOpen} onClick={() => setOrderOpen(!orderOpen)} /></>}><DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={move}><SortableContext items={order} strategy={verticalListSortingStrategy}>{order.map((id, i) => <Row key={id} id={id} index={i} displayName={appDisplay(tile, id).name} />)}</SortableContext></DndContext></CdeSection>
       
       <CdeCodeApps />
       <CdeAppShortcuts tile={tile} />
