@@ -1,9 +1,10 @@
 import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Trash2 } from "lucide-react";
+import { useServerFn } from "@tanstack/react-start";
+import { Switch } from "@/components/ui/switch";
+import { setErpAppAccess } from "@/lib/erp-admin.functions";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
-import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
@@ -26,7 +27,7 @@ export function SurveyUsersAdmin() {
       ]);
       const ids = new Set((accesses ?? []).map((item) => item.user_id));
       return {
-        users: (profiles ?? []).filter((item) => ids.has(item.id)),
+        users: (profiles ?? []).filter((item) => ids.has(item.id) || item.is_active !== false).map((item) => ({ ...item, has_access: ids.has(item.id) })),
         definitions: definitions ?? [],
         surveyProfiles: new Map((surveyProfiles ?? []).map((item) => [item.user_id, item])),
       };
@@ -34,11 +35,23 @@ export function SurveyUsersAdmin() {
   });
 
   const allUsers = data?.users ?? [];
-  const users = putInactiveLast(allUsers.filter((user) => status === "all" || (status === "active" ? user.is_active !== false : user.is_active === false)), (user) => user.is_active !== false);
+  const isOn = (user: (typeof allUsers)[number]) => user.has_access && user.is_active !== false;
+  const users = putInactiveLast(allUsers.filter((user) => status === "all" || (status === "active" ? isOn(user) : !isOn(user))), isOn);
   const statusCounts = {
     all: allUsers.length,
-    active: allUsers.filter((user) => user.is_active !== false).length,
-    inactive: allUsers.filter((user) => user.is_active === false).length,
+    active: allUsers.filter(isOn).length,
+    inactive: allUsers.filter((user) => !isOn(user)).length,
+  };
+  const saveAccess = useServerFn(setErpAppAccess);
+  const [saving, setSaving] = useState(false);
+  const grantAccess = async (userId: string) => {
+    setSaving(true);
+    try {
+      await saveAccess({ data: { userId, appKey: "site_survey", allowed: true } });
+      toast.success("Acesso ao Site Survey ativado");
+      await qc.invalidateQueries({ queryKey: ["site-survey-users-admin"] });
+    } catch (error) { toast.error(error instanceof Error ? error.message : "Falha ao ativar"); }
+    finally { setSaving(false); }
   };
 
   const setProfile = async (userId: string, profileCode: string) => {
@@ -56,7 +69,7 @@ export function SurveyUsersAdmin() {
     setRemoving(false);
     if (error) return toast.error(error.message);
     setUserToRemove(null);
-    toast.success("Acesso ao Site Survey removido");
+    toast.success("Acesso ao Site Survey inativado");
     await qc.invalidateQueries({ queryKey: ["site-survey-users-admin"] });
   };
 
@@ -73,15 +86,22 @@ export function SurveyUsersAdmin() {
             key={user.id}
             name={user.full_name || "Sem nome"}
             email={user.email}
-            inactive={user.is_active === false}
-            badges={user.is_active === false ? <span className="text-xs text-destructive">Inativo</span> : null}
+            inactive={!isOn(user)}
+            badges={user.is_active === false ? <span className="text-xs text-destructive">Conta inativa</span> : null}
             controls={
-              <div className="flex min-w-0 items-center gap-2 max-sm:col-span-2 sm:w-[280px]">
-                <Select value={data?.surveyProfiles.get(user.id)?.profile_code ?? "tecnico"} onValueChange={(value) => void setProfile(user.id, value)}>
+              <div className="flex min-w-0 items-center gap-2 max-sm:col-span-2 sm:w-[340px]">
+                <Select disabled={!user.has_access} value={data?.surveyProfiles.get(user.id)?.profile_code ?? "tecnico"} onValueChange={(value) => void setProfile(user.id, value)}>
                   <SelectTrigger className="min-w-0 flex-1" aria-label={`Perfil de ${user.full_name || "usuário"}`}><SelectValue /></SelectTrigger>
                   <SelectContent>{data?.definitions.map((profile) => <SelectItem key={profile.code} value={profile.code}>{profile.name}</SelectItem>)}</SelectContent>
                 </Select>
-                <Button type="button" variant="ghost" size="compactIcon" className="shrink-0" aria-label={`Remover ${user.full_name || "usuário"} do Site Survey`} title="Remover acesso" onClick={() => setUserToRemove({ id: user.id, name: user.full_name || user.email || "este usuário" })}><Trash2 className="h-4 w-4" /></Button>
+                <span className="w-12 shrink-0 text-right text-xs text-muted-foreground">{user.has_access ? "Ativo" : "Inativo"}</span>
+                <Switch
+                  className="shrink-0"
+                  checked={user.has_access}
+                  disabled={saving || removing || user.is_active === false}
+                  aria-label={`Site Survey para ${user.full_name || user.email || "usuário"}`}
+                  onCheckedChange={(on) => { if (on) void grantAccess(user.id); else setUserToRemove({ id: user.id, name: user.full_name || user.email || "este usuário" }); }}
+                />
               </div>
             }
           />
@@ -89,11 +109,11 @@ export function SurveyUsersAdmin() {
         <AlertDialog open={Boolean(userToRemove)} onOpenChange={(open) => { if (!open && !removing) setUserToRemove(null); }}>
           <AlertDialogContent>
             <AlertDialogHeader>
-              <AlertDialogTitle>Remover acesso ao Site Survey?</AlertDialogTitle>
+              <AlertDialogTitle>Inativar acesso ao Site Survey?</AlertDialogTitle>
               <AlertDialogDescription>Esta ação removerá o acesso de {userToRemove?.name} somente ao Site Survey. A conta e os acessos aos demais aplicativos serão mantidos.</AlertDialogDescription>
             </AlertDialogHeader>
             <AlertDialogFooter>
-              <AlertDialogAction className="bg-destructive text-destructive-foreground hover:bg-destructive/90" disabled={removing} onClick={(event) => { event.preventDefault(); void removeAccess(); }}>{removing ? "Excluindo..." : "Excluir"}</AlertDialogAction>
+              <AlertDialogAction className="bg-destructive text-destructive-foreground hover:bg-destructive/90" disabled={removing} onClick={(event) => { event.preventDefault(); void removeAccess(); }}>{removing ? "Inativando..." : "Inativar"}</AlertDialogAction>
               <AlertDialogCancel disabled={removing}>Cancelar</AlertDialogCancel>
             </AlertDialogFooter>
           </AlertDialogContent>
