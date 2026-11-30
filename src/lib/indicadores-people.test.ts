@@ -6,3 +6,11 @@ describe('joinPeople', () => {
   it('Bruno Dantas Costa é Bruno Dantas', () => expect(joinPeople('BRUNO DANTAS  COSTA')).toBe('Bruno Dantas'));
   it('lista de várias pessoas', () => expect(joinPeople(['Leonardo Roedel','Alexandre Ribeiro'])).toBe('Leonardo Roedel e Alexandre Ribeiro'));
 });
+
+describe('nomes inexistentes corrigidos (lote 2)', () => {
+  it.each([
+    ['Rodrigo Dantas', 'Rodrigo Lago'], ['Rodrigo Gadioli', 'Leandro Gadioli'], ['Alexandre Couto', 'Alexandre Ribeiro'],
+    ['André Lago', 'Rodrigo Lago'], ['Bruno Lago', 'Rodrigo Lago'], ['Rodrigo Couto', 'João Paulo Couto'],
+    ['João Gadioli', 'João Paulo Couto'], ['Alexandre Roedel', 'Leonardo Roedel'], ['Leonardo Couto', 'João Paulo Couto'],
+  ])('%s → %s', (a, b) => expect(joinPeople(a)).toBe(b));
+});

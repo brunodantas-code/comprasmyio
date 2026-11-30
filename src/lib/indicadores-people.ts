@@ -8,6 +8,9 @@ const ALIASES: Record<string, string> = {
   andre: 'André Abadesso', 'andre abadesso': 'André Abadesso',
   leandro: 'Leandro Gadioli', 'leandro gadioli': 'Leandro Gadioli', 'leandro gadioli rodrigues': 'Leandro Gadioli',
   leonardo: 'Leonardo Roedel', 'leonardo roedel': 'Leonardo Roedel',
+  'rodrigo dantas': 'Rodrigo Lago', 'andre lago': 'Rodrigo Lago', 'bruno lago': 'Rodrigo Lago',
+  'rodrigo gadioli': 'Leandro Gadioli', 'alexandre couto': 'Alexandre Ribeiro', 'alexandre roedel': 'Leonardo Roedel',
+  'rodrigo couto': 'João Paulo Couto', 'joao gadioli': 'João Paulo Couto', 'leonardo couto': 'João Paulo Couto',
   rodolfo: 'Rodolfo Junger', 'rodolfo junger': 'Rodolfo Junger',
 };
 const key = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ').trim().toLowerCase();
