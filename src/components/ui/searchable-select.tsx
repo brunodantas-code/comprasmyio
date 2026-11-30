@@ -85,7 +85,8 @@ export function SearchableSelect({ value, onChange, options, placeholder = "Digi
   }, [active]);
 
   React.useLayoutEffect(() => {
-    if (open && inputRef.current) setOptionFontSize(getComputedStyle(inputRef.current).fontSize);
+    // The field owns the CDE font; mobile inputs alone grow to prevent Safari zoom.
+    if (open && fieldRef.current) setOptionFontSize(getComputedStyle(fieldRef.current).fontSize);
   }, [open, model.style?.fontSize, model.className]);
 
   const close = () => { setOpen(false); setTyping(false); setQuery(""); };

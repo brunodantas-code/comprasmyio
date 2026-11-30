@@ -909,7 +909,7 @@ function useProfilesList() {
   return useQuery({
     queryKey: ["profiles-list"],
     queryFn: async () => {
-      const { data, error } = await supabase.from("profiles").select("id, full_name, email").order("full_name");
+      const { data, error } = await supabase.from("profiles").select("id, full_name, email").is("deleted_at", null).order("full_name");
       if (error) throw error;
       return data ?? [];
     },
@@ -2312,9 +2312,19 @@ function NewOrder({ userId, spendReceipts = '', canImport = false, canManageProd
                       </div>
                       <div className="space-y-3">
                         {materialItems.map((row, index) => (
-                           <div key={row.id} className="grid items-end gap-3 rounded-md border p-3 sm:grid-cols-[minmax(0,1fr)_6rem_2rem]">
-                            <div className="space-y-2">
+                           <div key={row.id} className="grid min-w-0 grid-cols-[minmax(0,1fr)] items-end gap-3 rounded-md border p-3 sm:grid-cols-[minmax(0,1fr)_6rem]">
+                            <div className="flex min-w-0 items-center justify-between gap-2 sm:col-span-2">
                               <Label>Material {index + 1}</Label>
+                              <ConfirmDeleteButton
+                                title="Remover material?"
+                                description={`Confirma a remoção de “${row.item?.name ?? `Material ${index + 1}`}” desta solicitação?`}
+                                ariaLabel={`Remover material ${index + 1}`}
+                                confirmLabel="Remover"
+                                onConfirm={() => setMaterialItems((current) => current.filter((entry) => entry.id !== row.id))}
+                                trigger={<Button type="button" size="compactIcon" variant="outline" aria-label={`Remover material ${index + 1}`} title="Remover material" disabled={materialItems.length === 1}><Trash2 className="h-4 w-4" /></Button>}
+                              />
+                            </div>
+                            <div className="min-w-0 space-y-2">
                               {row.suggestion ? <div className="text-sm"><span className="font-semibold">Sugestão: {row.suggestion}</span>{row.sourceNote ? <p className="mt-1 text-xs text-muted-foreground">{row.sourceNote}</p> : null}</div> : null}
                               <PurchasableItemPicker
                                 value={row.item}
@@ -2334,19 +2344,11 @@ function NewOrder({ userId, spendReceipts = '', canImport = false, canManageProd
                                 onChange={(event) => setMaterialItems((current) => current.map((entry) => entry.id === row.id ? { ...entry, quantity: event.target.value } : entry))}
                               />
                             </div>
-                            <ConfirmDeleteButton
-                              title="Remover material?"
-                              description={`Confirma a remoção de “${row.item?.name ?? `Material ${index + 1}`}” desta solicitação?`}
-                              ariaLabel={`Remover material ${index + 1}`}
-                              confirmLabel="Remover"
-                              onConfirm={() => setMaterialItems((current) => current.filter((entry) => entry.id !== row.id))}
-                              trigger={<Button type="button" size="compactIcon" variant="outline" aria-label={`Remover material ${index + 1}`} title="Remover material" disabled={materialItems.length === 1}><Trash2 className="h-4 w-4" /></Button>}
-                            />
-                             <div className="min-w-0 space-y-2 sm:col-span-3">
+                             <div className="min-w-0 space-y-2 sm:col-span-2">
                                <Label htmlFor={`material-value-${row.id}`}>Valor unitário estimado (R$) *</Label>
                                <MoneyInput id={`material-value-${row.id}`} value={row.estimatedValue} required onChange={(value) => setMaterialItems((current) => current.map((entry) => entry.id === row.id ? { ...entry, estimatedValue: value } : entry))} />
                              </div>
-                             <div className="min-w-0 space-y-2 sm:col-span-3">
+                             <div className="min-w-0 space-y-2 sm:col-span-2">
                                <Label htmlFor={`material-link-${row.id}`}>Link de referência <span className="text-muted-foreground">(opcional)</span></Label>
                                <Input id={`material-link-${row.id}`} type="url" placeholder="https://..." value={row.itemLink} onChange={(event) => setMaterialItems((current) => current.map((entry) => entry.id === row.id ? { ...entry, itemLink: event.target.value } : entry))} />
                              </div>
@@ -2764,10 +2766,14 @@ function BuyerQueue({ mode = "all" }: { mode?: ApprovalListMode }) {
   };
 
   const organizeActions = <>
-    <Button type="button" variant={groupByProject ? "default" : "outline"} size="sm" onClick={() => setGroupByProject((v) => !v)}><FolderTree className="h-3.5 w-3.5" /> Agrupar por Projeto e Cliente</Button>
+    <div className="flex max-w-full basis-full flex-wrap items-center gap-1 !order-2 max-lg:[&>button]:!px-1 lg:basis-auto lg:gap-2">
     <SupplyConsolidation />
     <Button type="button" size="sm" variant={showTagCosts ? "default" : "outline"} onClick={() => setShowTagCosts((v) => !v)}><Tag className="h-3.5 w-3.5" /> Custo por Etiqueta</Button>
     {showTagCosts && <Button type="button" size="sm" variant="outline" title="Exportar custo por Etiqueta em PDF" aria-label="Exportar custo por Etiqueta em PDF" disabled={!tagCosts.groups.length} onClick={() => tagCosts.exportPdf()}><FileText className="h-3.5 w-3.5" /></Button>}
+    </div>
+    <div className="flex max-w-full basis-full items-center !order-4 lg:basis-auto">
+      <Button type="button" variant={groupByProject ? "default" : "outline"} size="sm" onClick={() => setGroupByProject((v) => !v)}><FolderTree className="h-3.5 w-3.5" /> Agrupar por Projeto e Cliente</Button>
+    </div>
   </>;
   return (
     <TableReportProvider><Card>
@@ -3051,15 +3057,19 @@ function OrdersTable({
   return (
     <>
       <div className="mb-2 flex flex-wrap items-center gap-2 py-1 text-[length:var(--filter-fs)] [&>*]:shrink-0 erp-list-toolbar">
+        <div className="flex max-w-full basis-full items-center gap-2 !order-1 lg:basis-auto">
         <TableFilterMenu triggerLabel="Filtros" rows={orders} columns={colDefs.filter(c => showRequester || c.key !== "req").map(c => ({ key: c.key, label: c.label, kind: c.kind, value: c.raw as (o: typeof orders[number]) => string | number | null | undefined, display: c.list }))} filters={cf} onChange={(key, value) => setCf(prev => ({ ...prev, [key]: value }))} clear={() => setCf({})} />
         {<TableSortMenu columns={colDefs} value={columnSort} onChange={setColumnSort} />}
-        {toolbarActions}
-        <SupplyDeadlineIndicators orders={visibleOrders} />
         <TableReportActions title={showRequester ? "Todos os approvals" : "Minhas Solicitações"} compact={reportCompact} />
+        </div>
+        {toolbarActions}
+        <div className={`flex max-w-full basis-full items-center justify-between gap-2 !order-3 lg:basis-auto ${compactRequests ? "lg:flex-1" : ""}`}>
+          <SupplyDeadlineIndicators orders={visibleOrders} />
+          {compactRequests && <ListExpandAllToggle ids={visibleOrders.map(o => o.id)} expanded={expandedRequests} setExpanded={setExpandedRequests} ariaLabel={{ open: "Recolher todas as solicitações", close: "Exibir todas as solicitações" }} />}
+        </div>
       </div>
       <TableFilterSummary columns={colDefs.map(c => ({ key: c.key, label: c.label, kind: c.kind, value: c.raw as (o: typeof orders[number]) => string | number | null | undefined, display: c.list }))} filters={cf} onChange={(key, value) => setCf(prev => ({ ...prev, [key]: value }))} />
       {/* Mobile: cartões com rótulo à esquerda e informação à direita */}
-      {compactRequests && <ListExpandAllToggle ids={visibleOrders.map(o => o.id)} expanded={expandedRequests} setExpanded={setExpandedRequests} ariaLabel={{ open: "Recolher todas as solicitações", close: "Exibir todas as solicitações" }} />}
       <div className={compactRequests ? "space-y-3" : "space-y-3 lg:hidden"}>
         {visibleOrders.map((o) => {
           const part = o.request_group_id ? stockParts?.get(o.request_group_id) : undefined;
