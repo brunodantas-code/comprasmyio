@@ -31,6 +31,14 @@ export function accountLabel(account: Account) {
   return `${account.code} · ${account.name}`;
 }
 
+export function bankDetailsLabel(account: Pick<BankAccount, "bank_name" | "agency" | "account_number">) {
+  const parts: string[] = [];
+  if (account.agency?.trim()) parts.push(`Ag: ${account.agency.trim()}`);
+  if (account.account_number?.trim()) parts.push(`Cc: ${account.account_number.trim()}`);
+  if (account.bank_name?.trim()) parts.push(`Banco: ${account.bank_name.trim()}`);
+  return parts.join(" | ");
+}
+
 export function isPostingAccount(account: Account, accounts: Account[]) {
   return account.active && account.accepts_entries && !accounts.some((item) => item.active && item.parent_id === account.id);
 }

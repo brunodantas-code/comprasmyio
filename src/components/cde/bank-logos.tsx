@@ -1,4 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
+import type { ReactNode } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import bs2Logo from "@/assets/banco-bs2-logo.png.asset.json";
 
@@ -25,7 +26,7 @@ export function useBankLogoConfig() {
     return { config: parseBankLogos(data?.variant_key), exists: Boolean(data) };
   } });
 }
-export function BankLogo({ bank }: { bank: { id: string; name: string; bank_name: string } }) {
+export function BankLogo({ bank, fallback = null }: { bank: { id: string; name: string; bank_name: string }; fallback?: ReactNode }) {
   const { data } = useBankLogoConfig();
   const path = data?.config[bank.id]?.path;
   const { data: url } = useQuery({ queryKey: ["cde-bank-logo-url", path], enabled: Boolean(path), staleTime: 45 * 60 * 1000, queryFn: async () => {

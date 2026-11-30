@@ -10,6 +10,11 @@
     "general": 0
   },
   {
+    "file": "components/app-access-menu-tab.tsx",
+    "standard": 1,
+    "general": 0
+  },
+  {
     "file": "components/approval-workflow.tsx",
     "standard": 2,
     "general": 0
@@ -31,6 +36,16 @@
   },
   {
     "file": "components/cash-flow/payables-tab.tsx",
+    "standard": 1,
+    "general": 0
+  },
+  {
+    "file": "components/cash-flow/reconciliation-tab.tsx",
+    "standard": 1,
+    "general": 0
+  },
+  {
+    "file": "components/cash-flow/settlement-tab.tsx",
     "standard": 1,
     "general": 0
   },

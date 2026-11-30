@@ -1,3 +1,4 @@
+- [x] Finance Caixa: nome do banco repetido ao lado da logomarca retirado do card de saldo e Agência | Conta | número do banco exibidos abaixo do saldo em fonte cinza pequena; conferido em 1920 px e 390 px sem corte do texto; 2 testes novos e registro de filtros atualizado.
 - [x] Finance Caixa: faixa de saldo diário verde-claro com bordas verde myio, data à esquerda e saldo alinhado aos valores; conferido em 1133 px e 390 px, com saldo real de R$ 55.371,16 e 6 testes aprovados.
 - [x] Finance Caixa: restaurar lista compacta no padrão Code, com agrupamento sem aumentar linhas nem exigir rolagem horizontal.
 - [x] Finance Conciliação: valores negativos em vermelho, no padrão Caixa.
