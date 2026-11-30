@@ -22,6 +22,9 @@ export const APP_MENU_CATALOGS: Record<string, MenuPermissionGroup[]> = {
   ],
   cash_flow: [
     { key: "payables", label: "Contas a pagar", children: [] },
+    { key: "schedule", label: "Agendamento", children: [] },
+    { key: "release", label: "Liberação para liquidação", children: [] },
+    { key: "reconciliation", label: "Conciliação bancária", children: [] },
     { key: "accounts", label: "Plano de Contas", children: [] },
     { key: "cash", label: "Caixa", children: [] },
   ],

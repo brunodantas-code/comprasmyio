@@ -5,7 +5,10 @@ import { AppNavigation } from "@/components/ui/app-navigation";
 import { useAppMenuAccess } from "@/hooks/use-app-menu-access";
 import { useMenuOrders, sortByMenuOrder } from "@/components/cde/menu-order";
 import { createFileRoute, redirect } from "@tanstack/react-router";
-import { ListTree, ReceiptText, WalletCards } from "lucide-react";
+import { CalendarClock, GitCompareArrows, ListTree, ReceiptText, WalletCards } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
+import { SettlementTab } from "@/components/cash-flow/settlement-tab";
+import { ReconciliationTab } from "@/components/cash-flow/reconciliation-tab";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent } from "@/components/ui/tabs";
@@ -43,12 +46,22 @@ function CashFlowPage() {
   const [section, setSection] = useState("payables");
   const tabs = [
     { value: "payables", label: "Contas a pagar", icon: ReceiptText },
+    { value: "settlement", label: "Liquidação", icon: CalendarClock },
+    { value: "reconciliation", label: "Conciliação", icon: GitCompareArrows },
     { value: "accounts", label: "Plano de Contas", icon: ListTree },
     { value: "cash", label: "Caixa", icon: WalletCards },
   ];
+  const [settlementMode, setSettlementMode] = useState<"schedule" | "release">("schedule");
+  const { data: roles } = useQuery({ queryKey: ["cash-flow-roles", user.id], queryFn: async () => {
+    const [m, r] = await Promise.all([supabase.rpc("can_manage_cash_flow", { _user_id: user.id }), supabase.rpc("can_release_cash_flow", { _user_id: user.id })]);
+    return { manage: !!m.data, release: !!r.data };
+  } });
+  const canTab = (value: string) => value === "settlement" ? menu.canAccess("schedule") || menu.canAccess("release") : menu.canAccess(value);
+  const modes = (["schedule", "release"] as const).filter((k) => menu.canAccess(k));
+  const mode = modes.includes(settlementMode) ? settlementMode : modes[0] ?? "schedule";
   const orderedTabs = applyMenuNames(sortByMenuOrder(tabs, menuOrders?.["Cash Flow|Barra inferior"]), menuNames, "Finance", "Barra inferior");
-  const visibleTabs = menu.isPending ? orderedTabs : orderedTabs.filter((item) => menu.canAccess(item.value));
-  if (!menu.isPending && !menu.canAccess(section)) {
+  const visibleTabs = menu.isPending ? orderedTabs : orderedTabs.filter((item) => canTab(item.value));
+  if (!menu.isPending && !canTab(section)) {
     const first = visibleTabs[0];
     return (
       <div className="min-h-screen bg-background">
@@ -70,13 +83,18 @@ function CashFlowPage() {
         <p className="mb-6 text-muted-foreground">Planejamento, pagamentos e posição bancária em um só lugar.</p>
         <Tabs value={section} onValueChange={setSection} className="space-y-5">
           <TabsContent value="payables"><PayablesTab userId={user.id} /></TabsContent>
+          <TabsContent value="settlement">
+            {modes.length > 1 ? <div className="mb-4 inline-flex rounded-lg border p-1">{modes.map((k) => <Button key={k} size="sm" variant="ghost" className={mode === k ? "!bg-primary/15 !text-primary" : ""} onClick={() => setSettlementMode(k)}>{k === "schedule" ? "Agendamento" : "Liberação"}</Button>)}</div> : null}
+            <SettlementTab userId={user.id} mode={mode} canSchedule={!!roles?.manage} canRelease={!!roles?.release} />
+          </TabsContent>
+          <TabsContent value="reconciliation"><ReconciliationTab userId={user.id} /></TabsContent>
           <TabsContent value="accounts"><ChartOfAccountsTab userId={user.id} /></TabsContent>
           <TabsContent value="cash"><CashRegisterTab userId={user.id} /></TabsContent>
         </Tabs>
         </section>
       </main>
       <AppNavigation className={ml.nav} aria-label="Navegação do Finance">
-        <div className={`mx-auto grid max-w-md grid-cols-3 items-stretch rounded-[1.75rem] border border-border bg-card/95 p-1.5 shadow-xl backdrop-blur supports-[backdrop-filter]:bg-card/90 ${ml.grid}`}>
+        <div className={`mx-auto grid max-w-lg grid-cols-5 items-stretch rounded-[1.75rem] border border-border bg-card/95 p-1.5 shadow-xl backdrop-blur supports-[backdrop-filter]:bg-card/90 ${ml.grid}`}>
           {visibleTabs.map(({ value, label, icon: Icon }) => {
             const active = section === value;
             return <Button key={value} type="button" variant="ghost" className={`h-auto min-w-0 rounded-[1.35rem] p-0 shadow-none ${active ? "!bg-primary/15 !text-primary hover:!bg-primary/20 hover:!text-primary" : "!bg-transparent !text-muted-foreground hover:!bg-muted hover:!text-foreground"}`} onClick={() => setSection(value)} aria-current={active ? "page" : undefined}><span className="flex min-h-14 min-w-0 flex-col items-center justify-center gap-1 px-1"><span className="menu-icon"><Icon className="h-5 w-5 shrink-0" /></span><span className="max-w-full truncate text-[10px] font-semibold leading-none">{label}</span></span></Button>;

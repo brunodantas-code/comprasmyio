@@ -807,9 +807,18 @@ export type Database = {
           id: string
           item_name: string
           paid_at: string | null
+          payment_stage: string
           project_id: string | null
+          release_comment: string | null
+          released_at: string | null
+          released_by: string | null
           request_type: string
           requester_id: string
+          schedule_note: string | null
+          scheduled_at: string | null
+          scheduled_bank_account_id: string | null
+          scheduled_by: string | null
+          scheduled_date: string | null
           source_order_id: string | null
           spend_line_id: string | null
           status: string
@@ -832,9 +841,18 @@ export type Database = {
           id?: string
           item_name: string
           paid_at?: string | null
+          payment_stage?: string
           project_id?: string | null
+          release_comment?: string | null
+          released_at?: string | null
+          released_by?: string | null
           request_type: string
           requester_id: string
+          schedule_note?: string | null
+          scheduled_at?: string | null
+          scheduled_bank_account_id?: string | null
+          scheduled_by?: string | null
+          scheduled_date?: string | null
           source_order_id?: string | null
           spend_line_id?: string | null
           status?: string
@@ -857,9 +875,18 @@ export type Database = {
           id?: string
           item_name?: string
           paid_at?: string | null
+          payment_stage?: string
           project_id?: string | null
+          release_comment?: string | null
+          released_at?: string | null
+          released_by?: string | null
           request_type?: string
           requester_id?: string
+          schedule_note?: string | null
+          scheduled_at?: string | null
+          scheduled_bank_account_id?: string | null
+          scheduled_by?: string | null
+          scheduled_date?: string | null
           source_order_id?: string | null
           spend_line_id?: string | null
           status?: string
@@ -913,6 +940,13 @@ export type Database = {
             columns: ["requester_id"]
             isOneToOne: false
             referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "cash_flow_payables_scheduled_bank_account_id_fkey"
+            columns: ["scheduled_bank_account_id"]
+            isOneToOne: false
+            referencedRelation: "cash_flow_bank_accounts"
             referencedColumns: ["id"]
           },
           {
@@ -13692,6 +13726,7 @@ export type Database = {
         Returns: boolean
       }
       can_manage_supply_tags: { Args: { _user_id: string }; Returns: boolean }
+      can_release_cash_flow: { Args: { _user_id: string }; Returns: boolean }
       can_request_type: {
         Args: { _request_type_code: string; _user_id: string }
         Returns: boolean
@@ -13699,6 +13734,18 @@ export type Database = {
       can_view_site_survey_visit: {
         Args: { _user_id: string; _visit_id: string }
         Returns: boolean
+      }
+      cash_flow_decide_release: {
+        Args: { _approve: boolean; _comment: string; _ids: string[] }
+        Returns: undefined
+      }
+      cash_flow_mark_paid: {
+        Args: { _ids: string[]; _paid_on: string }
+        Returns: undefined
+      }
+      cash_flow_schedule_payables: {
+        Args: { _bank: string; _date: string; _ids: string[]; _note: string }
+        Returns: undefined
       }
       central_admin_snapshot: { Args: never; Returns: Json }
       central_source_exists: {
