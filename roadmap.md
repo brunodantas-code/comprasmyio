@@ -1,3 +1,5 @@
+- [ ] Mytosis Upsell: identificar e corrigir/orientar o envio dos anexos; nenhum fluxograma será criado antes da leitura dos arquivos.
+- [ ] Mytosis Upsell: ler os arquivos, reproduzir o processo em um novo fluxograma “Upsell” e apresentar as funcionalidades ainda inexistentes necessárias para a próxima elaboração direta no ERP.
 - [x] To Dos: etiquetas com ícone e nome sempre em linha própria acima do título, nas tarefas pendentes e concluídas; títulos e etiquetas longas quebram dentro do box, sem rolagem horizontal. Conferido com tarefas reais em 390/1280 px, sem erros de execução e sem alterar dados.
 - [x] Finance GCDR: documentação consultada em https://gcdr-web.a.myio-bas.com/wiki/p/Integrations/financeiro-gcdr-lovable e GCDR_FINANCE_KEY salva pelo formulário seguro; API atual permite bancos/status/eventos e testes de autenticação/IP. Conexão e testes ainda não executados; saldo/extrato aguardam endpoints da próxima fase do GCDR. Não executar pagamentos.
 - [x] Finance Caixa: total dos bancos ao lado do título Caixa; card total removido e bancos sem card à esquerda, preservando logo, saldo e dados bancários; conferido em 1133/390 px com saldo R$55.371,16.
