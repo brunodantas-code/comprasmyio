@@ -1313,7 +1313,7 @@ table[data-record-disclosure="true"] tr[data-record-row="true"] > td.record-acti
 .cde-td button [data-cde-tag] { font-size: var(--td-fs); }
 
 /* Explicit daily closing highlight, aligned to the movement amount column. */
-.finance-daily-balance { background: var(--myio-green-tint) !important; }
+.finance-daily-balance { background: var(--muted) !important; }
 .finance-daily-balance > td { border-block: 1px solid var(--myio-green); }
 .finance-daily-balance > td:first-child > div { width: 100%; justify-content: flex-start; text-align: left; }
 .finance-daily-balance > td:nth-child(2) { text-align: right !important; }

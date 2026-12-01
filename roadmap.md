@@ -1116,3 +1116,6 @@
 - [x] Supply: histórico do approval em linha do tempo (padrão Code) com etapa, motivo da rejeição e autor; 6 testes passaram e a tela foi conferida no approval 202610210001.
 - [x] Finance: seletor "Redondo cinza" sem símbolo de check (círculo cheio, padrão Site Survey) em Caixa, Conciliação e Liquidação.
 - [x] Caixa: alinhar o seletor na altura das demais informações, trazer mais para dentro da borda do card e idem no cabeçalho, todos alinhados.
+- [x] Finance Caixa: botão único Exibir tudo/Recolher tudo no fim da barra da lista de movimentações, comandando todas as setas de dia; conferido no navegador (116 linhas recolhidas a 0 e restauradas; rótulo inverte para Exibir tudo).
+- [x] Finance Caixa: fundo da faixa de saldo diário trocado de verde-claro para cinza-claro neutro, mantendo as bordas verde myio, para as linhas de borda não parecerem duplicadas.
+- [x] Finance Conciliação: cards de resumo excluídos; Movimentações pendentes, Com sugestão e Pagos sem extrato na mesma linha do título, conferido em 1133/390 px.

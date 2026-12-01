@@ -98,7 +98,7 @@
       "blocks": [
         {
           "kind": "p",
-          "text": "Os indicadores mostram Approvals recebidos, A classificar e Total pendente. A tabela tem filtro em cada cabeçalho."
+          "text": "Ao lado do título, a tela mostra Lançamentos recebidos, A classificar e Total pendente. A tabela tem filtro em cada cabeçalho."
         },
         {
           "kind": "steps",

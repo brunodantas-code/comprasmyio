@@ -18,6 +18,7 @@ import { TableSortMenu, type TableSorting } from "@/components/table-sort-menu";
 import { compareColumnValues } from "@/lib/column-sort";
 import { emptyTransactionAllocation, TransactionAllocationSummary, transactionAllocationText, useTransactionAllocationOptions } from "./transaction-allocation";
 import { FinanceFullscreenButton, useFinanceFullscreen } from "./fullscreen-tab";
+import { InlineStat } from "@/components/ui/inline-stat";
 
 /** Conciliação: saídas do extrato pendentes com sugestões automáticas por valor e data. */
 export function ReconciliationTab({ userId }: { userId: string }) {
@@ -59,12 +60,7 @@ export function ReconciliationTab({ userId }: { userId: string }) {
   }, onSuccess: () => { toast.success("Conciliado"); ["cash-flow-transactions-pending", "cash-flow-transactions", "cash-flow-settlement", "cash-flow-payables"].forEach((k) => qc.invalidateQueries({ queryKey: [k] })); }, onError: (e: Error) => toast.error(e.message) });
 
   return <div className={full ? "fixed inset-0 z-50 flex min-w-0 flex-col gap-5 overflow-hidden bg-background p-4" : "space-y-5"}>
-    <div className="flex shrink-0 items-end justify-between gap-3"><div><h2 className="text-2xl font-bold">Conciliação bancária</h2><p className="text-sm text-muted-foreground">Movimentações do extrato e correspondências com pagamentos.</p></div><FinanceFullscreenButton full={full} onToggle={() => setFull(value => !value)} label="a conciliação" /></div>
-    <div className="grid shrink-0 gap-3 sm:grid-cols-3">
-      <div className="rounded-lg border p-4"><p className="text-sm text-muted-foreground">Movimentações pendentes</p><p className="text-xl font-bold">{movements.length}</p></div>
-      <div className="rounded-lg border p-4"><p className="text-sm text-muted-foreground">Com sugestão</p><p className="text-xl font-bold">{rows.filter((r) => r.matches.length).length}</p></div>
-      <div className="rounded-lg border p-4"><p className="text-sm text-muted-foreground">Pagos sem extrato</p><p className="text-xl font-bold">{paidWaiting.length}</p></div>
-    </div>
+    <div className="flex shrink-0 flex-wrap items-start justify-between gap-3"><div className="min-w-0"><div className="flex flex-wrap items-baseline gap-x-6 gap-y-2"><h2 className="text-2xl font-bold">Conciliação bancária</h2><div className="flex flex-wrap items-center gap-x-5 gap-y-1"><InlineStat label="Movimentações pendentes" value={String(movements.length)} /><InlineStat label="Com sugestão" value={String(rows.filter((r) => r.matches.length).length)} /><InlineStat label="Pagos sem extrato" value={String(paidWaiting.length)} /></div></div><p className="text-sm text-muted-foreground">Movimentações do extrato e correspondências com pagamentos.</p></div><FinanceFullscreenButton full={full} onToggle={() => setFull(value => !value)} label="a conciliação" /></div>
     <section aria-label="Movimentações da conciliação" className={full ? "flex min-h-0 min-w-0 flex-1 flex-col rounded-lg border p-4" : "rounded-lg border p-4"}>
       <div className="mb-2 flex shrink-0 flex-wrap items-center gap-2 erp-list-toolbar">
         {filters.menu}<TableSortMenu columns={sortColumns} value={sorting} onChange={setSorting} />
