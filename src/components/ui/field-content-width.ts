@@ -5,6 +5,25 @@ export function contentFieldWidth(texts: readonly string[], measure: (text: stri
   return Math.ceil(Math.max(0, ...texts.flatMap(text => text.split('\n').map(measure))) + controls);
 }
 
+// Month fields render the localized month name, never the ISO value, so the
+// widest spelling in the browser's own locale decides the field width.
+const MONTH_FIELD_SAMPLES = ['01', '05', '11', '12'];
+const monthFieldTextCache = new Map<string, string[]>();
+export function monthFieldTexts(locale?: string): string[] {
+  const resolved = locale ?? (typeof navigator === 'undefined' ? 'en-US' : navigator.language);
+  const cached = monthFieldTextCache.get(resolved);
+  if (cached) return cached;
+  const texts: string[] = [];
+  for (const month of MONTH_FIELD_SAMPLES) {
+    const date = new Date(`2026-${month}-01T00:00:00`);
+    for (const options of [{ month: 'long', year: 'numeric' }, { month: '2-digit', year: 'numeric' }] as const) {
+      try { texts.push(new Intl.DateTimeFormat(resolved, options).format(date)); } catch { /* locale unsupported: keep the other samples */ }
+    }
+  }
+  monthFieldTextCache.set(resolved, texts);
+  return texts;
+}
+
 /** Geometry only: preserve the live CDE font, underline, height and actions. */
 export function useFieldContentWidth<T extends HTMLElement>(ref: RefObject<T | null>, texts: readonly string[] = [], inputRef?: RefObject<HTMLInputElement | null>) {
   useLayoutEffect(() => {
@@ -25,7 +44,7 @@ export function useFieldContentWidth<T extends HTMLElement>(ref: RefObject<T | n
       const native = field instanceof HTMLInputElement;
       const values = native ? [field.value || field.placeholder || (field instanceof HTMLInputElement && field.type === 'number' ? '0' : '          ')] : texts;
       // Native dates render locale separators and segmented padding, not the ISO value.
-      const dateTexts = native && field.type === 'date' ? [...values, '30 / 11 / 2026', '11 / 30 / 2026'] : values;
+      const dateTexts = native && field.type === 'date' ? [...values, '30 / 11 / 2026', '11 / 30 / 2026'] : native && field.type === 'month' ? [...values, ...monthFieldTexts()] : values;
       const valueTexts = field instanceof HTMLInputElement && field.type === 'password' ? dateTexts.map(text => '•'.repeat(text.length)) : dateTexts;
       const own = getComputedStyle(field);
       const px = (value: string) => Number.parseFloat(value) || 0;

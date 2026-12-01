@@ -212,12 +212,12 @@ export function ClassifyTransaction({ transaction, accounts, allocation, bank, o
         <p className="min-w-0 break-words whitespace-normal text-xs text-muted-foreground">{formatDate(transaction.posted_at)} · {bank ?? "—"} · {BRL.format(Number(transaction.amount))} · {reconciliationLabel[transaction.reconciliation_status] ?? transaction.reconciliation_status}</p>
         <p className="min-w-0 break-words whitespace-normal text-xs text-muted-foreground">Emissão: {formatPeriod(transaction.fiscal_period)} · Competência: {formatPeriod(transaction.competence_period)} · Caixa: {formatPeriod(transaction.cash_period)}</p>
       </div>
-      <div className="grid min-w-0 gap-4 sm:grid-cols-2">
-        <div className="min-w-0 space-y-2 sm:col-span-2"><Label>Plano de Contas</Label><SearchableSelect aria-label="Plano de Contas da movimentação" value={accountId} onChange={setAccountId} options={accounts.map(account => ({ value: account.id, label: accountLabel(account) }))} optionFilter={filterAccountOptions} placeholder="Selecionar conta" clearable={false} /></div>
-        <div className="space-y-2"><Label>Emissão fiscal</Label><Input type="month" value={fiscal} onChange={(event) => setFiscal(event.target.value)} required /></div>
-        <div className="space-y-2"><Label>Competência</Label><Input type="month" value={competence} onChange={(event) => setCompetence(event.target.value)} required /></div>
-        <div className="space-y-2"><Label>Caixa</Label><Input type="month" value={monthValue(transaction.cash_period)} disabled /></div>
+      <div className="grid min-w-0 gap-4 sm:grid-cols-3">
+        <div className="min-w-0 space-y-2 sm:col-span-3"><Label>Plano de Contas</Label><SearchableSelect aria-label="Plano de Contas da movimentação" value={accountId} onChange={setAccountId} options={accounts.map(account => ({ value: account.id, label: accountLabel(account) }))} optionFilter={filterAccountOptions} placeholder="Selecionar conta" clearable={false} /></div>
         <TransactionAllocationFields options={allocation} costCenterId={costCenterId} projectId={projectId} clientId={clientId} onCostCenterChange={setCostCenterId} onProjectChange={setProjectId} onClientChange={setClientId} disabled={save.isPending} />
+        <div className="min-w-0 space-y-2"><Label>Emissão fiscal</Label><Input type="month" value={fiscal} onChange={(event) => setFiscal(event.target.value)} required /></div>
+        <div className="min-w-0 space-y-2"><Label>Competência</Label><Input type="month" value={competence} onChange={(event) => setCompetence(event.target.value)} required /></div>
+        <div className="min-w-0 space-y-2"><Label>Caixa</Label><Input type="month" value={monthValue(transaction.cash_period)} disabled /></div>
       </div>
       <DialogFooter><Button onClick={() => save.mutate()} disabled={save.isPending}>Salvar classificação</Button></DialogFooter>
     </DialogContent>

@@ -63,7 +63,7 @@ export function TransactionAllocationFields({ options, costCenterId, projectId, 
     onProjectChange(value);
     onClientChange(clientForProject(value, options.projects));
   };
-  return <div className={bulk ? "grid min-w-0 gap-4 sm:grid-cols-3" : "grid min-w-0 gap-4 sm:col-span-2 sm:grid-cols-3"}>
+  return <div className={bulk ? "grid min-w-0 gap-4 sm:grid-cols-3" : "grid min-w-0 gap-4 sm:col-span-3 sm:grid-cols-3"}>
     <div className="min-w-0 space-y-2">
       <Label>Centro de Custo</Label>
       <SearchableSelect aria-label={`Centro de Custo ${context}`} disabled={disabled} value={costCenterId} onChange={onCostCenterChange} options={options.costCenters.map(item => ({ value: item.id, label: item.name }))} placeholder={bulk ? "Manter Centro de Custo atual" : "Sem Centro de Custo"} />
