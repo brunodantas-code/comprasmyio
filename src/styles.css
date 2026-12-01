@@ -6,6 +6,26 @@
 @source "../src";
 @source inline("rounded-full border-input data-[state=checked]:border-muted-foreground data-[state=checked]:bg-muted-foreground data-[state=checked]:text-background [&_svg]:hidden");
 
+/* Preserve the CDE model identity, including existing saved secondary selections. */
+.rounded-full[class*="data-[state=checked]:bg-muted-foreground"][class*="[&_svg]:hidden"] {
+  position: relative;
+  width: 14px;
+  height: 14px;
+  border-width: 2px;
+  box-shadow: none;
+}
+.rounded-full[class*="data-[state=checked]:bg-muted-foreground"][class*="[&_svg]:hidden"][data-state="checked"] {
+  background: transparent;
+  border-color: var(--appearance-reference-gray);
+}
+.rounded-full[class*="data-[state=checked]:bg-muted-foreground"][class*="[&_svg]:hidden"][data-state="checked"]::after {
+  content: "";
+  position: absolute;
+  inset: 2px;
+  border-radius: inherit;
+  background: var(--appearance-reference-gray);
+}
+
 /* Fixed brand references keep the three appearance swatches distinguishable. */
 :root {
   --appearance-reference-green: #0fc482;
