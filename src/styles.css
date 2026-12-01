@@ -1323,5 +1323,10 @@ table[data-record-disclosure="true"] tr[data-record-row="true"] > td.record-acti
   .finance-daily-balance { display: flex !important; align-items: center; justify-content: space-between; border: 1px solid var(--myio-green); }
   .finance-daily-balance > td { display: block !important; border: 0; min-width: 0; padding: 0.5rem; }
   .finance-daily-balance > td::before { display: none !important; }
-  .finance-daily-balance > td:last-child { display: none !important; }
+  .finance-daily-balance > td:first-child { flex: 1 1 auto; }
+  .finance-daily-balance > td:first-child > div { gap: 0.5rem; }
+  .finance-daily-balance > td:first-child > div > span:first-child { white-space: nowrap; }
+  .finance-daily-balance > td:last-child { flex: 0 0 auto; }
+  .finance-daily-balance > td:last-child > div { width: 100%; flex-wrap: nowrap; gap: 0.25rem; }
+  .finance-daily-balance > td:last-child > div > span { white-space: nowrap; }
 }
