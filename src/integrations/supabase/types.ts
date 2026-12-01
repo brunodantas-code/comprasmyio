@@ -669,6 +669,66 @@ export type Database = {
           },
         ]
       }
+      cash_flow_bank_sync_events: {
+        Row: {
+          bank_account_id: string | null
+          event_id: string
+          id: string
+          kind: string
+          occurred_at: string
+          payload: Json
+          processed_at: string | null
+          processing_error: string | null
+          processing_status: string
+          provider: string
+          received_at: string
+          transaction_id: string | null
+        }
+        Insert: {
+          bank_account_id?: string | null
+          event_id: string
+          id?: string
+          kind: string
+          occurred_at: string
+          payload: Json
+          processed_at?: string | null
+          processing_error?: string | null
+          processing_status?: string
+          provider?: string
+          received_at?: string
+          transaction_id?: string | null
+        }
+        Update: {
+          bank_account_id?: string | null
+          event_id?: string
+          id?: string
+          kind?: string
+          occurred_at?: string
+          payload?: Json
+          processed_at?: string | null
+          processing_error?: string | null
+          processing_status?: string
+          provider?: string
+          received_at?: string
+          transaction_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "cash_flow_bank_sync_events_bank_account_id_fkey"
+            columns: ["bank_account_id"]
+            isOneToOne: false
+            referencedRelation: "cash_flow_bank_accounts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "cash_flow_bank_sync_events_transaction_id_fkey"
+            columns: ["transaction_id"]
+            isOneToOne: false
+            referencedRelation: "cash_flow_transactions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       cash_flow_budgets: {
         Row: {
           account_id: string
@@ -13816,6 +13876,22 @@ export type Database = {
       cash_flow_decide_release: {
         Args: { _approve: boolean; _comment: string; _ids: string[] }
         Returns: undefined
+      }
+      cash_flow_ingest_gcdr_event: {
+        Args: {
+          _account_number: string
+          _agency: string
+          _amount: number
+          _bank_code: string
+          _description: string
+          _event_id: string
+          _external_id: string
+          _kind: string
+          _occurred_at: string
+          _payload: Json
+          _posted_at: string
+        }
+        Returns: Json
       }
       cash_flow_mark_paid: {
         Args: { _ids: string[]; _paid_on: string }

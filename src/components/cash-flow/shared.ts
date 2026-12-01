@@ -1,4 +1,5 @@
 export const BRL = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
+export const BANK_SYNC_REFETCH_INTERVAL = 15_000;
 
 export const MONTHS = [
   ["january", "Jan"], ["february", "Fev"], ["march", "Mar"], ["april", "Abr"],

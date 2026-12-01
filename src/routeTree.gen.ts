@@ -34,6 +34,7 @@ import { Route as AuthenticatedSiteSurveyRouteImport } from './routes/_authentic
 import { Route as AuthenticatedSpendRouteImport } from './routes/_authenticated/spend'
 import { Route as AuthenticatedSupplyManualRouteImport } from './routes/_authenticated/supply-manual'
 import { Route as AuthenticatedWishlistRouteImport } from './routes/_authenticated/wishlist'
+import { Route as ApiPublicHooksGcdrFinanceRouteImport } from './routes/api/public/hooks/gcdr-finance'
 import { Route as ApiPublicHooksSyncProductStatusRouteImport } from './routes/api/public/hooks/sync-product-status'
 
 const IndexRoute = IndexRouteImport.update({
@@ -164,6 +165,12 @@ const AuthenticatedWishlistRoute = AuthenticatedWishlistRouteImport.update({
   path: '/wishlist',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const ApiPublicHooksGcdrFinanceRoute =
+  ApiPublicHooksGcdrFinanceRouteImport.update({
+    id: '/api/public/hooks/gcdr-finance',
+    path: '/api/public/hooks/gcdr-finance',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicHooksSyncProductStatusRoute =
   ApiPublicHooksSyncProductStatusRouteImport.update({
     id: '/api/public/hooks/sync-product-status',
@@ -196,6 +203,7 @@ export interface FileRoutesByFullPath {
   '/spend': typeof AuthenticatedSpendRoute
   '/supply-manual': typeof AuthenticatedSupplyManualRoute
   '/wishlist': typeof AuthenticatedWishlistRoute
+  '/api/public/hooks/gcdr-finance': typeof ApiPublicHooksGcdrFinanceRoute
   '/api/public/hooks/sync-product-status': typeof ApiPublicHooksSyncProductStatusRoute
 }
 export interface FileRoutesByTo {
@@ -223,6 +231,7 @@ export interface FileRoutesByTo {
   '/spend': typeof AuthenticatedSpendRoute
   '/supply-manual': typeof AuthenticatedSupplyManualRoute
   '/wishlist': typeof AuthenticatedWishlistRoute
+  '/api/public/hooks/gcdr-finance': typeof ApiPublicHooksGcdrFinanceRoute
   '/api/public/hooks/sync-product-status': typeof ApiPublicHooksSyncProductStatusRoute
 }
 export interface FileRoutesById {
@@ -252,6 +261,7 @@ export interface FileRoutesById {
   '/_authenticated/spend': typeof AuthenticatedSpendRoute
   '/_authenticated/supply-manual': typeof AuthenticatedSupplyManualRoute
   '/_authenticated/wishlist': typeof AuthenticatedWishlistRoute
+  '/api/public/hooks/gcdr-finance': typeof ApiPublicHooksGcdrFinanceRoute
   '/api/public/hooks/sync-product-status': typeof ApiPublicHooksSyncProductStatusRoute
 }
 export interface FileRouteTypes {
@@ -281,6 +291,7 @@ export interface FileRouteTypes {
     | '/spend'
     | '/supply-manual'
     | '/wishlist'
+    | '/api/public/hooks/gcdr-finance'
     | '/api/public/hooks/sync-product-status'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -308,6 +319,7 @@ export interface FileRouteTypes {
     | '/spend'
     | '/supply-manual'
     | '/wishlist'
+    | '/api/public/hooks/gcdr-finance'
     | '/api/public/hooks/sync-product-status'
   id:
     | '__root__'
@@ -336,6 +348,7 @@ export interface FileRouteTypes {
     | '/_authenticated/spend'
     | '/_authenticated/supply-manual'
     | '/_authenticated/wishlist'
+    | '/api/public/hooks/gcdr-finance'
     | '/api/public/hooks/sync-product-status'
   fileRoutesById: FileRoutesById
 }
@@ -344,6 +357,7 @@ export interface RootRouteChildren {
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AuthRoute: typeof AuthRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
+  ApiPublicHooksGcdrFinanceRoute: typeof ApiPublicHooksGcdrFinanceRoute
   ApiPublicHooksSyncProductStatusRoute: typeof ApiPublicHooksSyncProductStatusRoute
 }
 
@@ -524,6 +538,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedWishlistRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/api/public/hooks/gcdr-finance': {
+      id: '/api/public/hooks/gcdr-finance'
+      path: '/api/public/hooks/gcdr-finance'
+      fullPath: '/api/public/hooks/gcdr-finance'
+      preLoaderRoute: typeof ApiPublicHooksGcdrFinanceRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/hooks/sync-product-status': {
       id: '/api/public/hooks/sync-product-status'
       path: '/api/public/hooks/sync-product-status'
@@ -590,6 +611,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AuthRoute: AuthRoute,
   ResetPasswordRoute: ResetPasswordRoute,
+  ApiPublicHooksGcdrFinanceRoute: ApiPublicHooksGcdrFinanceRoute,
   ApiPublicHooksSyncProductStatusRoute: ApiPublicHooksSyncProductStatusRoute,
 }
 export const routeTree = rootRouteImport

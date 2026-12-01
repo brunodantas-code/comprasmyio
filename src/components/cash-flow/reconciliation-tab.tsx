@@ -5,7 +5,7 @@ import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { BRL, formatDate, isPostingAccount } from "./shared";
+import { BANK_SYNC_REFETCH_INTERVAL, BRL, formatDate, isPostingAccount } from "./shared";
 import { stageLabel, suggestMatches, type BankMovement, type SettlementPayable } from "./settlement-rules";
 import { useSettlementPayables } from "./settlement-tab";
 import { BatchClassify, ClassifyTransaction, ReconcileDialog, SelectSimilarButton, type Transaction } from "./cash-register-tab";
@@ -29,7 +29,7 @@ export function ReconciliationTab({ userId }: { userId: string }) {
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [sorting, setSorting] = useState<TableSorting>();
   const { full, setFull } = useFinanceFullscreen();
-  const { data: movements = [], isLoading } = useQuery({ queryKey: ["cash-flow-transactions-pending"], queryFn: async () => {
+  const { data: movements = [], isLoading } = useQuery({ queryKey: ["cash-flow-transactions-pending"], refetchInterval: BANK_SYNC_REFETCH_INTERVAL, refetchOnWindowFocus: true, queryFn: async () => {
     const result: Transaction[] = [];
     for (let offset = 0; ; offset += 1000) {
       const { data, error } = await supabase.from("cash_flow_transactions").select("id,posted_at,amount,description,reconciliation_status,bank_account_id,external_id,account_id,cost_center_id,project_id,client_id,fiscal_period,competence_period,cash_period").in("reconciliation_status", ["pendente", "parcial"]).order("posted_at", { ascending: false }).order("id").range(offset, offset + 999);

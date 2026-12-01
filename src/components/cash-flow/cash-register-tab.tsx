@@ -19,7 +19,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { SearchableSelect } from "@/components/ui/searchable-select";
 import { filterCodeUsers as filterAccountOptions } from "@/lib/code-user-search";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Account, BankAccount, BRL, accountLabel, bankDetailsLabel, formatDate, formatPeriod, isPostingAccount, monthValue, periodDate } from "./shared";
+import { Account, BankAccount, BANK_SYNC_REFETCH_INTERVAL, BRL, accountLabel, bankDetailsLabel, formatDate, formatPeriod, isPostingAccount, monthValue, periodDate } from "./shared";
 import { useCashFlowAccounts } from "./chart-of-accounts-tab";
 import { CreateTransactionRuleButton, useClassificationRules } from "./classification-rules-card";
 import { matchingRules } from "./classification-rules";
@@ -89,7 +89,7 @@ export function CashRegisterTab({ userId }: { userId: string }) {
   const postingAccounts = useMemo(() => chartAccounts.filter((item) => isPostingAccount(item, chartAccounts)), [chartAccounts]);
   const { data: allocation = emptyTransactionAllocation } = useTransactionAllocationOptions();
   const { data: accounts = [] } = useQuery({ queryKey: ["cash-flow-bank-accounts"], queryFn: async () => { const { data, error } = await supabase.from("cash_flow_bank_accounts").select("*").order("name"); if (error) throw error; return data as BankAccount[]; } });
-  const { data: transactions = [], isLoading } = useQuery({ queryKey: ["cash-flow-transactions"], queryFn: async () => { const { data, error } = await supabase.from("cash_flow_transactions").select("id,bank_account_id,external_id,posted_at,amount,description,reconciliation_status,account_id,cost_center_id,project_id,client_id,fiscal_period,competence_period,cash_period").order("posted_at", { ascending: false }); if (error) throw error; return data as Transaction[]; } });
+  const { data: transactions = [], isLoading } = useQuery({ queryKey: ["cash-flow-transactions"], refetchInterval: BANK_SYNC_REFETCH_INTERVAL, refetchOnWindowFocus: true, queryFn: async () => { const { data, error } = await supabase.from("cash_flow_transactions").select("id,bank_account_id,external_id,posted_at,amount,description,reconciliation_status,account_id,cost_center_id,project_id,client_id,fiscal_period,competence_period,cash_period").order("posted_at", { ascending: false }); if (error) throw error; return data as Transaction[]; } });
   const { data: payables = [] } = useQuery({ queryKey: ["cash-flow-payables-reconcile"], queryFn: async () => { const { data, error } = await supabase.from("cash_flow_payables").select("id,approval_number,item_name,amount,status").in("status", ["a_pagar", "pago", "parcialmente_conciliado"]); if (error) throw error; return data as PayableOption[]; } });
   const tableFilters = useTableFilters(transactions, [
     { key: "date", label: "Data", kind: "date", value: t => t.posted_at, display: t => formatDate(t.posted_at) },
