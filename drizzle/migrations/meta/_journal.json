@@ -2388,6 +2388,13 @@
       "when": 1796082868488,
       "tag": "0340_seed_fields_selector_standard",
       "breakpoints": true
+    },
+    {
+      "idx": 341,
+      "version": "7",
+      "when": 1796083372460,
+      "tag": "0341_selector_gray_round_no_check",
+      "breakpoints": true
     }
   ]
 }

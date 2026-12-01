@@ -1104,3 +1104,5 @@
 - [x] Publicar as últimas alterações (pedido do usuário em 30/11).
 - [x] Supply: motivo da rejeição visível no histórico do approval, no padrão do histórico do Code (diálogo de status hoje filtra só criado/status_alterado).
 - [x] Supply: histórico do approval em linha do tempo (padrão Code) com etapa, motivo da rejeição e autor; 6 testes passaram e a tela foi conferida no approval 202610210001.
+- [x] Finance: seletor "Redondo cinza" sem símbolo de check (círculo cheio, padrão Site Survey) em Caixa, Conciliação e Liquidação.
+- [x] Caixa: alinhar o seletor na altura das demais informações, trazer mais para dentro da borda do card e idem no cabeçalho, todos alinhados.

@@ -3409,7 +3409,7 @@
       "tag": "Checkbox",
       "variant": "",
       "size": "",
-      "className": "rounded-full border-input data-[state=checked]:border-muted-foreground data-[state=checked]:bg-muted-foreground data-[state=checked]:text-background",
+      "className": "rounded-full border-input data-[state=checked]:border-muted-foreground data-[state=checked]:bg-muted-foreground data-[state=checked]:text-background [&_svg]:hidden",
       "icon": "",
       "iconClass": "",
       "label": "",

@@ -8,7 +8,7 @@ vi.mock('@/components/cde/cde-button', async () => {
   const FAKE = {
     selected: [
       { group_key: "fields_selector", variant_key: "Checkbox|||||", is_primary: true, screens: [] as string[] },
-      { group_key: "fields_selector", variant_key: "Checkbox|||rounded-full border-input data-[state=checked]:border-muted-foreground data-[state=checked]:bg-muted-foreground data-[state=checked]:text-background||", is_primary: false, screens: ["components/cash-flow/cash-register-tab.tsx"] },
+      { group_key: "fields_selector", variant_key: "Checkbox|||rounded-full border-input data-[state=checked]:border-muted-foreground data-[state=checked]:bg-muted-foreground data-[state=checked]:text-background [&_svg]:hidden||", is_primary: false, screens: ["components/cash-flow/cash-register-tab.tsx"] },
     ],
     models: [] as unknown[],
   };
@@ -23,6 +23,7 @@ describe("seletor do CDE (fields_selector)", () => {
     expect(html).toContain("rounded-full");
     expect(html).toContain("border-input");
     expect(html).toContain("data-[state=checked]:bg-muted-foreground");
+    expect(html).toContain("[&amp;_svg]:hidden");
     expect(html).not.toContain("rounded-sm");
   });
 
