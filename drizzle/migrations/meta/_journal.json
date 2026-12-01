@@ -2381,6 +2381,13 @@
       "when": 1796082138721,
       "tag": "0339_restrict_cde_bank_logo_reads",
       "breakpoints": true
+    },
+    {
+      "idx": 340,
+      "version": "7",
+      "when": 1796082868488,
+      "tag": "0340_seed_fields_selector_standard",
+      "breakpoints": true
     }
   ]
 }

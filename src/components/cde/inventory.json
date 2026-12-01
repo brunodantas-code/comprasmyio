@@ -3377,6 +3377,58 @@
       "fileCounts": [
         1
       ]
+    },
+    {
+      "name": "Quadrado verde",
+      "tag": "Checkbox",
+      "variant": "",
+      "size": "",
+      "className": "",
+      "icon": "",
+      "iconClass": "",
+      "label": "",
+      "count": 0,
+      "files": [],
+      "fileCounts": []
+    },
+    {
+      "name": "Redondo verde",
+      "tag": "Checkbox",
+      "variant": "",
+      "size": "",
+      "className": "rounded-full",
+      "icon": "",
+      "iconClass": "",
+      "label": "",
+      "count": 0,
+      "files": [],
+      "fileCounts": []
+    },
+    {
+      "name": "Redondo cinza",
+      "tag": "Checkbox",
+      "variant": "",
+      "size": "",
+      "className": "rounded-full border-input data-[state=checked]:border-muted-foreground data-[state=checked]:bg-muted-foreground data-[state=checked]:text-background",
+      "icon": "",
+      "iconClass": "",
+      "label": "",
+      "count": 0,
+      "files": [],
+      "fileCounts": []
+    },
+    {
+      "name": "Quadrado cinza",
+      "tag": "Checkbox",
+      "variant": "",
+      "size": "",
+      "className": "border-input data-[state=checked]:border-muted-foreground data-[state=checked]:bg-muted-foreground data-[state=checked]:text-background",
+      "icon": "",
+      "iconClass": "",
+      "label": "",
+      "count": 0,
+      "files": [],
+      "fileCounts": []
     }
   ],
   "box": [

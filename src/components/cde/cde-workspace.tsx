@@ -55,13 +55,14 @@ const SIZES = ["default", "sm", "lg", "icon", "compactIcon"];
 
 type GroupKey = string;
 /** Subgrupos dos campos, separados pelo tipo do componente. */
-const FIELD_TAGS: Record<string, string[]> = { fields_input: ["Input"], fields_select: ["SelectTrigger"], fields_textarea: ["Textarea"], fields_password: ["PasswordInput"] };
+const FIELD_TAGS: Record<string, string[]> = { fields_input: ["Input"], fields_select: ["SelectTrigger"], fields_textarea: ["Textarea"], fields_password: ["PasswordInput"], fields_selector: ["Checkbox"] };
 /** multi: grupos que admitem mais de um padrão (ex.: campos têm usos diferentes). */
 const GROUPS: { key: GroupKey; title: string; hint: string; multi?: boolean }[] = [
   { key: "fields_input", title: "1.1 Campos de texto e número", hint: "Caixas de uma linha · admite vários padrões", multi: true },
   { key: "fields_select", title: "1.2 Listas suspensas (droplists)", hint: "Seletores de opções · admite vários padrões", multi: true },
   { key: "fields_textarea", title: "1.3 Textos longos", hint: "Áreas de texto com várias linhas · admite vários padrões", multi: true },
   { key: "fields_password", title: "1.4 Senhas", hint: "Campos de senha com olho · admite vários padrões", multi: true },
+  { key: "fields_selector", title: "1.5 Seletores (caixas de marcação)", hint: "Caixas que marcam linhas e opções · admite vários padrões", multi: true },
   { key: "filter", title: "4.14 Filtros", hint: "Múltiplos filtros combinados · identificação e remoção individual · padrão único" },
   { key: "sort", title: "3.1 Ordenar colunas e listas", hint: "Setas de ordem crescente/decrescente · padrão único" },
   { key: "move", title: "3.2 Mover para cima/baixo", hint: "Setas que reposicionam uma linha · padrão único" },
@@ -124,6 +125,7 @@ function Preview({ v }: { v: Pick<Variant, "tag" | "variant" | "size" | "classNa
   if (v.tag === "div") return <div style={css} className={cn("flex h-14 w-48 items-center justify-center text-xs", v.className || "rounded-xl border bg-card shadow", cls)}>{v.label || "Box"}</div>;
   if (v.tag === "Textarea") return <textarea style={css} className={cn("min-h-[60px] w-56 rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-sm placeholder:text-muted-foreground", v.className, cls)} placeholder="Texto" readOnly />;
   if (["Input", "SelectTrigger", "PasswordInput"].includes(v.tag)) return <input style={css} className={cn("h-9 w-56 rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-sm placeholder:text-muted-foreground", v.className, cls)} placeholder={v.tag === "SelectTrigger" ? "Selecione…" : "Texto"} readOnly />;
+  if (v.tag === "Checkbox") return <span className="inline-flex items-center gap-3"><span className={cn("grid h-4 w-4 shrink-0 place-content-center rounded-sm border border-primary shadow", v.className, cls)} />{(() => { const CheckIcon = ICONS.Check; return <span data-state="checked" className={cn("grid h-4 w-4 shrink-0 place-content-center rounded-sm border border-primary shadow data-[state=checked]:bg-primary data-[state=checked]:text-primary-foreground", v.className, cls)}>{CheckIcon ? <CheckIcon className="h-4 w-4" /> : null}</span>; })()}</span>;
   const Icon = ICONS[v.icon];
   const content = <>{Icon ? <Icon className={v.iconClass} /> : null}{v.label && !/[=()]/.test(v.label) ? v.label : null}</>;
   if (v.tag === "button") return <button type="button" style={css} className={cn(v.className, cls)}>{content}</button>;

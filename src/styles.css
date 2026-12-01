@@ -4,6 +4,7 @@
 @import "../node_modules/frappe-gantt/dist/frappe-gantt.css";
 @import "./components/cde/card-border.css";
 @source "../src";
+@source inline("rounded-full border-input data-[state=checked]:border-muted-foreground data-[state=checked]:bg-muted-foreground data-[state=checked]:text-background");
 
 /* Fixed brand references keep the three appearance swatches distinguishable. */
 :root {

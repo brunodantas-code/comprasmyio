@@ -10,7 +10,7 @@ import { cardBorderInk, type CardBorderColor } from "./card-border-config";
 import { sequentialNumberIsPlain } from "./number-display";
 
 /** Grupos do CDE que já trocam ao vivo nas telas. */
-export type CdeGroup = "action_standard" | "filter" | "plus" | "box" | "number_section" | "number_subsection" | "fields_select" | "confirm_dialog" | "close" | "toggle" | "color_swatch" | "send" | "attach" | "clear" | "organize" | "restricted";
+export type CdeGroup = "action_standard" | "filter" | "plus" | "box" | "number_section" | "number_subsection" | "fields_select" | "fields_selector" | "confirm_dialog" | "close" | "toggle" | "color_swatch" | "send" | "attach" | "clear" | "organize" | "restricted";
 
 /** Padrão usado enquanto o CDE carrega ou se nenhum padrão estiver escolhido. */
 const FALLBACK: Record<CdeGroup, string> = {
@@ -21,6 +21,7 @@ const FALLBACK: Record<CdeGroup, string> = {
   number_section: "span|||rounded-md bg-primary text-foreground||",
   number_subsection: "span|||rounded-md bg-cde-number-soft text-primary||",
   fields_select: "SelectTrigger|||||",
+  fields_selector: "Checkbox|||||",
   confirm_dialog: "div|||rounded-lg border bg-background||",
   close: "button|||rounded-sm opacity-70 hover:opacity-100|X|h-4 w-4",
   toggle: "Button|ghost|compactIcon|text-primary|ChevronDown|h-4 w-4",
