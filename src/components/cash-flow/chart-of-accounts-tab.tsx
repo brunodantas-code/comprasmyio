@@ -1,7 +1,7 @@
 import { CdeButton } from "@/components/cde/cde-button";
 import { useEffect, useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ChevronRight, Maximize2, Minimize2, Pencil, Save, Trash2 } from "lucide-react";
+import { Maximize2, Minimize2, Pencil, Save, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -118,7 +118,7 @@ export function ChartOfAccountsTab({ userId }: { userId: string }) {
           const budget = budgetByAccount.get(account.id);
           const total = MONTHS.reduce((sum, [key]) => sum + Number(drafts[account.id]?.[key] ?? budget?.[key] ?? 0), 0);
           return <TableRow key={account.id} className={!account.active ? "opacity-50" : undefined}>
-            <TableCell><div className="flex items-center gap-2" style={{ paddingLeft: `${depth * 16}px` }}><ChevronRight className="h-3.5 w-3.5 shrink-0 text-muted-foreground" /><div><p className="font-medium">{accountLabel(account)}</p><p className="text-xs text-muted-foreground">{account.accepts_entries ? "Conta de lançamento" : "Grupo"}</p></div></div></TableCell>
+            <TableCell><div className="flex items-center gap-2" style={{ paddingLeft: `${depth * 16}px` }}><div><p className="font-medium">{accountLabel(account)}</p><p className="text-xs text-muted-foreground">{account.accepts_entries ? "Conta de lançamento" : "Grupo"}</p></div></div></TableCell>
             {MONTHS.map(([key, label]) => <TableCell key={key} className="px-1"><MoneyInput aria-label={`${label} de ${account.name}`} value={String(drafts[account.id]?.[key] ?? budget?.[key] ?? 0)} onChange={(value) => setDrafts((old) => ({ ...old, [account.id]: { ...old[account.id], [key]: value } }))} className="h-8 min-w-0 px-1 text-center text-xs" disabled={!account.accepts_entries || children.has(account.id)} /></TableCell>)}
             <TableCell className="px-1 text-center text-xs font-semibold">{BRL.format(total)}</TableCell>
             <TableCell className="px-1"><div className="flex items-center justify-end gap-0"><Button size="compactIcon" variant="ghost" title="Salvar orçamento" aria-label="Salvar orçamento" onClick={() => saveBudget.mutate(account.id)} disabled={!account.accepts_entries || children.has(account.id) || saveBudget.isPending}><Save className="h-4 w-4" /></Button><Button size="compactIcon" variant="ghost" title="Editar conta" aria-label="Editar conta" onClick={() => { setEditing(account); setOpen(true); }}><Pencil className="h-3.5 w-3.5" /></Button><ConfirmDeleteButton title="Excluir conta?" description={`Confirma a exclusão de “${accountLabel(account)}”? Contas com vínculos ou subcontas não poderão ser excluídas.`} ariaLabel={`Excluir conta ${account.name}`} pending={removeAccount.isPending} onConfirm={() => removeAccount.mutate(account.id)} /></div></TableCell>
