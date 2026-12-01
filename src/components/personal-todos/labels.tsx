@@ -26,7 +26,7 @@ export const todoLabelsOptions = (userId: string) => queryOptions({
 });
 export function TodoLabelMark({ label }: { label: TodoLabel }) {
   const Icon = ICONS[label.icon] ?? Tag;
-  return <span className="inline-flex max-w-full items-center gap-1 text-xs"><Icon className="size-4 shrink-0" style={{ color: label.color || "var(--foreground)" }} /><span className="break-words">{label.name}</span></span>;
+  return <span className="inline-flex min-w-0 max-w-full items-center gap-1 text-xs"><Icon className="size-4 shrink-0" style={{ color: label.color || "var(--foreground)" }} /><span className="min-w-0 break-words [overflow-wrap:anywhere]">{label.name}</span></span>;
 }
 export async function saveTodoLabels(todoId: string, userId: string, ids: string[]) {
   const result = await supabase.from("personal_todo_label_links").select("label_id").eq("todo_id", todoId).eq("owner_id", userId);
