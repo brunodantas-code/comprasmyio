@@ -196,8 +196,8 @@ function PendingApprovalDetails({ step, requestTypes, iconOnly = false }: { step
   );
 }
 
-function ApprovalDetailRow({ label, children }: { label: string; children: ReactNode }) {
-  return <div className="grid grid-cols-[minmax(0,96px)_minmax(0,1fr)] gap-2 border-t border-border/60 py-1.5 first:border-t-0"><div className="text-xs text-muted-foreground">{label}</div><div className="min-w-0 break-words text-xs [&_*]:text-xs">{children}</div></div>;
+function ApprovalDetailRow({ label, children, className }: { label: string; children: ReactNode; className?: string }) {
+  return <div className={cn("grid grid-cols-[minmax(0,96px)_minmax(0,1fr)] gap-2 border-t border-border/60 py-1.5 first:border-t-0", className)}><div className="text-xs text-muted-foreground">{label}</div><div className="min-w-0 break-words text-xs [&_*]:text-xs">{children}</div></div>;
 }
 
 function ApprovalExpandAll({ ids, expanded, setExpanded, onToggle }: { ids: string[]; expanded: Set<string>; setExpanded: (next: Set<string>) => void; onToggle?: (open: boolean) => void }) {
@@ -698,7 +698,7 @@ export function MyApprovalFlows({ renderEditAction }: { renderEditAction?: EditA
             const motivo = list.find(s => s.status === "rejeitado" && s.comment)?.comment;
             return <div className="border-t border-border/60 pt-2"><div className="flex justify-end"><AuditTrailDialog orderId={step.order_id} title={step.purchase_orders?.item_name ?? ""} /></div>{rejected ? <div className="mb-2 space-y-1 rounded-md bg-muted/50 p-3 text-sm"><p className="font-medium">Approval rejeitado</p><p className="text-muted-foreground">{motivo ? `Motivo informado: ${motivo}` : "O aprovador não informou o motivo."} Corrija a solicitação e reenvie para aprovação.</p><div className="flex justify-end pt-1"><ResendApprovalButton orderId={step.order_id} /></div></div> : null}<div className="divide-y divide-border">{[...list].sort((a,b) => a.step_index-b.step_index).map(s => {
               const approver = s.approver_id ? profiles?.get(s.approver_id) : undefined;
-              return <ApprovalDetailRow key={s.id} label={s.role_label}><span>{approver?.full_name || approver?.email || "sem responsável"} · {s.status === "cancelado" ? "Cancelada" : s.status === "aprovado" ? "Aprovado" : s.status === "rejeitado" ? "Rejeitado" : "Pendente"}</span></ApprovalDetailRow>;
+              return <ApprovalDetailRow key={s.id} label={s.role_label} className="first:border-t"><span>{approver?.full_name || approver?.email || "sem responsável"} · {s.status === "cancelado" ? "Cancelada" : s.status === "aprovado" ? "Aprovado" : s.status === "rejeitado" ? "Rejeitado" : "Pendente"}</span></ApprovalDetailRow>;
             })}</div></div>;
           }} />
         )}

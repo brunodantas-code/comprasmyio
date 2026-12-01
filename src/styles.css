@@ -1034,7 +1034,7 @@ table[data-record-disclosure="true"] tr[data-record-row="true"] > td.record-acti
 }
 .erp-disclosure-card-scope [data-card-header]:has(button[aria-expanded][aria-label^="Exibir"], button[aria-expanded][aria-label^="Expandir"], button[aria-expanded][aria-label^="Recolher"]),
 .erp-disclosure-card-scope .diversos-list > section > :first-child,
-.erp-disclosure-card-scope table[data-record-disclosure="true"] [data-record-row] > .record-summary-cell {
+.erp-disclosure-card-scope table[data-record-disclosure="true"] [data-record-row] > .record-summary-cell:has(.record-header-actions > button[aria-expanded]) {
   background-color: var(--disclosure-header-background);
   border-start-start-radius: inherit;
   border-start-end-radius: inherit;
@@ -1314,13 +1314,13 @@ table[data-record-disclosure="true"] tr[data-record-row="true"] > td.record-acti
 
 /* Explicit daily closing highlight, aligned to the movement amount column. */
 .finance-daily-balance { background: var(--muted) !important; }
-.finance-daily-balance > td { border-block: 1px solid var(--myio-green); }
+.finance-daily-balance > td { border-block: 0; }
 .finance-daily-balance > td:first-child > div { width: 100%; justify-content: flex-start; text-align: left; }
 .finance-daily-balance > td:nth-child(2) { text-align: right !important; }
-.finance-daily-balance > td:first-child { border-left: 1px solid var(--myio-green); }
-.finance-daily-balance > td:last-child { border-right: 1px solid var(--myio-green); }
+.finance-daily-balance > td:first-child,
+.finance-daily-balance > td:last-child { border-inline: 0; }
 @media (max-width: 767px) {
-  .finance-daily-balance { display: flex !important; align-items: center; justify-content: space-between; border: 1px solid var(--myio-green); }
+  .finance-daily-balance { display: flex !important; align-items: center; justify-content: space-between; border: 0; }
   .finance-daily-balance > td { display: block !important; border: 0; min-width: 0; padding: 0.5rem; }
   .finance-daily-balance > td::before { display: none !important; }
   .finance-daily-balance > td:first-child { flex: 1 1 auto; }

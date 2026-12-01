@@ -1119,3 +1119,9 @@
 - [x] Finance Caixa: botão único Exibir tudo/Recolher tudo no fim da barra da lista de movimentações, comandando todas as setas de dia; conferido no navegador (116 linhas recolhidas a 0 e restauradas; rótulo inverte para Exibir tudo).
 - [x] Finance Caixa: fundo da faixa de saldo diário trocado de verde-claro para cinza-claro neutro, mantendo as bordas verde myio, para as linhas de borda não parecerem duplicadas.
 - [x] Finance Conciliação: cards de resumo excluídos; Movimentações pendentes, Com sugestão e Pagos sem extrato na mesma linha do título, conferido em 1133/390 px.
+- [x] Supply Tipos de Solicitação: interruptores, lápis, lixeira e ação final em colunas fixas, nomes afastados das bordas e sem sobreposição; conferido no computador/celular.
+- [x] Supply: fundos cinza retirados das linhas comuns e opções internas; cinza mantido somente nos cabeçalhos e nas linhas com seta real de exibir/recolher, conferido em Motivos de Avaria e Tipos de Solicitação.
+- [x] Supply Approvals: aprovação conjunta com a mesma borda, espaçamento e posição de responsável da aprovação de pagamento; Histórico preservado no approval real 202612010001.
+- [x] Finance Caixa: borda verde excluída das faixas diárias e da abertura, preservando o fundo cinza-claro; conferido no extrato real.
+- [x] Finance Caixa: descrição Aa em 12 px e duas linhas sem alterar o texto original; Competência e Emissão separadas e filtráveis; Caixa mantido no pop-up do lápis; 38 testes aprovados e desktop/mobile sem excesso lateral.
+- [x] Finance Caixa: saldo de abertura com a mesma data consolidada, fundo e alinhamento de saldo das faixas diárias, sem seta; BS2 31/10/2026 R$53.116,12 conferido.

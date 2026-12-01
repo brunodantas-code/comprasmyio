@@ -133,10 +133,10 @@ export function RequestTypesTab() {
               {(types ?? []).map((type) => (
                 <Fragment key={type.code}>
                 <TableRow>
-                  <TableCell className="!block p-0 py-2">
-                    <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 text-left">
+                  <TableCell className="!block px-3 py-3 sm:px-4">
+                    <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 text-left">
                       <span className="line-clamp-2 min-w-0 break-words text-left font-medium" title={`${type.name} — ${REQUEST_TYPE_FALLBACKS[type.model_code] ?? type.model_code}`}>{type.name}</span>
-                      <div className="flex shrink-0 items-center justify-end gap-1">
+                      <div className="grid shrink-0 grid-cols-[2.75rem_2.25rem_2.5rem_2.5rem] items-center justify-items-center">
                         <Switch aria-label={`Ativar ${type.name}`} checked={type.active} onCheckedChange={(active) => toggle.mutate({ code: type.code, active })} />
                         <EditRequestTypeDialog type={type} saving={update.isPending} onSave={(name) => update.mutateAsync({ code: type.code, name })} />
                         <LinkedRecordDeletionDialog
@@ -150,7 +150,7 @@ export function RequestTypesTab() {
                           onDelete={() => remove.mutate(type.code)}
                           deleting={remove.isPending}
                         />
-                        {SUBTYPE_MODELS.includes(type.model_code) && (subtypes ?? []).some(subtype => subtype.request_type_code === type.code) ? <Button type="button" variant="ghost" size="compactIcon" aria-expanded={Boolean(openSubs[type.code])} onClick={() => setOpenSubs((prev) => ({ ...prev, [type.code]: !prev[type.code] }))} aria-label={openSubs[type.code] ? `Recolher opções de ${type.name}` : `Exibir opções de ${type.name}`}><CdeDisclosureIcon open={Boolean(openSubs[type.code])} screen="components/request-types-tab.tsx" /></Button> : SUBTYPE_MODELS.includes(type.model_code) && canManageSubs ? <SubtypeNameDialog title={`Nova opção em ${type.name}`} initial="" trigger={<CdeButton group="plus" screen="components/request-types-tab.tsx" aria-label={`Adicionar opção em ${type.name}`} title={`Adicionar opção em ${type.name}`} />} onSave={async name => { const { error } = await supabase.from('request_subtypes').insert({ request_type_code: type.code, code: makeCode(name), name: name.trim(), form_kind: type.model_code === 'viagens' ? 'expense' : 'category', position: 1 }); if (error) throw error; await qc.invalidateQueries({ queryKey: ['request-subtypes'] }); }} /> : null}
+                        {SUBTYPE_MODELS.includes(type.model_code) && (subtypes ?? []).some(subtype => subtype.request_type_code === type.code) ? <Button type="button" variant="ghost" size="compactIcon" aria-expanded={Boolean(openSubs[type.code])} onClick={() => setOpenSubs((prev) => ({ ...prev, [type.code]: !prev[type.code] }))} aria-label={openSubs[type.code] ? `Recolher opções de ${type.name}` : `Exibir opções de ${type.name}`}><CdeDisclosureIcon open={Boolean(openSubs[type.code])} screen="components/request-types-tab.tsx" /></Button> : SUBTYPE_MODELS.includes(type.model_code) && canManageSubs ? <SubtypeNameDialog title={`Nova opção em ${type.name}`} initial="" trigger={<CdeButton group="plus" screen="components/request-types-tab.tsx" aria-label={`Adicionar opção em ${type.name}`} title={`Adicionar opção em ${type.name}`} />} onSave={async name => { const { error } = await supabase.from('request_subtypes').insert({ request_type_code: type.code, code: makeCode(name), name: name.trim(), form_kind: type.model_code === 'viagens' ? 'expense' : 'category', position: 1 }); if (error) throw error; await qc.invalidateQueries({ queryKey: ['request-subtypes'] }); }} /> : <span aria-hidden="true" className="h-8 w-8" />}
                       </div>
                     </div>
                   </TableCell>
@@ -271,11 +271,11 @@ function RequestSubtypesRows({ type, canManage }: { type: RequestTypeRecord; can
   });
   return <>
     {items.map((s) => (
-      <TableRow key={s.id} className="bg-muted/30">
-        <TableCell className="!block p-0 py-2 pl-6">
-          <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 text-left">
+      <TableRow key={s.id}>
+        <TableCell className="!block px-3 py-3 pl-8 sm:px-4 sm:pl-10">
+          <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 text-left">
             <span className="min-w-0 text-left text-sm"><span className="block break-words">{s.name}</span><span className="block text-xs text-muted-foreground">{s.form_kind === "trip" ? "Destino e datas" : s.form_kind === "rental" ? "Retirada e devolução" : s.form_kind === "expense" ? "Descrição, valor e data" : "Categoria"}</span></span>
-            <div className="grid shrink-0 grid-cols-[2.75rem_2rem_2rem_2rem] items-center justify-items-center gap-1">
+            <div className="grid shrink-0 grid-cols-[2.75rem_2.25rem_2.5rem_2.5rem] items-center justify-items-center">
               <Switch aria-label={`Ativar ${s.name}`} checked={s.active} disabled={!canManage} onCheckedChange={(active) => update.mutate({ id: s.id, patch: { active } })} />
               {canManage ? <SubtypeNameDialog title="Editar opção" initial={s.name} trigger={<Button size="compactIcon" variant="ghost" title="Editar" aria-label={`Editar ${s.name}`}><Pencil className="h-3.5 w-3.5" /></Button>} onSave={(name) => update.mutateAsync({ id: s.id, patch: { name } })} /> : <span aria-hidden="true" />}
               {canManage && !s.is_system ? <ConfirmDeleteButton title="Excluir opção?" description={`Confirma a exclusão de "${s.name}"? Solicitações já enviadas mantêm o registro.`} ariaLabel={`Excluir ${s.name}`} onConfirm={() => remove.mutate(s.id)} /> : <span aria-hidden="true" />}
@@ -285,8 +285,8 @@ function RequestSubtypesRows({ type, canManage }: { type: RequestTypeRecord; can
         </TableCell>
       </TableRow>
     ))}
-    {!items.length && <TableRow className="bg-muted/30"><TableCell className="pl-6 text-sm text-muted-foreground">Nenhuma opção cadastrada.</TableCell></TableRow>}
-    {canManage && <TableRow className="bg-muted/30"><TableCell className="pl-6">
+    {!items.length && <TableRow><TableCell className="pl-6 text-sm text-muted-foreground">Nenhuma opção cadastrada.</TableCell></TableRow>}
+    {canManage && <TableRow><TableCell className="pl-6">
       <SubtypeNameDialog title={`Nova opção em ${type.name}`} initial="" trigger={<CdeButton group="plus" screen="components/request-types-tab.tsx">Nova opção</CdeButton>} onSave={(name) => create.mutateAsync(name)} />
     </TableCell></TableRow>}
   </>;
